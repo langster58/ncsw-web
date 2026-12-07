@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Geist } from 'next/font/google'
+import Image from 'next/image'
 import Link from 'next/link'
 import { SITE } from '@/lib/site'
 import './globals.css'
@@ -17,8 +18,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-neutral-50 text-neutral-900">
         <header className="border-b border-neutral-200 bg-white">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-            <Link href="/" className="text-lg font-semibold tracking-tight">
-              {SITE.name}
+            <Link href="/" aria-label={`${SITE.name} home`}>
+              <Image src="/ncsw-logo.svg" alt={SITE.name} width={2396} height={550} priority unoptimized className="h-10 w-auto" />
             </Link>
             <Link href="#contact" className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
               Contact
