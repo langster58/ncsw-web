@@ -36,9 +36,10 @@ Radii 8 (controls), 12 (tiles, cards' inner parts), 16 (cards). Page width caps 
 gutters (22 px floor). Sections start about 96 px apart on desktop, 56 px on a phone.
 
 ## Components
-From shadcn/ui: Button (default = the one primary action, outline = the rest, link), Badge, Card,
-Popover, Hover card, Toggle group, Separator. Add more from shadcn/ui as pages need them
-(Dialog, Sheet, Tabs, Accordion, Select, Form, Table, Chart).
+The whole shadcn/ui library is installed (`npx shadcn add --all`), and each component's own
+example from the library is in `src/components/examples/`. The showcase at `/design-system` is laid
+out like the library's docs: Foundations, NCSW pieces, then every component by name. Buttons:
+default = the one primary action on a screen, outline = the rest, link for "See this system".
 
 Built from them, in `src/components/ncsw/`:
 | Piece | Built on | Use |
