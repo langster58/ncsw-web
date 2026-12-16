@@ -42,6 +42,7 @@ export default function Foundations() {
       <Block title={`Components (${exampleNames.length}, from shadcn/ui)`}>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <li><Link href="/design-system/ncsw" className="block rounded-lg border bg-accent p-4 font-semibold text-accent-foreground hover:border-primary">NCSW pieces</Link></li>
+          <li><Link href="/design-system/imagery" className="block rounded-lg border bg-accent p-4 font-semibold text-accent-foreground hover:border-primary">Imagery</Link></li>
           {exampleNames.map((n) => (
             <li key={n}>
               <Link href={`/design-system/${n}`} className="block rounded-lg border p-4 font-medium text-foreground hover:border-primary hover:text-primary">

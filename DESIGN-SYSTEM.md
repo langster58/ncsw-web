@@ -51,6 +51,10 @@ Built from them, in `src/components/ncsw/`:
 | `StatusTile` | Card, Badge | Car Report section result: OK, Note or Stop |
 
 ## Images
+All brand files are in `public/brand/` (guide: `public/brand/README.md`, gallery: `/design-system/imagery`):
+the logo, the three fonts, 19 generated product photos, 40 black-and-white installed-system
+illustrations, and the 17 illustrations picked for each installation choice.
+
 Generated marketing images show the integration (a wideband on an A-pillar, subs in each install
 solution) chosen by body style; generic interiors, no maker badges. Real build photos appear only
 in build logs. Driver and brand logos link to the maker, never to a seller.

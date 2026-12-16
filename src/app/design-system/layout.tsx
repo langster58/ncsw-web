@@ -19,6 +19,7 @@ export default function DesignSystemLayout({ children }: { children: ReactNode }
           <ul className="mb-6 space-y-1">
             <li><Link className="hover:text-primary" href="/design-system">Foundations</Link></li>
             <li><Link className="hover:text-primary" href="/design-system/ncsw">NCSW pieces</Link></li>
+            <li><Link className="hover:text-primary" href="/design-system/imagery">Imagery</Link></li>
           </ul>
           <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Components (shadcn/ui)</p>
           <ul className="space-y-1">
