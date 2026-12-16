@@ -83,7 +83,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
 
       <div className="mt-section-gap">
         {items.length ? (
-          <EbayBuildList items={items} systems={systems} />
+          <EbayBuildList items={items} systems={systems} trim={vehicle.trim} />
         ) : (
           <p className="text-reason text-muted-foreground">
             No {carName} is listed on eBay Motors right now. Check back soon.
