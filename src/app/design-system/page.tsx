@@ -7,12 +7,12 @@ import { exampleNames } from '@/components/examples/registry'
 export const metadata: Metadata = { title: 'NCSW design system', robots: { index: false, follow: false } }
 
 const colors: [string, string][] = [
-  ['background', 'Page'], ['foreground', 'Ink: headings'], ['body', 'Body copy'], ['muted-foreground', 'Labels, meta'],
-  ['faint', 'Placeholders'], ['border', 'Hairlines'], ['input', 'Control borders'], ['muted', 'Light fills'],
-  ['primary', 'The one action color'], ['accent', 'Hover and selected tint'], ['sky', 'Secondary blue'],
-  ['destructive', 'Errors'], ['ok', 'Report: OK'], ['note', 'Report: Note'], ['stop', 'Report: Stop'],
-  ['media', 'Behind photos and video'], ['chart-1', 'Chart: 10 in subs'], ['chart-2', 'Chart: 12 in'],
-  ['chart-3', 'Chart: 15 in'], ['chart-4', 'Chart: 18 in'],
+  ['ink', 'Ink: all text and actions'], ['paper', 'Paper'],
+  ['grey-50', 'Light fill'], ['grey-100', 'Hover fill'], ['grey-300', 'THE rule colour'], ['grey-400', 'Placeholders'],
+  ['grey-600', 'Secondary text'], ['grey-800', 'Darkest grey'],
+  ['cat-source', 'Source (red)'], ['cat-signal', 'Signal (orange)'], ['cat-front', 'Front stage (ochre)'],
+  ['cat-subs', 'Subwoofers (green)'], ['cat-enclosure', 'Enclosure (blue)'], ['cat-amp', 'Amplification (violet)'],
+  ['cat-spare', 'Held for a seventh category'],
 ]
 
 const radii: [string, string][] = [['sm', 'rounded-sm'], ['md', 'rounded-md'], ['lg', 'rounded-lg'], ['xl', 'rounded-xl']]
@@ -67,18 +67,21 @@ export default function Foundations() {
       </Block>
 
       <Block title="Type">
-        <div className="space-y-5">
-          <div><p className="font-display text-display font-bold tracking-tight text-foreground">2014 Chevrolet Camaro sound systems</p><p className="text-xs text-muted-foreground">Display · Creato Display Bold · page H1</p></div>
-          <div><p className="font-display text-h2 font-bold tracking-tight text-foreground">Demo cars</p><p className="text-xs text-muted-foreground">H2 · Creato Display Bold · section headings</p></div>
-          <div><p className="text-h3 font-semibold text-foreground">How it works</p><p className="text-xs text-muted-foreground">H3 · Inter Semibold</p></div>
-          <div><p className="text-h4 font-semibold text-foreground">Wideband two-way</p><p className="text-xs text-muted-foreground">H4 · Inter Semibold · card titles</p></div>
-          <div><p className="text-lead">Each step up the list removes a limit of the one below it.</p><p className="text-xs text-muted-foreground">Lead · Inter · intro lines</p></div>
-          <div><p className="max-w-prose">Body text in Inter at 16 px, kept to a readable line length.</p><p className="text-xs text-muted-foreground">Body · Inter Regular</p></div>
-          <div><p className="font-mono text-sm text-foreground">89.2 dB at 1 m · 4.2 mm travel at 30 Hz</p><p className="text-xs text-muted-foreground">Data · IBM Plex Mono · measured numbers only</p></div>
+        <div className="space-y-6">
+          <div><p className="font-display text-page-title text-foreground">Camaro</p><p className="text-label text-muted-foreground">page-title · Creato Display ExtraBold · the largest thing on any page</p></div>
+          <div><p className="font-display text-list-heading text-foreground">Subwoofers</p><p className="text-label text-muted-foreground">list-heading · Creato Display Bold</p></div>
+          <div><p className="text-row-head text-foreground">Wideband two-way</p><p className="text-label text-muted-foreground">row-head · SF Pro Semibold · names, row heads</p></div>
+          <div><p className="text-link"><a href="#" className="underline decoration-dotted text-cat-front">Front stage</a></p><p className="text-label text-muted-foreground">link · SF Pro · dotted underline in its category colour</p></div>
+          <div><p className="text-lead text-foreground max-w-prose">Above 80 Hz this is a sound-quality system, tuned from the driver&apos;s seat.</p><p className="text-label text-muted-foreground">lead · SF Pro Light</p></div>
+          <div><p className="text-reason text-foreground max-w-prose">Two 12 in subs on one amplifier wired to 1 ohm.</p><p className="text-label text-muted-foreground">reason · SF Pro Light</p></div>
+          <div><p className="font-mono text-figure text-foreground">$4,890</p><p className="text-label text-muted-foreground">figure · SF Mono Light</p></div>
+          <div><p className="font-mono text-size-letter text-cat-subs">XXL</p><p className="text-label text-muted-foreground">size-letter · SF Mono in the category colour</p></div>
+          <div><p className="font-mono text-data text-foreground">89.2 dB · 4.2 mm at 30 Hz · 2 × 600 W</p><p className="text-label text-muted-foreground">data · SF Mono · every number</p></div>
+          <div><p className="font-mono text-caption text-muted-foreground">Fig. 1 — Trunk baffle, two 12 in subs</p><p className="text-label text-muted-foreground">caption · SF Mono Light, grey</p></div>
         </div>
       </Block>
 
-      <Block title="Corners">
+      <Block title="Corners: square everything">
         <div className="flex flex-wrap gap-6">
           {radii.map(([n, cls]) => (
             <div key={n}><div className={`size-20 border bg-muted ${cls}`} /><p className="mt-2 font-mono text-xs">{n}</p></div>
