@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { SITE } from '@/lib/site'
+import { creato, inter, plexMono } from './fonts'
 import './globals.css'
-
-const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: `${SITE.name} | Car audio systems built for your vehicle`,
@@ -14,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-neutral-50 text-neutral-900">
+    <html lang="en" className={`${creato.variable} ${inter.variable} ${plexMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-white font-sans text-body">
         <header className="border-b border-neutral-200 bg-white">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
             <Link href="/" aria-label={`${SITE.name} home`}>
