@@ -30,41 +30,56 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
   const systems = systemChoices(cards)
   const prices = items.filter((i) => !i.auction && i.price != null).map((i) => i.price!)
   const carName = `${vehicle.year} ${vehicle.make} ${vehicle.model}`
+  const hero = items.find((i) => i.image)
 
   return (
     <div className="mx-auto max-w-page px-5 py-12 md:px-page-margin">
-      <h1 className="font-display text-page-title text-foreground">{carName} for sale</h1>
-
-      <nav aria-label="Breadcrumb" className="mt-title-gap overflow-x-auto whitespace-nowrap text-link">
-        <Link href="/" className="underline decoration-dotted">Home</Link>
-        <span className="mx-2 text-muted-foreground">/</span>
-        <Link href={`/vehicles/${encodeURIComponent(vehicleId)}`} className="underline decoration-dotted">
-          {vehicleName(vehicle)}
-        </Link>
-        <span className="mx-2 text-muted-foreground">/</span>
-        <span>For sale</span>
-      </nav>
-
-      <dl className="mt-8 grid grid-cols-2 gap-x-gutter border-y border-border py-row-pad md:grid-cols-6">
-        <div>
-          <dt className="text-label text-muted-foreground">Listed now</dt>
-          <dd className="font-mono text-figure text-foreground">{items.length}</dd>
+      {/* Explainer top (template D): title and intro with facts in columns 1-3, tall image in 4-6 */}
+      <div className="grid grid-cols-1 gap-x-gutter gap-y-10 md:grid-cols-6">
+        <div className="md:col-span-3">
+          <nav aria-label="Breadcrumb" className="overflow-x-auto whitespace-nowrap text-link">
+            <Link href="/" className="underline decoration-dotted">Home</Link>
+            <span className="mx-2 text-muted-foreground">/</span>
+            <Link href={`/vehicles/${encodeURIComponent(vehicleId)}`} className="underline decoration-dotted">
+              {vehicleName(vehicle)}
+            </Link>
+            <span className="mx-2 text-muted-foreground">/</span>
+            <span>For sale</span>
+          </nav>
+          <h1 className="mt-8 font-display text-[clamp(44px,5.6vw,104px)] leading-none font-extrabold tracking-[-0.033em] text-foreground">
+            Why buy a new {vehicle.model}?
+          </h1>
+          <p className="mt-8 max-w-prose text-lead text-foreground">
+            Buy a used {carName} and have us install and tune a system in it, for far less than a new car.
+            Here is every one listed on eBay Motors right now, priced with the system you pick.
+          </p>
+          <dl className="mt-8 grid grid-cols-3 gap-x-gutter border-y border-border py-row-pad">
+            <div>
+              <dt className="text-label text-muted-foreground">Listed now</dt>
+              <dd className="font-mono text-figure text-foreground">{items.length}</dd>
+            </div>
+            <div>
+              <dt className="text-label text-muted-foreground">Cars from</dt>
+              <dd className="font-mono text-figure text-foreground">{prices.length ? usd(Math.min(...prices)) : 'n/a'}</dd>
+            </div>
+            <div>
+              <dt className="text-label text-muted-foreground">Systems from</dt>
+              <dd className="font-mono text-figure text-foreground">{systems.length ? usd(systems[0].price) : 'n/a'}</dd>
+            </div>
+          </dl>
         </div>
-        <div>
-          <dt className="text-label text-muted-foreground">Cars from</dt>
-          <dd className="font-mono text-figure text-foreground">{prices.length ? usd(Math.min(...prices)) : 'n/a'}</dd>
-        </div>
-        <div>
-          <dt className="text-label text-muted-foreground">Systems from</dt>
-          <dd className="font-mono text-figure text-foreground">{systems.length ? usd(systems[0].price) : 'n/a'}</dd>
-        </div>
-        <div className="col-span-2 md:col-span-3">
-          <dt className="text-label text-muted-foreground">Why buy new?</dt>
-          <dd className="text-reason text-foreground">
-            A used {vehicle.model} with one of our systems installed and tuned, for far less than a new car.
-          </dd>
-        </div>
-      </dl>
+        {hero?.image && (
+          <figure className="md:col-span-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={hero.image}
+              alt={hero.title}
+              className="aspect-[4/5] w-full border-[1.5px] border-foreground object-cover"
+            />
+            <figcaption className="mt-2 font-mono text-caption text-muted-foreground">{hero.title}, on eBay Motors now</figcaption>
+          </figure>
+        )}
+      </div>
 
       <div className="mt-section-gap">
         {items.length ? (
