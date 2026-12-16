@@ -88,7 +88,13 @@ export default async function VehiclePage({ params }: { params: Promise<{ vehicl
 
       <EbayListings
         car={{ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }}
-        systemFrom={cards.length && Number.isFinite(price(cards[0].cheapest)) ? price(cards[0].cheapest) : null}
+        systems={cards
+          .filter((c) => Number.isFinite(price(c.cheapest)))
+          .map((c) => ({
+            id: String(c.system),
+            name: SYSTEM_COPY[c.system]?.name ?? `System ${c.system}`,
+            price: price(c.cheapest),
+          }))}
       />
 
       <section className="mt-12 rounded-2xl bg-neutral-900 p-8 text-white">
