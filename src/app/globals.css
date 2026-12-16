@@ -1,76 +1,104 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /*
-  NCSW design tokens. Carried over from the Expo app (app/src/ui/tokens.ts) so the
-  new site and the old one read the same. Every color, font, size and radius a
-  component uses comes from here; components never write a raw hex value.
-  The written guide is DESIGN-SYSTEM.md at the repo root.
+  NCSW theme for shadcn/ui. Components come from shadcn/ui (src/components/ui, added with
+  `npx shadcn add`); this file only sets their theme. The values are NCSW's colors, fonts and
+  type sizes, carried over from the Expo app (app/src/ui/tokens.ts). Never write a raw hex
+  value in a component: add a token here. The written guide is DESIGN-SYSTEM.md.
 */
+
+:root {
+  /* shadcn/ui theme variables, set to NCSW colors */
+  --background: #ffffff;
+  --foreground: #09080e;          /* ink */
+  --card: #ffffff;
+  --card-foreground: #09080e;
+  --popover: #ffffff;
+  --popover-foreground: #333333;
+  --primary: #0576cc;             /* the one action color */
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;           /* light fills */
+  --secondary-foreground: #09080e;
+  --muted: #f5f5f5;
+  --muted-foreground: #656565;    /* labels, meta */
+  --accent: #e6f1fb;              /* hover and selected tint */
+  --accent-foreground: #045fa6;
+  --destructive: #c0392b;
+  --border: #ececec;              /* hairlines */
+  --input: #dcdcdc;               /* control borders */
+  --ring: #0576cc;
+  --radius: 0.75rem;              /* 12 px; cards 16, controls 8 */
+  --chart-1: #3b7dd8;             /* chart series by sub size: 10 in */
+  --chart-2: #4aadab;             /* 12 in */
+  --chart-3: #d4a647;             /* 15 in */
+  --chart-4: #c96b30;             /* 18 in */
+  --chart-5: #656565;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.667);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.333);
+  --radius-xl: calc(var(--radius) * 1.667);
+}
+
 @theme {
   /* Fonts: Creato Display for display headings only, Inter for text and UI,
-     IBM Plex Mono for measured numbers and data labels. */
+     IBM Plex Mono for measured numbers. */
   --font-display: var(--font-creato), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-creato), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
-  /* Base colors */
-  --color-ink: #09080e;          /* headings */
-  --color-body: #333333;         /* body copy */
-  --color-gray: #656565;         /* labels, meta */
-  --color-faint: #8b92a1;        /* placeholders, quiet labels */
-  --color-line: #ececec;         /* hairlines */
-  --color-line-strong: #dcdcdc;  /* control borders */
-  --color-surface: #f5f5f5;      /* light fills */
-  --color-surface-hover: #fafbfc;
-  --color-white: #ffffff;
-
-  /* Accent: the one action color */
-  --color-accent: #0576cc;
-  --color-accent-hover: #0569b7;
-  --color-accent-pressed: #045fa6;
-  --color-accent-soft: #e6f1fb;  /* selected chip, term underline tint */
+  /* NCSW colors beyond shadcn's set */
+  --color-ink: #09080e;
+  --color-body: #333333;
+  --color-faint: #8b92a1;
   --color-sky: #3ba8e2;
-
-  /* Status, for report and fact tiles (OK, Note, Stop) */
-  --color-ok: #1f8a4c;
+  --color-media: #0a0b0f;         /* photo and video backgrounds */
+  --color-ok: #1f8a4c;            /* Car Report and order status */
   --color-ok-soft: #e7f5ec;
   --color-note: #a86a00;
   --color-note-soft: #fbf1df;
   --color-stop: #c0392b;
   --color-stop-soft: #fbe9e7;
 
-  /* Dark media surfaces (photo and video backgrounds) */
-  --color-media: #0a0b0f;
-
-  /* Chart series, by sub size: 10 in blue, 12 teal, 15 gold, 18 orange */
-  --color-chart-blue: #3b7dd8;
-  --color-chart-teal: #4aadab;
-  --color-chart-gold: #d4a647;
-  --color-chart-orange: #c96b30;
-
-  /* Type scale (1.25-ish ramp, fluid between a phone floor and the 1920 px anchor) */
-  --text-display: clamp(1.75rem, 2.708vw, 3.25rem);   /* 28 to 52 px, hero */
+  /* Type scale, fluid between a phone floor and the 1920 px anchor */
+  --text-display: clamp(1.75rem, 2.708vw, 3.25rem);   /* 28 to 52 px, page H1 */
   --text-display--line-height: 1.04;
-  --text-h2: clamp(1.5rem, 1.875vw, 2.25rem);         /* 24 to 36 px, section */
+  --text-h2: clamp(1.5rem, 1.875vw, 2.25rem);         /* 24 to 36 px, sections */
   --text-h2--line-height: 1.1;
   --text-h3: clamp(1.25rem, 1.458vw, 1.75rem);        /* 20 to 28 px */
-  --text-h3--line-height: 1.1;
+  --text-h3--line-height: 1.15;
   --text-h4: clamp(1.0625rem, 1.146vw, 1.375rem);     /* 17 to 22 px, card titles */
   --text-h4--line-height: 1.2;
   --text-lead: clamp(1.1875rem, 1.406vw, 1.6875rem);  /* 19 to 27 px, hero statement */
   --text-lead--line-height: 1.35;
-  --text-body: 1rem;                                  /* 16 px reading text */
-  --text-body--line-height: 1.58;
-  --text-small: 0.8125rem;                            /* 13 px */
-  --text-small--line-height: 1.45;
-  --text-meta: 0.75rem;                               /* 12 px labels */
-  --text-meta--line-height: 1.3;
-
-  /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
 
   /* Layout */
   --container-page: 1680px;
@@ -78,7 +106,7 @@
 }
 
 @layer base {
-  html { color: var(--color-body); background: var(--color-white); }
-  h1, h2, h3, h4 { color: var(--color-ink); }
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans text-body; }
+  h1, h2, h3, h4 { @apply text-foreground; }
 }

@@ -1,9 +1,6 @@
-export { Button } from './Button'
-export { Chip } from './Chip'
-export { Eyebrow } from './Eyebrow'
+// NCSW pieces built from shadcn/ui components. Everything generic (buttons, cards,
+// popovers, badges, toggles) comes straight from src/components/ui.
 export { FactTiles } from './FactTiles'
-export { Heading } from './Heading'
-export { Container, Prose, Section } from './Layout'
 export { PriceFrom } from './PriceFrom'
 export { StatusTile } from './StatusTile'
 export { SystemCard } from './SystemCard'

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { SITE } from '@/lib/site'
 import { creato, inter, plexMono } from './fonts'
 import './globals.css'
+import { cn } from "@/lib/utils";
+
 
 export const metadata: Metadata = {
   title: `${SITE.name} | Car audio systems built for your vehicle`,
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${creato.variable} ${inter.variable} ${plexMono.variable} h-full antialiased`}>
+    <html lang="en" className={cn("h-full", "antialiased", creato.variable, inter.variable, plexMono.variable)}>
       <body className="min-h-full flex flex-col bg-white font-sans text-body">
         <header className="border-b border-neutral-200 bg-white">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
