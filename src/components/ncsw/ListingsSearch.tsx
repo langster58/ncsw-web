@@ -159,7 +159,7 @@ export function ListingsSearch({
 
       <div className="mt-6">
         {items.length ? (
-          <EbayBuildList items={items} systems={systems} trim={car.trim} />
+          <EbayBuildList items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
         ) : checking.length ? null : (
           <p className="text-reason text-muted-foreground">
             No {car.year} {car.make} {car.model} is listed {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.

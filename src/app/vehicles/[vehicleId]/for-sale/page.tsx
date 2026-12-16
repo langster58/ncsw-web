@@ -51,7 +51,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
           </h1>
           <p className="mt-8 max-w-prose text-lead text-foreground">
             Buy a used {carName} and have us install and tune a system in it, for far less than a new car.
-            Here are the ones listed for sale right now, nationwide or near you, priced with the system you pick.
+            Here are the ones listed for sale right now, nationwide or near you, each with our system price range and the total.
           </p>
         </div>
         {hero?.image && (

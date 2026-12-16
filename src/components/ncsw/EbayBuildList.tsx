@@ -19,16 +19,19 @@ type Kind = 'all' | 'now' | 'auction'
 type View = 'table' | 'grid'
 
 // The cars for sale, two views (table rows or photo cards) and a filter pane that folds
-// away to one icon. The system picked in the pane prices every car: car + that system
-// installed. Listing photos are the sellers', so they crop to fill their frame (our own
+// away to one icon. Each car shows its price, our system price range for this car, and
+// the total range (car + system); the link opens the listing in a new tab.
+// Listing photos are the sellers', so they crop to fill their frame (our own
 // imagery never crops; these are not ours).
 export function EbayBuildList({
   items,
   systems,
   trim,
+  heading,
 }: {
   items: Listing[]
   systems: SystemChoice[]
+  heading: string
   trim?: string | null
 }) {
   const carPrice = (it: Listing) => (it.auction && it.bid != null ? it.bid : it.price)
@@ -38,7 +41,6 @@ export function EbayBuildList({
 
   const [view, setView] = useState<View>('table')
   const [open, setOpen] = useState(true)
-  const [systemId, setSystemId] = useState(systems[0]?.id ?? '')
   // null = the full span of whatever cars are listed now (the list changes as sources answer)
   const [picked, setRange] = useState<[number, number] | null>(null)
   const range: [number, number] = picked ? [Math.max(picked[0], lo), Math.min(picked[1], hi)] : [lo, hi]
@@ -47,7 +49,11 @@ export function EbayBuildList({
   const [trimOnly, setTrimOnly] = useState(false)
 
   const sources = [...new Set(items.map((i) => i.source))]
-  const system = systems.find((s) => s.id === systemId) ?? systems[0]
+  const sysPrices = systems.map((s) => s.price)
+  const sysLo = sysPrices.length ? Math.min(...sysPrices) : null
+  const sysHi = sysPrices.length ? Math.max(...sysPrices) : null
+  const span = (a: number, b: number) => (a === b ? usd(a) : `${usd(a)}–${usd(b)}`)
+  const sysRange = sysLo != null && sysHi != null ? span(sysLo, sysHi) : 'n/a'
   const t = trim?.toLowerCase().trim()
   const namesTrim = (it: Listing) => !!t && it.title.toLowerCase().includes(t)
 
@@ -68,14 +74,13 @@ export function EbayBuildList({
   const count = (k: Kind) => items.filter((i) => (k === 'all' ? true : k === 'auction' ? i.auction : !i.auction)).length
   const total = (it: Listing) => {
     const p = carPrice(it)
-    return !it.auction && p != null && system ? usd(p + system.price) : null
+    return p != null && sysLo != null && sysHi != null ? span(p + sysLo, p + sysHi) : 'n/a'
   }
   const reset = () => {
     setRange(null)
     setSource('all')
     setKind('all')
     setTrimOnly(false)
-    setSystemId(systems[0]?.id ?? '')
   }
 
   return (
@@ -128,21 +133,6 @@ export function EbayBuildList({
                 <X className="size-4" />
               </button>
             </div>
-
-            {systems.length > 0 && (
-              <fieldset className="border-b border-border px-4 py-4">
-                <legend className="mb-3 text-label text-muted-foreground">Price each car with</legend>
-                <RadioGroup value={systemId} onValueChange={setSystemId} className="gap-2">
-                  {systems.map((s) => (
-                    <label key={s.id} className="flex cursor-pointer items-start gap-2">
-                      <RadioGroupItem value={s.id} className="mt-0.5" />
-                      <span className="flex-1 text-reason text-foreground">{s.name}</span>
-                      <span className="font-mono text-data text-muted-foreground">{usd(s.price)}</span>
-                    </label>
-                  ))}
-                </RadioGroup>
-              </fieldset>
-            )}
 
             {hi > lo && (
               <div className="border-b border-border px-4 py-4">
@@ -234,7 +224,8 @@ export function EbayBuildList({
                   <TableHead className="w-28 text-label text-muted-foreground">Photo</TableHead>
                   <TableHead className="text-label text-muted-foreground">Car</TableHead>
                   <TableHead className="text-right text-label text-muted-foreground">Car price</TableHead>
-                  <TableHead className="text-right text-label text-muted-foreground">With {system?.name ?? 'our system'}</TableHead>
+                  <TableHead className="text-right text-label text-muted-foreground">System</TableHead>
+                  <TableHead className="text-right text-label text-muted-foreground">Total</TableHead>
                   <TableHead className="w-24" />
                 </TableRow>
               </TableHeader>
@@ -246,25 +237,27 @@ export function EbayBuildList({
                       <TableCell className="py-row-pad">
                         {it.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={it.image} alt="" loading="lazy" className="aspect-[4/3] w-24 border-[1.5px] border-foreground object-cover" />
+                          <img src={it.image} alt={it.title} loading="lazy" className="aspect-[4/3] w-24 border-[1.5px] border-foreground object-cover" />
                         ) : (
                           <div className="aspect-[4/3] w-24 border-[1.5px] border-foreground bg-muted" />
                         )}
                       </TableCell>
                       <TableCell className="whitespace-normal text-row-head text-foreground">
-                        {it.title}
+                        {heading}
                         <span className="mt-1 block font-mono text-caption text-muted-foreground">{where(it)}</span>
                       </TableCell>
                       <TableCell className="text-right font-mono text-data text-foreground">
                         {p != null ? usd(p) : 'n/a'}
                         <span className="block text-caption text-muted-foreground">{it.auction ? 'current bid' : 'buy it now'}</span>
                       </TableCell>
+                      <TableCell className="text-right font-mono text-data text-foreground">{sysRange}</TableCell>
                       <TableCell className="text-right font-mono text-data text-foreground">
-                        {total(it) ?? <span className="text-caption text-muted-foreground">bid still rising</span>}
+                        {total(it)}
+                        {it.auction && <span className="block text-caption text-muted-foreground">at current bid</span>}
                       </TableCell>
                       <TableCell className="text-right text-link">
                         <a href={it.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
-                          eBay ↗
+                          Open listing ↗
                         </a>
                       </TableCell>
                     </TableRow>
@@ -285,21 +278,25 @@ export function EbayBuildList({
                       ) : (
                         <div className="aspect-[4/3] w-full border-[1.5px] border-foreground bg-muted" />
                       )}
-                      <p className="mt-3 text-row-head text-foreground group-hover:underline">{it.title}</p>
+                      <p className="mt-3 text-row-head text-foreground group-hover:underline">{heading}</p>
                       <p className="mt-1 font-mono text-caption text-muted-foreground">{where(it)}</p>
                     </a>
-                    <dl className="mt-3 grid grid-cols-2 gap-x-gutter border-t border-border pt-2">
+                    <dl className="mt-3 grid grid-cols-3 gap-x-gutter border-t border-border pt-2">
                       <div>
                         <dt className="text-label text-muted-foreground">{it.auction ? 'Current bid' : 'Car'}</dt>
                         <dd className="font-mono text-data text-foreground">{p != null ? usd(p) : 'n/a'}</dd>
                       </div>
                       <div>
-                        <dt className="text-label text-muted-foreground">With {system?.name ?? 'our system'}</dt>
-                        <dd className="font-mono text-data text-foreground">{total(it) ?? 'bid still rising'}</dd>
+                        <dt className="text-label text-muted-foreground">System</dt>
+                        <dd className="font-mono text-data text-foreground">{sysRange}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-label text-muted-foreground">Total</dt>
+                        <dd className="font-mono text-data text-foreground">{total(it)}</dd>
                       </div>
                     </dl>
                     <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-link underline decoration-dotted">
-                      See it on eBay ↗
+                      Open listing ↗
                     </a>
                   </li>
                 )
