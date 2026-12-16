@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { autolistListings } from '@/lib/listings/autolist'
 import { batListings } from '@/lib/listings/bat'
+import { fitListings } from '@/lib/listings/fit'
 import { isZip } from '@/lib/listings/geo'
 import type { Area, CarQuery, Listing, Source } from '@/lib/listings/types'
 
@@ -30,6 +31,9 @@ export async function GET(req: NextRequest) {
   if (source === 'autolist') items = await autolistListings(car, area)
   else if (source === 'bat') items = area ? [] : await batListings(car)
   else return NextResponse.json({ error: 'unknown source' }, { status: 400 })
+
+  // each car matched to our record for its trim: our system prices for that exact car
+  items = await fitListings(car, items)
 
   return NextResponse.json({ source, items })
 }

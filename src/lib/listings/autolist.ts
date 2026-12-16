@@ -21,6 +21,7 @@ type Rec = {
   synced?: boolean
   mileage?: number | null
   body_style?: string | null
+  cabin?: string | null
   driveline?: string | null
   transmission?: string | null
   engine_cylinders?: number | null
@@ -72,6 +73,7 @@ function facts(r: Rec): Facts {
     trim: r.trim?.trim() || null,
     mileage: r.mileage != null ? Math.round(r.mileage) : null,
     body: cap(r.body_style),
+    cab: cap(r.cabin),
     drive: r.driveline ?? null,
     transmission: cap(r.transmission),
     engine: r.engine_cylinders ? (r.engine_cylinders >= 6 ? `V${r.engine_cylinders}` : `${r.engine_cylinders}-cylinder`) : null,
@@ -134,6 +136,7 @@ export async function autolistListings(car: CarQuery, area: Area): Promise<Listi
         location: r.city && r.state ? `${r.city}, ${r.state}` : (r.state ?? null),
         miles: area && r.distance_from_origin != null ? Math.round(r.distance_from_origin) : null,
         facts: facts(r),
+        vin: r.vin,
       }))
   } catch {
     return []

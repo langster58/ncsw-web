@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Slider } from '@/components/ui/slider'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import Link from 'next/link'
 import { SOURCE_NAMES, type Listing } from '@/lib/listings/types'
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
@@ -34,11 +35,16 @@ const GROUPS: { key: string; label: string; get: (it: Listing) => string | null 
   { key: 'fuel', label: 'Fuel', get: (it) => it.facts?.fuel },
   { key: 'exterior', label: 'Exterior color', get: (it) => it.facts?.exterior },
   { key: 'interior', label: 'Interior color', get: (it) => it.facts?.interior },
+  { key: 'audio', label: 'Factory audio', get: (it) => audioText(it) },
   { key: 'deal', label: 'Price rating', get: (it) => it.facts?.deal },
   { key: 'kind', label: 'Listing', get: (it) => (it.auction ? 'Auction' : 'Buy it now') },
   { key: 'source', label: 'Listed on', get: (it) => SOURCE_NAMES[it.source] },
   { key: 'state', label: 'State', get: (it) => it.facts?.state },
 ]
+
+// "Boston Acoustics or standard"; the unbranded factory system is called Base in our records
+const audioText = (it: Listing) =>
+  it.fit?.audio.length ? it.fit.audio.map((a) => (a === 'Base' ? 'standard' : a)).join(' or ') : null
 
 const DEAL_RANK: Record<string, number> = { 'Great Deal': 0, 'Good Deal': 1, 'Fair Deal': 2, 'High Price': 3, Overpriced: 4 }
 
@@ -46,6 +52,7 @@ const SORTS = {
   match: 'Best match',
   priceUp: 'Price: low to high',
   priceDown: 'Price: high to low',
+  totalUp: 'Total with system: lowest first',
   milesUp: 'Odometer: lowest first',
   near: 'Distance: nearest first',
   newest: 'Newest listed',
@@ -110,10 +117,18 @@ export function ListingCards({
   const sysLo = sysPrices.length ? Math.min(...sysPrices) : null
   const sysHi = sysPrices.length ? Math.max(...sysPrices) : null
   const range = (a: number, b: number) => (a === b ? usd(a) : `${usd(a)}–${usd(b)}`)
-  const sysRange = sysLo != null && sysHi != null ? range(sysLo, sysHi) : 'n/a'
+  // A car matched to our record for its trim gets our prices for that exact car;
+  // otherwise the range across every version of this model year
+  const sysOf = (it: Listing): [number, number] | null =>
+    it.fit?.sysLo != null && it.fit.sysHi != null ? [it.fit.sysLo, it.fit.sysHi] : sysLo != null && sysHi != null ? [sysLo, sysHi] : null
+  const sysRange = (it: Listing) => {
+    const s = sysOf(it)
+    return s ? range(s[0], s[1]) : 'n/a'
+  }
   const total = (it: Listing) => {
     const p = carPrice(it)
-    return p != null && sysLo != null && sysHi != null ? range(p + sysLo, p + sysHi) : 'n/a'
+    const s = sysOf(it)
+    return p != null && s ? range(p + s[0], p + s[1]) : 'n/a'
   }
 
   // The values each group can take among the cars listed now, most common first
@@ -174,6 +189,7 @@ export function ListingCards({
       })
     if (sort === 'priceUp') by(carPrice)
     if (sort === 'priceDown') by(carPrice, -1)
+    if (sort === 'totalUp') by((it) => { const p = carPrice(it); const s = sysOf(it); return p != null && s ? p + s[0] : null })
     if (sort === 'milesUp') by((it) => it.facts?.mileage)
     if (sort === 'near') by((it) => it.miles)
     if (sort === 'newest') by((it) => it.facts?.listedAt, -1)
@@ -210,7 +226,7 @@ export function ListingCards({
   // Trim · odometer · where it is · where it's listed
   const details = (it: Listing) =>
     [
-      it.facts?.trim,
+      it.fit?.variant ?? it.facts?.trim,
       it.facts?.mileage != null ? `${num(it.facts.mileage)} mi` : null,
       it.miles != null ? `${it.miles} mi away` : it.location,
       SOURCE_NAMES[it.source],
@@ -435,6 +451,7 @@ export function ListingCards({
                       <TableCell className="whitespace-normal text-row-head text-foreground">
                         {heading}
                         <span className="mt-1 block font-mono text-caption text-muted-foreground">{details(it)}</span>
+                        {audioText(it) && <span className="mt-1 block text-caption text-muted-foreground">Factory audio: {audioText(it)}</span>}
                         {it.facts?.deal && <span className="mt-1 block text-caption text-muted-foreground">{it.facts.deal}</span>}
                       </TableCell>
                       <TableCell className="text-right font-mono text-data text-foreground">
@@ -444,7 +461,14 @@ export function ListingCards({
                         {p != null ? usd(p) : 'n/a'}
                         <span className="block text-caption text-muted-foreground">{it.auction ? 'current bid' : 'buy it now'}</span>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-data text-foreground">{sysRange}</TableCell>
+                      <TableCell className="text-right font-mono text-data text-foreground">
+                        {sysRange(it)}
+                        {it.fit && (
+                          <Link href={`/vehicles/${it.fit.vehicleId}`} className="block text-caption text-muted-foreground underline decoration-dotted">
+                            for this {it.fit.variant}
+                          </Link>
+                        )}
+                      </TableCell>
                       <TableCell className="text-right font-mono text-data text-foreground">
                         {total(it)}
                         {it.auction && <span className="block text-caption text-muted-foreground">at current bid</span>}
@@ -474,6 +498,7 @@ export function ListingCards({
                       )}
                       <p className="mt-3 text-row-head text-foreground group-hover:underline">{heading}</p>
                       <p className="mt-1 font-mono text-caption text-muted-foreground">{details(it)}</p>
+                      {audioText(it) && <p className="mt-1 text-caption text-muted-foreground">Factory audio: {audioText(it)}</p>}
                     </a>
                     <dl className="mt-3 grid grid-cols-3 gap-x-gutter border-t border-border pt-2">
                       <div>
@@ -482,16 +507,23 @@ export function ListingCards({
                       </div>
                       <div>
                         <dt className="text-label text-muted-foreground">System</dt>
-                        <dd className="font-mono text-data text-foreground">{sysRange}</dd>
+                        <dd className="font-mono text-data text-foreground">{sysRange(it)}</dd>
                       </div>
                       <div>
                         <dt className="text-label text-muted-foreground">Total</dt>
                         <dd className="font-mono text-data text-foreground">{total(it)}</dd>
                       </div>
                     </dl>
-                    <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-link underline decoration-dotted">
-                      Open listing ↗
-                    </a>
+                    <p className="mt-2 flex flex-wrap gap-x-4 text-link">
+                      <a href={it.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
+                        Open listing ↗
+                      </a>
+                      {it.fit && (
+                        <Link href={`/vehicles/${it.fit.vehicleId}`} className="underline decoration-dotted">
+                          Our systems for it
+                        </Link>
+                      )}
+                    </p>
                   </li>
                 )
               })}

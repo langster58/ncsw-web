@@ -26,6 +26,22 @@ export type Listing = {
   endsAt?: number | null
   /** what the source says about the car itself; any of these may be missing */
   facts?: Facts
+  vin?: string | null
+  /** this car matched to our vehicle record: its trim row, our system prices for it, its factory audio */
+  fit?: Fit | null
+}
+
+export type Fit = {
+  vehicleId: string
+  /** "SS Coupe" */
+  variant: string
+  /** cheapest and dearest of our systems for this exact car */
+  sysLo: number | null
+  sysHi: number | null
+  /** the factory systems this car could have; one = settled, more = the owner checks */
+  audio: string[]
+  /** how the match was made */
+  by: 'listing' | 'vin'
 }
 
 export type Facts = {
@@ -33,6 +49,8 @@ export type Facts = {
   /** odometer miles */
   mileage?: number | null
   body?: string | null
+  /** trucks: crew, extended or regular */
+  cab?: string | null
   drive?: string | null
   transmission?: string | null
   engine?: string | null
