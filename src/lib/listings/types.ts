@@ -24,6 +24,35 @@ export type Listing = {
   miles?: number | null
   /** auction end, epoch seconds */
   endsAt?: number | null
+  /** what the source says about the car itself; any of these may be missing */
+  facts?: Facts
+}
+
+export type Facts = {
+  trim?: string | null
+  /** odometer miles */
+  mileage?: number | null
+  body?: string | null
+  drive?: string | null
+  transmission?: string | null
+  engine?: string | null
+  fuel?: string | null
+  exterior?: string | null
+  interior?: string | null
+  owners?: number | null
+  accidents?: number | null
+  frameDamage?: boolean | null
+  salvage?: boolean | null
+  /** the source's price rating, e.g. "Good Deal" */
+  deal?: string | null
+  dealer?: string | null
+  state?: string | null
+  /** when the listing went up, epoch ms */
+  listedAt?: number | null
+  priceDrop?: boolean | null
+  mpg?: number | null
+  /** equipment named by the source: Navigation, Backup camera, … */
+  features?: string[]
 }
 
 /** null = nationwide */

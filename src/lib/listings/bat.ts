@@ -22,6 +22,14 @@ const decode = (s: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
 
+// BaT titles often carry the odometer: "38k-Mile", "6,500-Mile"
+const mileageFrom = (t: string) => {
+  const m = t.match(/([\d,.]+)(k)?-Mile/i)
+  if (!m) return null
+  const n = Number(m[1].replace(/,/g, ''))
+  return Number.isFinite(n) ? Math.round(m[2] ? n * 1000 : n) : null
+}
+
 export async function batListings(car: CarQuery, limit = 24): Promise<Listing[]> {
   try {
     const res = await fetch(`https://bringatrailer.com/${slug(car.make)}/${slug(car.model)}/`, {
@@ -54,6 +62,7 @@ export async function batListings(car: CarQuery, limit = 24): Promise<Listing[]>
         location: 'Nationwide auction',
         miles: null,
         endsAt: end || null,
+        facts: { mileage: mileageFrom(title), transmission: /automatic/i.test(title) ? 'Automatic' : /manual|-speed/i.test(title) ? 'Manual' : null },
       })
       if (out.length >= limit) break
     }
