@@ -69,7 +69,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
           </dl>
         </div>
         {hero?.image && (
-          <figure className="md:col-span-3">
+          <figure className="md:order-first md:col-span-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={hero.image}
