@@ -58,6 +58,7 @@ const SORTS = {
   newest: 'Newest listed',
   deal: 'Price rating: best first',
   owners: 'Fewest owners',
+  ending: 'Ending soonest',
 } as const
 type Sort = keyof typeof SORTS
 
@@ -78,6 +79,16 @@ const LISTED = [
   ['7', 'Last 7 days'],
   ['30', 'Last 30 days'],
 ] as const
+
+// "ends in 2d 4h" for an auction
+const endsIn = (end: number) => {
+  const s = end - Date.now() / 1000
+  if (s <= 0) return 'ended'
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  return `ends in ${d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`}`
+}
 
 const span = (lo: number, hi: number, step: number) => [Math.floor(lo / step) * step, Math.ceil(hi / step) * step] as const
 
@@ -157,6 +168,7 @@ export function ListingCards({
     salvage: items.some((i) => i.facts?.salvage),
     drop: items.some((i) => i.facts?.priceDrop),
     near: items.some((i) => i.miles != null),
+    ending: items.some((i) => i.endsAt != null),
   }
 
   const shown = useMemo(() => {
@@ -195,6 +207,7 @@ export function ListingCards({
     if (sort === 'newest') by((it) => it.facts?.listedAt, -1)
     if (sort === 'deal') by((it) => (it.facts?.deal ? (DEAL_RANK[it.facts.deal] ?? 5) : null))
     if (sort === 'owners') by((it) => it.facts?.owners)
+    if (sort === 'ending') by((it) => it.endsAt)
     return list
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, priceSel, odoSel, pLo, pHi, mLo, mHi, picked, owners, accidents, listed, clean, mustHave, sort])
@@ -228,6 +241,7 @@ export function ListingCards({
     [
       it.fit?.variant ?? it.facts?.trim,
       it.facts?.mileage != null ? `${num(it.facts.mileage)} mi` : null,
+      it.endsAt ? endsIn(it.endsAt) : null,
       it.miles != null ? `${it.miles} mi away` : it.location,
       SOURCE_NAMES[it.source],
     ]
@@ -279,7 +293,7 @@ export function ListingCards({
             className="rounded-none border-[1.5px] border-foreground text-reason text-foreground"
           >
             {(Object.keys(SORTS) as Sort[])
-              .filter((k) => k !== 'near' || has.near)
+              .filter((k) => (k !== 'near' || has.near) && (k !== 'ending' || has.ending))
               .map((k) => (
                 <NativeSelectOption key={k} value={k}>
                   {SORTS[k]}

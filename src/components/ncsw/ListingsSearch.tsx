@@ -6,50 +6,80 @@ import { Input } from '@/components/ui/input'
 import { ListingCards, type SystemChoice } from '@/components/ncsw/ListingCards'
 import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/listings/types'
 
-// Where to look: nationwide, or within a range of a ZIP. Each source is asked on its
-// own, so its cards appear as soon as it answers; a line says which are still being
-// checked.
+// Where to look (nationwide, or within a range of a ZIP), then one tab per kind of
+// seller. Each tab has its own count, filters, sort and view below it; the tabs sit
+// above all of that, never on the same line. Each source is asked on its own, so its
+// cards appear as soon as it answers. Under each tab, buttons open the same search on
+// the sites whose listings we can't show here.
 
-const SOURCES: Source[] = ['autolist', 'bat']
+const SOURCES: Source[] = ['autolist', 'bat', 'craigslist', 'facebook']
+
+type Tab = 'dealers' | 'auctions' | 'private'
+const TABS: { key: Tab; label: string; sources: Source[]; note: string }[] = [
+  { key: 'dealers', label: 'Dealers', sources: ['autolist'], note: 'Cars on dealer lots, from Autolist.' },
+  { key: 'auctions', label: 'Auctions', sources: ['bat'], note: 'Live auctions on Bring a Trailer. They ship nationwide, so every search shows all of them.' },
+  {
+    key: 'private',
+    label: 'Private sellers',
+    sources: ['craigslist', 'facebook'],
+    note: 'Cars sold by their owners, from Craigslist and Facebook Marketplace.',
+  },
+]
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// The same search, already filled in, on the sites whose listings we can't show here.
-function elsewhere(car: CarQuery, area: { zip: string; radius: number } | null) {
+type Area = { zip: string; radius: number } | null
+
+// The same search, already filled in, on sites whose listings we can't show here
+function elsewhere(tab: Tab, car: CarQuery, area: Area) {
   const y = String(car.year)
   const mk = slug(car.make)
   const md = slug(car.model)
-  const at = new URLSearchParams({ startYear: y, endYear: y, ...(area ? { zip: area.zip, searchRadius: String(area.radius) } : { searchRadius: '0' }) })
-  const cc = new URLSearchParams({ 'makes[]': mk, 'models[]': `${mk}-${md}`, year_min: y, year_max: y, stock_type: 'used', ...(area ? { zip: area.zip, maximum_distance: String(area.radius) } : { maximum_distance: 'all' }) })
+  const words = `${y} ${car.make} ${car.model}`
+  if (tab === 'dealers') {
+    const at = new URLSearchParams({ startYear: y, endYear: y, ...(area ? { zip: area.zip, searchRadius: String(area.radius) } : { searchRadius: '0' }) })
+    const cc = new URLSearchParams({ 'makes[]': mk, 'models[]': `${mk}-${md}`, year_min: y, year_max: y, stock_type: 'used', ...(area ? { zip: area.zip, maximum_distance: String(area.radius) } : { maximum_distance: 'all' }) })
+    return [
+      { name: 'Autotrader', url: `https://www.autotrader.com/cars-for-sale/used-cars/${mk}/${md}?${at}` },
+      { name: 'Cars.com', url: `https://www.cars.com/shopping/results/?${cc}` },
+    ]
+  }
+  if (tab === 'auctions') {
+    return [
+      { name: 'Cars & Bids', url: `https://carsandbids.com/search?${new URLSearchParams({ q: words })}` },
+      { name: 'Hemmings', url: `https://www.hemmings.com/classifieds/cars-for-sale/${mk}/${md}` },
+    ]
+  }
+  const fb = new URLSearchParams({ query: words, minYear: y, maxYear: y, exact: 'false', ...(area ? { radius: String(Math.round(area.radius * 1.609)) } : {}) })
+  const ou = new URLSearchParams({ q: words, ...(area ? { zipcode: area.zip, radius: String(area.radius) } : {}) })
+  const at = new URLSearchParams({ make: mk, model: md, minyear: y, maxyear: y, ...(area ? { zip: area.zip, radius: String(area.radius) } : { radius: 'any' }) })
   return [
-    { name: 'Autotrader', url: `https://www.autotrader.com/cars-for-sale/used-cars/${mk}/${md}?${at}` },
-    { name: 'Cars.com', url: `https://www.cars.com/shopping/results/?${cc}` },
-    { name: 'Cars & Bids', url: `https://carsandbids.com/search?${new URLSearchParams({ q: `${y} ${car.make} ${car.model}` })}` },
-    { name: 'Hemmings', url: `https://www.hemmings.com/classifieds/cars-for-sale/${mk}/${md}` },
+    { name: 'Facebook Marketplace', url: `https://www.facebook.com/marketplace/category/vehicles?${fb}` },
+    { name: 'OfferUp', url: `https://offerup.com/search?${ou}` },
+    { name: 'AutoTempest', url: `https://www.autotempest.com/results?${at}` },
   ]
 }
+
 const RADII = [25, 50, 100, 250, 500]
 type Status = 'checking' | 'done' | 'failed'
 
-export function ListingsSearch({
-  car,
-  systems,
-}: {
-  car: CarQuery
-  systems: SystemChoice[]
-}) {
+export function ListingsSearch({ car, systems }: { car: CarQuery; systems: SystemChoice[] }) {
   const [zip, setZip] = useState('')
   const [radius, setRadius] = useState(100)
-  const [area, setArea] = useState<{ zip: string; radius: number } | null>(null)
+  const [area, setArea] = useState<Area>(null)
+  const [tab, setTab] = useState<Tab>('dealers')
   const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({})
-  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ autolist: 'checking', bat: 'checking' })
+  const [status, setStatus] = useState<Partial<Record<Source, Status>>>(Object.fromEntries(SOURCES.map((s) => [s, 'checking'])))
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
 
+  // Craigslist and Facebook are local: without a ZIP they are not asked
+  const local = (s: Source) => s === 'craigslist' || s === 'facebook'
+
   useEffect(() => {
     const id = ++run.current
-    const todo = SOURCES
-    setStatus((st) => ({ ...st, ...Object.fromEntries(todo.map((s) => [s, 'checking'])) }))
+    const todo = SOURCES.filter((s) => area || !local(s))
+    setStatus(Object.fromEntries(SOURCES.map((s) => [s, todo.includes(s) ? 'checking' : 'done'])))
     setFound({})
     for (const source of todo) {
       const q = new URLSearchParams({
@@ -71,8 +101,12 @@ export function ListingsSearch({
     }
   }, [area, car.year, car.make, car.model, car.trim])
 
-  const items = SOURCES.flatMap((s) => found[s] ?? [])
-  const checking = SOURCES.filter((s) => status[s] === 'checking')
+  const current = TABS.find((t) => t.key === tab)!
+  const itemsOf = (t: (typeof TABS)[number]) => t.sources.flatMap((s) => found[s] ?? [])
+  const checkingOf = (t: (typeof TABS)[number]) => t.sources.filter((s) => status[s] === 'checking')
+  const items = itemsOf(current)
+  const checking = checkingOf(current)
+  const needsZip = tab === 'private' && !area
 
   const search = (e: React.FormEvent) => {
     e.preventDefault()
@@ -87,21 +121,10 @@ export function ListingsSearch({
         <div>
           <p className="mb-2 text-label text-muted-foreground">Where to look</p>
           <div className="flex">
-            <Button
-              type="button"
-              variant={area ? 'outline' : 'default'}
-              className="border-[1.5px] border-foreground"
-              onClick={() => setArea(null)}
-              aria-pressed={!area}
-            >
+            <Button type="button" variant={area ? 'outline' : 'default'} className="border-[1.5px] border-foreground" onClick={() => setArea(null)} aria-pressed={!area}>
               Nationwide
             </Button>
-            <Button
-              type="submit"
-              variant={area ? 'default' : 'outline'}
-              className="-ml-[1.5px] border-[1.5px] border-foreground"
-              aria-pressed={!!area}
-            >
+            <Button type="submit" variant={area ? 'default' : 'outline'} className="-ml-[1.5px] border-[1.5px] border-foreground" aria-pressed={!!area}>
               Near me
             </Button>
           </div>
@@ -135,34 +158,63 @@ export function ListingsSearch({
           Search
         </Button>
         <p className="w-full font-mono text-caption text-muted-foreground" aria-live="polite">
-          {zipError
-            ? 'That ZIP needs five digits.'
-            : checking.length
-              ? `Checking ${checking.map((s) => SOURCE_NAMES[s]).join(', ')}…`
-              : area
-                ? `Cars within ${area.radius} miles of ${area.zip}. Auctions that ship nationwide show under Nationwide.`
-                : 'Cars listed anywhere in the US.'}
+          {zipError ? 'That ZIP needs five digits.' : area ? `Cars within ${area.radius} miles of ${area.zip}.` : 'Cars listed anywhere in the US.'}
         </p>
       </form>
 
-      <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
-        <span className="text-label text-muted-foreground">Also search</span>
-        {elsewhere(car, area).map((l) => (
-          <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
-            {l.name} ↗
-          </a>
-        ))}
-      </p>
+      {/* Seller tabs: above the toolbar and filters, which belong to the tab */}
+      <div role="tablist" aria-label="Who is selling" className="mt-8 flex flex-wrap border-b-[1.5px] border-foreground">
+        {TABS.map((t) => {
+          const on = t.key === tab
+          const n = itemsOf(t).length
+          const busy = checkingOf(t).length > 0
+          const waits = t.key === 'private' && !area
+          return (
+            <button
+              key={t.key}
+              role="tab"
+              aria-selected={on}
+              aria-controls={`tab-${t.key}`}
+              onClick={() => setTab(t.key)}
+              className={`-mb-[1.5px] flex items-baseline gap-2 border-[1.5px] px-4 py-3 text-row-head ${
+                on ? 'border-foreground border-b-background bg-background text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {t.label}
+              <span className="font-mono text-data">{waits ? 'ZIP' : busy && !n ? '…' : n}</span>
+            </button>
+          )
+        })}
+      </div>
 
-      <div className="mt-6">
-        {items.length ? (
-          <ListingCards items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
-        ) : checking.length ? null : (
-          <p className="text-reason text-muted-foreground">
-            No {car.year} {car.make} {car.model} is listed {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.
-            {area ? ' Try a wider range or Nationwide.' : ' Check back soon.'}
+      <div role="tabpanel" id={`tab-${tab}`} className="pt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-gutter gap-y-2">
+          <p className="text-reason text-muted-foreground">{current.note}</p>
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
+            <span className="text-label text-muted-foreground">Also search</span>
+            {elsewhere(tab, car, area).map((l) => (
+              <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
+                {l.name} ↗
+              </a>
+            ))}
           </p>
+        </div>
+        {checking.length > 0 && (
+          <p className="mt-2 font-mono text-caption text-muted-foreground">Checking {checking.map((s) => SOURCE_NAMES[s]).join(', ')}…</p>
         )}
+
+        <div className="mt-4">
+          {needsZip ? (
+            <p className="text-reason text-foreground">Private sellers are local. Enter your ZIP and range above, then search.</p>
+          ) : items.length ? (
+            <ListingCards key={`${tab}-${area?.zip ?? 'us'}`} items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
+          ) : checking.length ? null : (
+            <p className="text-reason text-muted-foreground">
+              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.
+              {area && tab !== 'auctions' ? ' Try a wider range.' : ''}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )

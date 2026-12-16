@@ -102,8 +102,19 @@ export async function fitListings(car: CarQuery, items: Listing[]): Promise<List
 
   const matched = new Map<string, { row: Vehicle; by: Fit['by'] }>()
   const unsettled: string[] = []
+  // Private sellers give no trim field, only a title: "2013 Chevrolet Camaro 2LT RS Convertible"
+  const trims = [...new Set(rows.map((r) => r.trim).filter((t): t is string => !!t))].sort((a, b) => b.length - a.length)
+  const fromTitle = (title: string) => {
+    const words = title.split(/[^A-Za-z0-9/-]+/)
+    const trim = trims.find((t) => words.some((w) => trimMatches(t, w)))
+    const body = /convertible|cabrio|roadster/i.test(title) ? 'convertible' : /coupe/i.test(title) ? 'coupe' : /sedan/i.test(title) ? 'sedan' : null
+    const cab = /crew|crewmax|supercrew/i.test(title) ? 'crew' : /double cab|extended|supercab|quad cab|access cab|king cab/i.test(title) ? 'extended' : /regular cab/i.test(title) ? 'regular' : null
+    return { trim, body, cab }
+  }
+
   for (const it of items) {
-    const row = pick(rows, it.facts?.trim, it.facts?.body, it.facts?.cab)
+    const t = it.facts?.trim ? null : fromTitle(it.title)
+    const row = t ? pick(rows, t.trim, t.body, t.cab) : pick(rows, it.facts?.trim, it.facts?.body, it.facts?.cab)
     if (row) matched.set(it.id, { row, by: 'listing' })
     else if (it.vin) unsettled.push(it.vin)
   }

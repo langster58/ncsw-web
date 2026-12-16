@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { autolistListings } from '@/lib/listings/autolist'
 import { batListings } from '@/lib/listings/bat'
+import { craigslistListings } from '@/lib/listings/craigslist'
+import { facebookListings } from '@/lib/listings/facebook'
 import { fitListings } from '@/lib/listings/fit'
 import { isZip } from '@/lib/listings/geo'
 import type { Area, CarQuery, Listing, Source } from '@/lib/listings/types'
@@ -27,9 +29,12 @@ export async function GET(req: NextRequest) {
   const area: Area = zip && isZip(zip) && RADII.includes(radius) ? { zip, radius } : null
 
   let items: Listing[] = []
-  // Bring a Trailer auctions ship from anywhere, so they show only in a nationwide search
   if (source === 'autolist') items = await autolistListings(car, area)
-  else if (source === 'bat') items = area ? [] : await batListings(car)
+  // Bring a Trailer auctions ship from anywhere, so every search shows all of them
+  else if (source === 'bat') items = await batListings(car)
+  // Craigslist and Facebook Marketplace are local: they need a ZIP and range
+  else if (source === 'craigslist') items = await craigslistListings(car, area)
+  else if (source === 'facebook') items = await facebookListings(car, area)
   else return NextResponse.json({ error: 'unknown source' }, { status: 400 })
 
   // each car matched to our record for its trim: our system prices for that exact car

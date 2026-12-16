@@ -66,7 +66,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
       </div>
 
       <p className="mt-section-gap font-mono text-caption text-muted-foreground">
-        Listings from Autolist and Bring a Trailer; each card opens that car's listing in a new tab. Car prices are the seller&apos;s; system prices are our installed price for this car.
+        Listings from Autolist, Bring a Trailer, Craigslist and Facebook Marketplace; each card opens that car's listing in a new tab. Car prices are the seller&apos;s; system prices are our installed price for this car.
       </p>
     </div>
   )
