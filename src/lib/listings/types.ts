@@ -2,12 +2,11 @@
 // link back to the listing, the price and where it is. The listing itself stays on the
 // seller's site; every card links there.
 
-export type Source = 'ebay' | 'bat' | 'dealer'
+export type Source = 'ebay' | 'bat'
 
 export const SOURCE_NAMES: Record<Source, string> = {
   ebay: 'eBay Motors',
   bat: 'Bring a Trailer',
-  dealer: 'Dealer sites',
 }
 
 export type Listing = {

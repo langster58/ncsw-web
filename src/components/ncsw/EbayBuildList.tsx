@@ -12,12 +12,7 @@ import { SOURCE_NAMES, type Listing, type Source } from '@/lib/listings/types'
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 
 const where = (it: Listing) =>
-  (it.source === 'dealer'
-    ? [it.location, it.miles != null ? `${it.miles} mi` : null]
-    : [SOURCE_NAMES[it.source], it.miles != null ? `${it.miles} mi` : it.location]
-  )
-    .filter(Boolean)
-    .join(' · ')
+  [SOURCE_NAMES[it.source], it.miles != null ? `${it.miles} mi` : it.location].filter(Boolean).join(' · ')
 
 export type SystemChoice = { id: string; name: string; price: number }
 type Kind = 'all' | 'now' | 'auction'

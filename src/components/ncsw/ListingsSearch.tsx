@@ -10,7 +10,7 @@ import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/li
 // own, so its cards appear as soon as it answers; a line says which are still being
 // checked. The first nationwide eBay results arrive with the page, so it never opens empty.
 
-const SOURCES: Source[] = ['ebay', 'dealer', 'bat']
+const SOURCES: Source[] = ['ebay', 'bat']
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -44,7 +44,7 @@ export function ListingsSearch({
   const [radius, setRadius] = useState(100)
   const [area, setArea] = useState<{ zip: string; radius: number } | null>(null)
   const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({ ebay: initial })
-  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ ebay: 'done', dealer: 'checking', bat: 'checking' })
+  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ ebay: 'done', bat: 'checking' })
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
 
