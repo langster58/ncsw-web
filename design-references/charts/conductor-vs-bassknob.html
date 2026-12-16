@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Sub Level Control Happens</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .chart-container { width: 100%; max-width: 960px; }
+  h1 { font-size: 22px; font-weight: 600; color: #ffffff; margin-bottom: 4px; letter-spacing: -0.3px; }
+  .subtitle { font-size: 13px; color: #777; margin-bottom: 28px; line-height: 1.5; }
+  .chart-wrapper {
+    background: #111111; border: 1px solid #222; border-radius: 8px; padding: 24px;
+  }
+
+  /* Toggle */
+  .mode-toggle {
+    display: flex; gap: 0; margin-bottom: 24px;
+    border: 1px solid #333; border-radius: 6px;
+    overflow: hidden; width: fit-content;
+  }
+  .mode-btn {
+    padding: 10px 24px; background: #1a1a1a; color: #888;
+    border: none; border-right: 1px solid #333;
+    font-size: 13px; font-family: inherit; cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn:hover { color: #bbb; background: #222; }
+  .mode-btn.active { background: #222; color: #fff; font-weight: 600; }
+  .mode-btn .mode-sub {
+    display: block; font-size: 10px; color: #666; margin-top: 2px; font-weight: 400;
+  }
+  .mode-btn.active .mode-sub { color: #888; }
+
+  /* SVG */
+  .signal-flow { width: 100%; display: block; }
+  .signal-flow text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+  /* Control groups transition */
+  #conductor-group, #bassknob-group { transition: opacity 0.4s ease; }
+
+  /* Crossover chart */
+  .crossover-section {
+    margin-top: 20px; padding: 16px 16px 8px;
+    background: #0d0d0d; border: 1px solid #1a1a1a; border-radius: 6px;
+  }
+  .crossover-label {
+    font-size: 11px; color: #666; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 10px;
+  }
+  #crossover-canvas { width: 100%; display: block; }
+
+  /* Annotation */
+  .annotation {
+    margin-top: 16px; padding: 16px 20px;
+    background: #161616; border: 1px solid #252525; border-radius: 6px;
+    font-size: 12px; line-height: 1.7; color: #888;
+    transition: all 0.4s ease;
+  }
+  .annotation .key { color: #fff; font-weight: 600; }
+  .annotation .green { color: #4ade80; font-weight: 600; }
+  .annotation .red { color: #ef4444; font-weight: 600; }
+
+  /* Sources */
+  .sources { margin-top: 16px; font-size: 10px; color: #444; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="chart-container">
+  <h1>Where Sub Level Control Happens</h1>
+  <p class="subtitle">
+    The CONDUCTOR adjusts sub level inside the DSP's digital processing chain --- the tune stays intact.<br>
+    A bass knob adjusts it at the amplifier, downstream of the tune. The system de-tunes with every adjustment.
+  </p>
+
+  <div class="chart-wrapper">
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="conductor" onclick="setMode('conductor')">
+        CONDUCTOR Sub Level
+        <span class="mode-sub">Sub channel only</span>
+      </button>
+      <button class="mode-btn" data-mode="tone" onclick="setMode('tone')">
+        PRO Tone Control
+        <span class="mode-sub">All channels</span>
+      </button>
+      <button class="mode-btn" data-mode="bassknob" onclick="setMode('bassknob')">
+        Amp Bass Knob
+        <span class="mode-sub">Outside the DSP</span>
+      </button>
+    </div>
+
+    <!-- Signal Flow Diagram -->
+    <svg class="signal-flow" viewBox="0 0 940 320">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 1 L9 5 L0 9z" fill="#555"/>
+        </marker>
+        <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 1 L9 5 L0 9z" fill="#6d8fce"/>
+        </marker>
+        <marker id="arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 1 L9 5 L0 9z" fill="#ce9a6d"/>
+        </marker>
+        <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 1 L9 5 L0 9z" fill="#4ade80"/>
+        </marker>
+        <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0 1 L9 5 L0 9z" fill="#ef4444"/>
+        </marker>
+      </defs>
+
+      <!-- DSP container box -->
+      <rect x="135" y="14" width="400" height="248" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+      <text x="335" y="9" fill="#50565e" font-size="10" text-anchor="middle" letter-spacing="1.5" font-weight="600">DSP PROCESSOR</text>
+
+      <!-- Boundary labels -->
+      <text x="332" y="276" fill="#30363d" font-size="9" text-anchor="middle">Digital domain</text>
+      <text x="620" y="276" fill="#30363d" font-size="9" text-anchor="middle">Analog domain</text>
+
+      <!-- ===== SOURCE ===== -->
+      <rect x="12" y="110" width="90" height="50" rx="6" fill="#1a1a1a" stroke="#444"/>
+      <text x="57" y="134" fill="#bbb" font-size="11" text-anchor="middle" font-weight="500">Source</text>
+      <text x="57" y="149" fill="#555" font-size="9" text-anchor="middle">Phone / Head Unit</text>
+
+      <!-- Source to Input line -->
+      <line x1="102" y1="135" x2="150" y2="135" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ===== INPUT ===== -->
+      <rect x="152" y="120" width="52" height="30" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="178" y="139" fill="#999" font-size="10" text-anchor="middle">Input</text>
+
+      <!-- Input to Crossover -->
+      <line x1="204" y1="135" x2="228" y2="135" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ===== CROSSOVER ===== -->
+      <rect x="230" y="118" width="72" height="34" rx="4" fill="#111a2a" stroke="#6d8fce" stroke-width="1.5"/>
+      <text x="266" y="140" fill="#6d8fce" font-size="10" text-anchor="middle" font-weight="600">Crossover</text>
+      <text x="266" y="112" fill="#555" font-size="8" text-anchor="middle">80 Hz LR4</text>
+
+      <!-- ===== MIDBASS LANE ===== -->
+      <text x="322" y="46" fill="#6d8fce" font-size="8" font-weight="700" letter-spacing="0.8">MIDBASS CHANNEL</text>
+
+      <!-- Crossover to MB lane (curve up) -->
+      <path d="M302,125 C315,65 318,63 328,63" fill="none" stroke="#6d8fce" stroke-width="1.5" marker-end="url(#arr-b)"/>
+
+      <!-- MB: TA+EQ -->
+      <rect x="330" y="50" width="60" height="26" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="360" y="67" fill="#999" font-size="9" text-anchor="middle">TA + EQ</text>
+      <line x1="390" y1="63" x2="410" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- MB: Gain -->
+      <rect x="412" y="50" width="46" height="26" rx="4" fill="#1a1a1a" stroke="#444" id="mb-gain"/>
+      <text x="435" y="67" fill="#999" font-size="9" text-anchor="middle">Gain</text>
+      <line x1="458" y1="63" x2="476" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- MB: D/A -->
+      <rect x="478" y="50" width="38" height="26" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="497" y="67" fill="#999" font-size="9" text-anchor="middle">D/A</text>
+
+      <!-- MB D/A to MB Amp (crosses boundary) -->
+      <line x1="516" y1="63" x2="574" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ===== SUB LANE ===== -->
+      <text x="322" y="206" fill="#ce9a6d" font-size="8" font-weight="700" letter-spacing="0.8">SUB CHANNEL</text>
+
+      <!-- Crossover to Sub lane (curve down) -->
+      <path d="M302,145 C315,207 318,212 328,212" fill="none" stroke="#ce9a6d" stroke-width="1.5" marker-end="url(#arr-o)"/>
+
+      <!-- Sub: TA+EQ -->
+      <rect x="330" y="200" width="60" height="26" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="360" y="217" fill="#999" font-size="9" text-anchor="middle">TA + EQ</text>
+      <line x1="390" y1="213" x2="410" y2="213" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Sub: Gain — this is where CONDUCTOR operates -->
+      <rect x="412" y="200" width="46" height="26" rx="4" fill="#1a1a1a" stroke="#444" id="sub-gain"/>
+      <text x="435" y="217" fill="#999" font-size="9" text-anchor="middle">Gain</text>
+      <line x1="458" y1="213" x2="476" y2="213" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Sub: D/A -->
+      <rect x="478" y="200" width="38" height="26" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="497" y="217" fill="#999" font-size="9" text-anchor="middle">D/A</text>
+
+      <!-- Sub D/A to Sub Amp (crosses boundary) -->
+      <line x1="516" y1="213" x2="574" y2="213" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ===== AMPS (outside DSP) ===== -->
+      <rect x="576" y="50" width="64" height="26" rx="4" fill="#1a1a1a" stroke="#444"/>
+      <text x="608" y="67" fill="#999" font-size="9" text-anchor="middle">MB Amp</text>
+      <line x1="640" y1="63" x2="676" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="576" y="200" width="64" height="26" rx="4" fill="#1a1a1a" stroke="#444" id="sub-amp"/>
+      <text x="608" y="217" fill="#999" font-size="9" text-anchor="middle">Sub Amp</text>
+      <line x1="640" y1="213" x2="676" y2="213" stroke="#555" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ===== SPEAKERS ===== -->
+      <rect x="678" y="46" width="80" height="34" rx="6" fill="#0d1020" stroke="#6d8fce" stroke-width="1.5"/>
+      <text x="718" y="67" fill="#6d8fce" font-size="10" text-anchor="middle" font-weight="500">Midbass</text>
+
+      <rect x="678" y="196" width="80" height="34" rx="6" fill="#201508" stroke="#ce9a6d" stroke-width="1.5"/>
+      <text x="718" y="217" fill="#ce9a6d" font-size="10" text-anchor="middle" font-weight="500">Subwoofer</text>
+
+      <!-- ===== CROSSOVER OVERLAP ZONE (at listener) ===== -->
+      <rect x="790" y="52" width="130" height="190" rx="8" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="5 3" id="xo-zone"/>
+      <text x="855" y="100" fill="#444" font-size="9" text-anchor="middle">Crossover</text>
+      <text x="855" y="112" fill="#444" font-size="9" text-anchor="middle">transition zone</text>
+
+      <!-- Converging lines from speakers to listener -->
+      <path d="M758,63 Q810,63 855,125" fill="none" stroke="#6d8fce" stroke-width="1" opacity="0.3"/>
+      <path d="M758,213 Q810,213 855,145" fill="none" stroke="#ce9a6d" stroke-width="1" opacity="0.3"/>
+
+      <!-- Listener dot -->
+      <circle cx="855" cy="135" r="5" fill="#333" id="listener-dot"/>
+      <text x="855" y="160" fill="#444" font-size="8" text-anchor="middle">Listener</text>
+
+      <!-- Status badge at listener -->
+      <rect x="810" y="168" width="92" height="20" rx="10" fill="none" stroke="#4ade80" id="status-badge"/>
+      <text x="856" y="182" fill="#4ade80" font-size="9" text-anchor="middle" font-weight="600" id="status-text">✓ In tune</text>
+
+      <!-- ===== CONDUCTOR CONTROL ===== -->
+      <g id="conductor-group">
+        <!-- Connection line: CONDUCTOR to Sub Gain box -->
+        <line x1="435" y1="246" x2="435" y2="226" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="4 2" id="conductor-line"/>
+        <!-- Pill -->
+        <rect x="397" y="248" width="76" height="22" rx="11" fill="#0a2a0a" stroke="#4ade80" stroke-width="1.5"/>
+        <text x="435" y="263" fill="#4ade80" font-size="8" text-anchor="middle" font-weight="700" letter-spacing="0.3">CONDUCTOR</text>
+        <!-- Sub-label -->
+        <text x="435" y="284" fill="#4ade80" font-size="7.5" text-anchor="middle" opacity="0.6">Digital gain --- phase-neutral</text>
+        <text x="435" y="296" fill="#4ade80" font-size="7.5" text-anchor="middle" opacity="0.6">Precise, repeatable, designed</text>
+      </g>
+
+      <!-- ===== BASS KNOB CONTROL ===== -->
+      <g id="bassknob-group">
+        <!-- Connection line: Bass Knob to Sub Amp box -->
+        <line x1="608" y1="246" x2="608" y2="226" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2" id="bassknob-line"/>
+        <!-- Pill -->
+        <rect x="570" y="248" width="76" height="22" rx="11" fill="#2a0a0a" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="608" y="263" fill="#ef4444" font-size="8" text-anchor="middle" font-weight="700" letter-spacing="0.3">BASS KNOB</text>
+        <!-- Sub-label -->
+        <text x="608" y="284" fill="#ef4444" font-size="7.5" text-anchor="middle" opacity="0.6">Analog gain --- downstream</text>
+        <text x="608" y="296" fill="#ef4444" font-size="7.5" text-anchor="middle" opacity="0.6">Imprecise, uncalibrated</text>
+      </g>
+
+      <!-- ===== CONDUCTOR PRO TONE CONTROL ===== -->
+      <g id="tone-group" style="opacity: 0.15">
+        <!-- Vertical bus line connecting both gain stages -->
+        <line x1="466" y1="76" x2="466" y2="200" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 2"/>
+        <!-- Tap to MB Gain (right edge of gain box at x=458) -->
+        <line x1="466" y1="63" x2="458" y2="63" stroke="#2dd4bf" stroke-width="2.5"/>
+        <circle cx="458" cy="63" r="3" fill="#2dd4bf"/>
+        <!-- Tap to Sub Gain -->
+        <line x1="466" y1="213" x2="458" y2="213" stroke="#2dd4bf" stroke-width="2.5"/>
+        <circle cx="458" cy="213" r="3" fill="#2dd4bf"/>
+        <!-- Connection from pill to bus -->
+        <line x1="466" y1="248" x2="466" y2="226" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <!-- Pill -->
+        <rect x="410" y="248" width="112" height="22" rx="11" fill="#0a2a1a" stroke="#2dd4bf" stroke-width="1.5"/>
+        <text x="466" y="263" fill="#2dd4bf" font-size="7.5" text-anchor="middle" font-weight="700" letter-spacing="0.3">CONDUCTOR PRO</text>
+        <!-- Sub-labels -->
+        <text x="466" y="284" fill="#2dd4bf" font-size="7.5" text-anchor="middle" opacity="0.6">System-wide low shelf</text>
+        <text x="466" y="296" fill="#2dd4bf" font-size="7.5" text-anchor="middle" opacity="0.6">All channels — phase-coherent</text>
+      </g>
+
+      <!-- Highlight pulse ring on active control target (animated) -->
+      <circle cx="435" cy="213" r="18" fill="none" stroke="#4ade80" stroke-width="1.5" opacity="0" id="pulse-conductor">
+        <animate attributeName="opacity" values="0.6;0" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="18;28" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="608" cy="213" r="18" fill="none" stroke="#ef4444" stroke-width="1.5" opacity="0" id="pulse-bassknob">
+        <animate attributeName="opacity" values="0.6;0" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="18;28" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="435" cy="63" r="18" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0" id="pulse-tone-mb">
+        <animate attributeName="opacity" values="0.6;0" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="18;28" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="435" cy="213" r="18" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0" id="pulse-tone-sub">
+        <animate attributeName="opacity" values="0.6;0" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="18;28" dur="2s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+
+    <!-- Crossover Frequency Response -->
+    <div class="crossover-section">
+      <div class="crossover-label" id="crossover-label">Crossover transition at 80 Hz --- what changes when sub level is adjusted +3 dB</div>
+      <canvas id="crossover-canvas" width="1840" height="340"></canvas>
+    </div>
+
+    <!-- Annotation -->
+    <div class="annotation" id="annotation"></div>
+  </div>
+
+  <div class="sources">
+    CONDUCTOR architecture: Helix DSP PC-Tool documentation, Audiotec Fischer technical guides &nbsp;·&nbsp;
+    Crossover alignment: Linkwitz-Riley 4th-order transfer function, phase-coherent summation at crossover frequency &nbsp;·&nbsp;
+    Bass knob behavior: downstream analog gain adjustment outside DSP-managed signal chain
+  </div>
+</div>
+
+<script>
+let currentMode = 'conductor';
+
+function setMode(mode) {
+  currentMode = mode;
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+
+  const cg = document.getElementById('conductor-group');
+  const tg = document.getElementById('tone-group');
+  const bg = document.getElementById('bassknob-group');
+  const subGain = document.getElementById('sub-gain');
+  const mbGain = document.getElementById('mb-gain');
+  const subAmp = document.getElementById('sub-amp');
+  const xoZone = document.getElementById('xo-zone');
+  const statusBadge = document.getElementById('status-badge');
+  const statusText = document.getElementById('status-text');
+  const listenerDot = document.getElementById('listener-dot');
+  const pulseC = document.getElementById('pulse-conductor');
+  const pulseB = document.getElementById('pulse-bassknob');
+  const pulseTmb = document.getElementById('pulse-tone-mb');
+  const pulseTsub = document.getElementById('pulse-tone-sub');
+
+  // Reset all
+  cg.style.opacity = '0.15';
+  tg.style.opacity = '0.15';
+  bg.style.opacity = '0.15';
+  subGain.setAttribute('stroke', '#444'); subGain.setAttribute('stroke-width', '1');
+  mbGain.setAttribute('stroke', '#444'); mbGain.setAttribute('stroke-width', '1');
+  subAmp.setAttribute('stroke', '#444'); subAmp.setAttribute('stroke-width', '1');
+  pulseC.style.display = 'none';
+  pulseB.style.display = 'none';
+  pulseTmb.style.display = 'none';
+  pulseTsub.style.display = 'none';
+
+  if (mode === 'conductor') {
+    cg.style.opacity = '1';
+    subGain.setAttribute('stroke', '#4ade80'); subGain.setAttribute('stroke-width', '2');
+    xoZone.setAttribute('stroke', '#4ade80');
+    statusBadge.setAttribute('stroke', '#4ade80');
+    statusText.setAttribute('fill', '#4ade80');
+    statusText.textContent = '✓ In tune';
+    listenerDot.setAttribute('fill', '#4ade80');
+    pulseC.style.display = 'block';
+  } else if (mode === 'tone') {
+    tg.style.opacity = '1';
+    subGain.setAttribute('stroke', '#2dd4bf'); subGain.setAttribute('stroke-width', '2');
+    mbGain.setAttribute('stroke', '#2dd4bf'); mbGain.setAttribute('stroke-width', '2');
+    xoZone.setAttribute('stroke', '#2dd4bf');
+    statusBadge.setAttribute('stroke', '#2dd4bf');
+    statusText.setAttribute('fill', '#2dd4bf');
+    statusText.textContent = '✓ Perfectly aligned';
+    listenerDot.setAttribute('fill', '#2dd4bf');
+    pulseTmb.style.display = 'block';
+    pulseTsub.style.display = 'block';
+  } else {
+    bg.style.opacity = '1';
+    subAmp.setAttribute('stroke', '#ef4444'); subAmp.setAttribute('stroke-width', '2');
+    xoZone.setAttribute('stroke', '#ef4444');
+    statusBadge.setAttribute('stroke', '#ef4444');
+    statusText.setAttribute('fill', '#ef4444');
+    statusText.textContent = '✗ De-tuned';
+    listenerDot.setAttribute('fill', '#ef4444');
+    pulseB.style.display = 'block';
+  }
+
+  updateAnnotation(mode);
+  drawCrossoverChart(mode);
+}
+
+function updateAnnotation(mode) {
+  const el = document.getElementById('annotation');
+  if (mode === 'conductor') {
+    el.innerHTML = '<span class="green">The CONDUCTOR\'s sub volume control</span> operates at the Gain stage inside the DSP --- after the crossover filters have split the signal into frequency bands, after time alignment has been applied. The gain change is a digital scalar multiplication: phase-neutral, precise to 0.1 dB, and repeatable. The crossover alignment between midbass and subwoofer is maintained. The tune stays intact at every sub level setting.<br><br>The dashed curves below show what happens when the customer boosts sub level by +3 dB. The sub curve shifts up, the combined response shows a gentle lift in the crossover region, and the transition remains smooth. The <span class="key">phase relationship</span> between midbass and subwoofer is preserved because the gain change happened in the digital domain before D/A conversion --- no analog phase shift, no operating point change, no signal degradation.';
+  } else if (mode === 'tone') {
+    el.innerHTML = '<span class="key" style="color:#2dd4bf">CONDUCTOR PRO Tone Control</span> applies a system-wide low shelf filter to <em>all</em> channels simultaneously --- both sides of the crossover get the same boost. Because the shelf function multiplies equally across the midbass high-pass and the sub low-pass, the crossover transition is <span class="key">perfectly preserved</span>. Mathematically: H<sub>shelf</sub> &times; (H<sub>HP</sub> + H<sub>LP</sub>) = H<sub>shelf</sub> &times; 1 = a pure shelf curve with zero crossover bump.<br><br>The dashed curves below show a +3 dB shelf at 120 Hz applied to all channels. Both the sub and midbass curves shift up by the same amount at every frequency, so the combined response is a clean shelf --- no bump, no cancellation, no crossover imbalance. The shelf frequency and boost are configurable in the DSP software (typically 100--120 Hz low, 2000--2500 Hz high, &plusmn;6 dB range). This is the <span class="key" style="color:#2dd4bf">only way to give the customer a "more bass" control that cannot de-tune the system</span>.';
+  } else {
+    el.innerHTML = '<span class="red">An amp bass knob</span> is a potentiometer that adjusts the amplifier\'s input sensitivity --- downstream of the DSP, after D/A conversion, outside the managed signal chain. The tune was calibrated with the amp\'s gain at one specific position. Every adjustment away from that position shifts the sub level relative to the midbass, changing the crossover balance that the installer spent hours calibrating.<br><br>The dashed curves show the same +3 dB boost applied at the amplifier. The frequency response shift is similar, but the <span class="key">system is now out of calibration</span>. The bass knob position used during tuning is the only position where the system is correct. The customer has no way to return to that position precisely --- potentiometers have no memory, no detents at the calibrated setting, and no digital precision. <span class="red">The system is only in tune at one bass knob position. Every other position de-tunes it.</span>';
+  }
+}
+
+function drawCrossoverChart(mode) {
+  const canvas = document.getElementById('crossover-canvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const fc = 80;
+  const boostDb = 3;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Update section label
+  const labelEl = document.getElementById('crossover-label');
+  if (mode === 'tone') {
+    labelEl.textContent = 'Crossover transition at 80 Hz --- what changes when a +3 dB low shelf is applied to all channels';
+  } else {
+    labelEl.textContent = 'Crossover transition at 80 Hz --- what changes when sub level is adjusted +3 dB';
+  }
+
+  const pad = { left: 70, right: 50, top: 30, bottom: 50 };
+  const pw = w - pad.left - pad.right;
+  const ph = h - pad.top - pad.bottom;
+
+  function fToX(f) { return pad.left + (Math.log10(f / 20) / Math.log10(500 / 20)) * pw; }
+  function dbToY(db) { return pad.top + (1 - (db + 36) / 42) * ph; } // -36 to +6
+
+  // Grid
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1;
+  [20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 500].forEach(f => {
+    const x = fToX(f);
+    ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+  });
+  [-36, -30, -24, -18, -12, -6, 0, 6].forEach(db => {
+    const y = dbToY(db);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+  });
+
+  // 0 dB reference line
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.left, dbToY(0)); ctx.lineTo(w - pad.right, dbToY(0)); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#555'; ctx.font = '20px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  [20, 40, 80, 160, 300, 500].forEach(f => {
+    ctx.fillText(f + '', fToX(f), h - pad.bottom + 24);
+  });
+  ctx.textAlign = 'right';
+  [-36, -30, -24, -18, -12, -6, 0, 6].forEach(db => {
+    ctx.fillText(db + '', pad.left - 10, dbToY(db) + 6);
+  });
+
+  // Axis titles
+  ctx.fillStyle = '#444'; ctx.font = '18px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Frequency (Hz)', w / 2, h - 6);
+  ctx.save();
+  ctx.translate(16, h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Level (dB)', 0, 0);
+  ctx.restore();
+
+  // LR4 transfer functions
+  function subLP(f, boost) {
+    const r = f / fc;
+    return 20 * Math.log10(1 / (1 + Math.pow(r, 4))) + boost;
+  }
+  function mbHP(f) {
+    const r = f / fc;
+    const mag = Math.pow(r, 4) / (1 + Math.pow(r, 4));
+    return 20 * Math.log10(Math.max(mag, 1e-12));
+  }
+  function combinedDb(f, subBoost) {
+    const r = f / fc;
+    const lp = 1 / (1 + Math.pow(r, 4));
+    const hp = Math.pow(r, 4) / (1 + Math.pow(r, 4));
+    const g = Math.pow(10, subBoost / 20);
+    return 20 * Math.log10(Math.max(hp + g * lp, 1e-12));
+  }
+
+  // Low shelf filter: gain in dB at frequency f
+  // |H(f)|² = (f² + fc²·A) / (f² + fc²/A)  where A = 10^(boostDb/20)
+  function shelfDb(f, boostDb, shelfFc) {
+    const A = Math.pow(10, boostDb / 20);
+    const fSq = f * f;
+    const fcSq = shelfFc * shelfFc;
+    return 10 * Math.log10((fSq + fcSq * A) / (fSq + fcSq / A));
+  }
+
+  function drawCurve(fn, color, lw, dash) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    for (let px = 0; px <= pw; px++) {
+      const f = 20 * Math.pow(500 / 20, px / pw);
+      const db = fn(f);
+      if (db < -38) { ctx.moveTo(pad.left + px, dbToY(-38)); continue; }
+      const x = pad.left + px;
+      const y = dbToY(db);
+      if (px === 0 || db < -37) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  const activeColor = mode === 'conductor' ? '#4ade80' : mode === 'tone' ? '#2dd4bf' : '#ef4444';
+  const shelfFc = 120; // shelf corner frequency for tone control
+
+  // Crossover frequency marker
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(fToX(fc), pad.top); ctx.lineTo(fToX(fc), h - pad.bottom); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#555'; ctx.font = '16px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('80 Hz', fToX(fc), pad.top - 8);
+
+  // Calibrated curves (solid, brighter)
+  drawCurve(f => mbHP(f), '#6d8fce', 2.5);
+  drawCurve(f => subLP(f, 0), '#ce9a6d', 2.5);
+  drawCurve(f => combinedDb(f, 0), '#ffffff', 3);
+
+  // Boosted curves depend on mode
+  if (mode === 'tone') {
+    // Tone control: shelf applied to BOTH channels
+    // Sub boosted = LP + shelf
+    drawCurve(f => subLP(f, 0) + shelfDb(f, boostDb, shelfFc), activeColor, 2.5, [8, 5]);
+    // MB boosted = HP + shelf
+    drawCurve(f => mbHP(f) + shelfDb(f, boostDb, shelfFc), activeColor, 2.5, [8, 5]);
+    // Combined = pure shelf (since shelf × (HP + LP) = shelf × 1 = shelf)
+    drawCurve(f => shelfDb(f, boostDb, shelfFc), activeColor, 3, [8, 5]);
+  } else {
+    // CONDUCTOR or bass knob: sub-only boost
+    drawCurve(f => subLP(f, boostDb), activeColor, 2.5, [8, 5]);
+    drawCurve(f => combinedDb(f, boostDb), activeColor, 3, [8, 5]);
+  }
+
+  // Crossover region highlight
+  const xoLeft = fToX(50);
+  const xoRight = fToX(130);
+  const hlColor = mode === 'conductor' ? [74,222,128] : mode === 'tone' ? [45,212,191] : [239,68,68];
+  ctx.fillStyle = `rgba(${hlColor.join(',')},0.04)`;
+  ctx.fillRect(xoLeft, pad.top, xoRight - xoLeft, ph);
+  ctx.strokeStyle = `rgba(${hlColor.join(',')},0.15)`;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(xoLeft, pad.top, xoRight - xoLeft, ph);
+
+  // Curve labels
+  ctx.font = '18px -apple-system, sans-serif';
+  ctx.fillStyle = '#6d8fce'; ctx.textAlign = 'left';
+  ctx.fillText('Midbass (HP)', fToX(300), dbToY(mbHP(300)) + 20);
+  ctx.fillStyle = '#ce9a6d';
+  ctx.fillText('Sub (LP)', fToX(25), dbToY(subLP(25, 0)) + 22);
+
+  if (mode === 'tone') {
+    // In tone mode, the combined calibrated and combined boosted are nearly identical
+    // at high frequencies, so label them at different positions
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.fillText('Combined (calibrated)', fToX(200), dbToY(0) + 20);
+
+    ctx.fillStyle = activeColor; ctx.textAlign = 'left';
+    ctx.font = '16px -apple-system, sans-serif';
+    // Sub boosted label — at left edge where shelf is ~+3 dB
+    ctx.fillText('+3 dB shelf (all ch)', fToX(25), dbToY(subLP(25, 0) + shelfDb(25, boostDb, shelfFc)) - 8);
+    // Combined = pure shelf label — at a frequency where shelf is clearly visible (~40 Hz, ~+2.8 dB)
+    ctx.font = '18px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Combined = pure shelf ↑', fToX(480), dbToY(shelfDb(100, boostDb, shelfFc)) - 4);
+  } else {
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'right';
+    ctx.fillText('Combined', fToX(480), dbToY(0) - 10);
+
+    ctx.fillStyle = activeColor; ctx.textAlign = 'left';
+    ctx.font = '16px -apple-system, sans-serif';
+    ctx.fillText('+3 dB boost', fToX(25), dbToY(subLP(25, boostDb)) - 8);
+  }
+
+  // Legend
+  ctx.font = '16px -apple-system, sans-serif';
+  const ly = h - 12;
+  // Solid = calibrated
+  ctx.strokeStyle = '#888'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(pad.left + 10, ly); ctx.lineTo(pad.left + 40, ly); ctx.stroke();
+  ctx.fillStyle = '#666'; ctx.textAlign = 'left';
+  ctx.fillText('Calibrated (0 dB)', pad.left + 46, ly + 5);
+  // Dashed = boosted
+  ctx.setLineDash([8, 5]); ctx.strokeStyle = activeColor;
+  ctx.beginPath(); ctx.moveTo(pad.left + 220, ly); ctx.lineTo(pad.left + 250, ly); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = activeColor;
+  const legendLabel = mode === 'conductor' ? '+3 dB via CONDUCTOR (sub only)' :
+                      mode === 'tone' ? '+3 dB shelf via PRO Tone Control (all channels)' :
+                      '+3 dB via bass knob (sub only)';
+  ctx.fillText(legendLabel, pad.left + 256, ly + 5);
+}
+
+// Initialize
+setMode('conductor');
+</script>
+</body>
+</html>

@@ -51,7 +51,7 @@ Built from them, in `src/components/ncsw/`:
 | `StatusTile` | Card, Badge | Car Report section result: OK, Note or Stop |
 
 ## Images
-All brand files are in `public/brand/` (guide: `public/brand/README.md`, gallery: `/design-system/imagery`):
+Earlier work to be aware of (not instructions) is in `design-references/`. All brand files are in `public/brand/` (guide: `public/brand/README.md`, gallery: `/design-system/imagery`):
 the logos (ours and MECP), the three fonts, 205 generated product photos, demo car photos, editorial images, maker logos, 51 black-and-white
 illustrations, and the 17 illustrations picked for each installation choice.
 

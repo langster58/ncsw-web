@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mid-Tier 12" Sealed Response | Predicted Frequency Response</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 960px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .chart-wrapper {
+    position: relative;
+    background: #111111;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  canvas { display: block; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #1a1a1a;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .legend-swatch {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .legend-swatch.highlighted {
+    height: 4px;
+    box-shadow: 0 0 6px rgba(255,255,255,0.3);
+  }
+  .legend-name {
+    color: #ccc;
+  }
+  .legend-name.highlighted {
+    color: #fff;
+    font-weight: 600;
+  }
+  .legend-detail {
+    color: #666;
+    font-size: 11px;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #555;
+    line-height: 1.5;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .freq { color: #fff; font-weight: 600; }
+  .tooltip .spl-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tooltip .spl-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tooltip .spl-val { color: #ccc; }
+</style>
+</head>
+<body>
+
+<div class="chart-container">
+  <h1>Predicted Sealed Response</h1>
+  <p class="subtitle">Computed from Thiele-Small parameters in optimal sealed enclosure (Qtc 0.707 Butterworth)</p>
+
+  <div class="chart-wrapper">
+    <canvas id="chart"></canvas>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <p class="note">
+    Anechoic prediction from T/S parameters. In-vehicle response adds 15-25 dB of cabin gain below ~80 Hz, extending usable bass well below the curves shown.
+  </p>
+</div>
+
+<script>
+// Driver data with computed sealed-box parameters
+const drivers = [
+  {
+    name: "EVL-12", brand: "Skar Audio", price: 220.99,
+    fs: 32.2, qts: 0.42, vas: 19.1, sens: 85.1,
+    color: "#4A90D9", highlight: false
+  },
+  {
+    name: "HZS-12", brand: "Sundown Audio", price: 259.99,
+    fs: 31.696, qts: 0.516, vas: 54.368, sens: 86.5,
+    color: "#4AADAB", highlight: false
+  },
+  {
+    name: "VXF-12", brand: "Skar Audio", price: 297.49,
+    fs: 32.1, qts: 0.32, vas: 35.4, sens: 87.1,
+    color: "#7EBF5A", highlight: false
+  },
+  {
+    name: "SA Classic 12", brand: "Sundown Audio", price: 339.99,
+    fs: 33.71, qts: 0.52, vas: 21.21, sens: 83.21,
+    color: "#ffffff", highlight: true
+  }
+];
+
+// Compute sealed box parameters for each driver
+drivers.forEach(d => {
+  const qtc = 0.707;
+  d.alpha = Math.pow(qtc / d.qts, 2) - 1;
+  d.vb = d.vas / d.alpha;
+  d.fc = d.fs * (qtc / d.qts);
+  d.qtc = qtc;
+  d.vb_ft3 = (d.vb / 28.3168).toFixed(2);
+});
+
+// Sort by Fc for legend ordering (deepest extension first)
+const sortedForLegend = [...drivers].sort((a, b) => a.fc - b.fc);
+
+// Frequency response function
+// H(f) = (f/Fc)^2 / sqrt(((f/Fc)^2 - 1)^2 + ((f/Fc)/Qtc)^2)
+function spl(driver, freq) {
+  const x = freq / driver.fc;
+  const x2 = x * x;
+  const mag = x2 / Math.sqrt(Math.pow(x2 - 1, 2) + Math.pow(x / driver.qtc, 2));
+  return driver.sens + 20 * Math.log10(mag);
+}
+
+// Chart dimensions
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+
+const W = 920;
+const H = 480;
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+canvas.style.width = W + 'px';
+canvas.style.height = H + 'px';
+ctx.scale(dpr, dpr);
+
+// Plot area
+const pad = { top: 20, right: 30, bottom: 50, left: 60 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+
+// Axis ranges
+const fMin = 15;
+const fMax = 200;
+const splMin = 50;
+const splMax = 95;
+
+// Log scale for frequency
+function xPos(f) {
+  const logMin = Math.log10(fMin);
+  const logMax = Math.log10(fMax);
+  return pad.left + ((Math.log10(f) - logMin) / (logMax - logMin)) * plotW;
+}
+
+function yPos(db) {
+  return pad.top + plotH - ((db - splMin) / (splMax - splMin)) * plotH;
+}
+
+function freqFromX(x) {
+  const logMin = Math.log10(fMin);
+  const logMax = Math.log10(fMax);
+  const t = (x - pad.left) / plotW;
+  return Math.pow(10, logMin + t * (logMax - logMin));
+}
+
+// Frequency grid lines
+const freqTicks = [20, 30, 40, 50, 60, 80, 100, 150, 200];
+const splTicks = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+
+  // Vertical grid (frequency)
+  freqTicks.forEach(f => {
+    const x = xPos(f);
+    ctx.beginPath();
+    ctx.moveTo(x, pad.top);
+    ctx.lineTo(x, pad.top + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(f + ' Hz', x, pad.top + plotH + 20);
+  });
+
+  // Horizontal grid (SPL)
+  splTicks.forEach(db => {
+    const y = yPos(db);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(pad.left + plotW, y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(db + ' dB', pad.left - 8, y + 4);
+  });
+
+  // -3dB reference line
+  // (not drawn globally since each driver has different reference)
+
+  // Axis labels
+  ctx.fillStyle = '#666';
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Frequency (Hz)', pad.left + plotW / 2, H - 6);
+
+  ctx.save();
+  ctx.translate(14, pad.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('SPL (dB, 1W/1m)', 0, 0);
+  ctx.restore();
+
+  // Draw response curves - non-highlighted first
+  const drawOrder = [...drivers].sort((a, b) => (a.highlight ? 1 : 0) - (b.highlight ? 1 : 0));
+
+  drawOrder.forEach(d => {
+    ctx.beginPath();
+    ctx.strokeStyle = d.highlight ? d.color : d.color;
+    ctx.lineWidth = d.highlight ? 3 : 1.5;
+    ctx.globalAlpha = d.highlight ? 1 : 0.6;
+
+    let first = true;
+    for (let f = fMin; f <= fMax; f *= 1.01) {
+      const db = spl(d, f);
+      const x = xPos(f);
+      const y = yPos(db);
+
+      if (y < pad.top || y > pad.top + plotH) {
+        first = true;
+        continue;
+      }
+
+      if (first) {
+        ctx.moveTo(x, y);
+        first = false;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Draw F3 marker
+    const f3x = xPos(d.fc);
+    const f3y = yPos(d.sens - 3);
+
+    if (f3y > pad.top && f3y < pad.top + plotH) {
+      ctx.beginPath();
+      ctx.arc(f3x, f3y, d.highlight ? 5 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = d.highlight ? '#ffffff' : d.color;
+      ctx.globalAlpha = d.highlight ? 1 : 0.6;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // F3 label for highlighted driver
+      if (d.highlight) {
+        ctx.fillStyle = '#999';
+        ctx.font = '10px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('F3: ' + d.fc.toFixed(1) + ' Hz', f3x + 8, f3y - 8);
+        ctx.fillText('-3 dB', f3x + 8, f3y + 4);
+      }
+    }
+  });
+
+  // Draw glow effect for highlighted curve
+  const hl = drivers.find(d => d.highlight);
+  if (hl) {
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 12;
+    let first = true;
+    for (let f = fMin; f <= fMax; f *= 1.01) {
+      const db = spl(hl, f);
+      const x = xPos(f);
+      const y = yPos(db);
+      if (y < pad.top || y > pad.top + plotH) { first = true; continue; }
+      if (first) { ctx.moveTo(x, y); first = false; } else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+  }
+}
+
+draw();
+
+// Build legend
+const legendEl = document.getElementById('legend');
+sortedForLegend.forEach(d => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.innerHTML = `
+    <div class="legend-swatch ${d.highlight ? 'highlighted' : ''}" style="background:${d.color}"></div>
+    <span class="legend-name ${d.highlight ? 'highlighted' : ''}">${d.brand} ${d.name}</span>
+    <span class="legend-detail">F3: ${d.fc.toFixed(1)} Hz | ${d.vb_ft3} ft³ | $${d.price.toFixed(0)}</span>
+  `;
+  legendEl.appendChild(item);
+});
+
+// Tooltip - vertical crosshair showing SPL at cursor frequency
+const tooltip = document.getElementById('tooltip');
+const chartWrapper = document.querySelector('.chart-wrapper');
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  if (mx < pad.left || mx > pad.left + plotW || my < pad.top || my > pad.top + plotH) {
+    tooltip.classList.remove('visible');
+    draw();
+    return;
+  }
+
+  const freq = freqFromX(mx);
+
+  // Redraw with crosshair
+  draw();
+
+  // Vertical crosshair line
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.moveTo(mx, pad.top);
+  ctx.lineTo(mx, pad.top + plotH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Build tooltip content
+  let html = `<div class="freq">${freq.toFixed(1)} Hz</div>`;
+
+  // Sort drivers by SPL at this frequency (highest first)
+  const splValues = drivers.map(d => ({ ...d, splAtFreq: spl(d, freq) }))
+    .sort((a, b) => b.splAtFreq - a.splAtFreq);
+
+  splValues.forEach(d => {
+    const dbVal = d.splAtFreq;
+    if (dbVal < splMin - 5) return; // Skip if way below chart
+    html += `
+      <div class="spl-line">
+        <div class="spl-dot" style="background:${d.color}${d.highlight ? '' : ';opacity:0.6'}"></div>
+        <span class="spl-val" style="${d.highlight ? 'color:#fff;font-weight:600' : ''}">${d.name}: ${dbVal.toFixed(1)} dB</span>
+      </div>
+    `;
+  });
+
+  tooltip.innerHTML = html;
+  tooltip.classList.add('visible');
+
+  // Position
+  let tx = mx + 20;
+  if (tx + 180 > W) tx = mx - 190;
+  tooltip.style.left = (tx + 20) + 'px';
+  tooltip.style.top = (my - 20 + 20) + 'px';
+});
+
+canvas.addEventListener('mouseleave', () => {
+  tooltip.classList.remove('visible');
+  draw();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12" Subwoofer Positioning | BL/Mms vs Displacement</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 960px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .chart-wrapper {
+    position: relative;
+    background: #111111;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  canvas {
+    display: block;
+    cursor: crosshair;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .driver-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .tooltip .driver-detail {
+    color: #999;
+  }
+  .tooltip .driver-detail span {
+    color: #ccc;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #1a1a1a;
+  }
+  .legend-label {
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .legend-gradient {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-gradient .bar {
+    width: 140px;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .legend-gradient .label {
+    font-size: 11px;
+    color: #777;
+  }
+  .axis-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .axis-label {
+    font-size: 11px;
+    color: #555;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="chart-container">
+  <h1>12" Subwoofer Positioning</h1>
+  <p class="subtitle">Transient control (BL/Mms) vs. output capability (displacement) across all tiered 12" drivers</p>
+
+  <div class="chart-wrapper">
+    <canvas id="chart"></canvas>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <div class="legend">
+    <span class="legend-label">Price</span>
+    <div class="legend-gradient">
+      <span class="label">$160</span>
+      <canvas id="legendBar" width="140" height="8" style="border-radius:4px;"></canvas>
+      <span class="label">$1,929</span>
+    </div>
+  </div>
+
+  <div class="axis-labels">
+    <span class="axis-label">&larr; Less displacement</span>
+    <span class="axis-label">More displacement &rarr;</span>
+  </div>
+</div>
+
+<script>
+const drivers = [
+  { name: "LCS-12", brand: "Sundown Audio", price: 174.99, bl: 19.4373, mms: 154.5741, vd: 0.679, tier: "entry", alignment: "sealed-ported" },
+  { name: "Forte v2 12\"", brand: "Crescendo Audio", price: 189, bl: 20.636, mms: 251.877, vd: 1.115, tier: "entry", alignment: "sealed-ported" },
+  { name: "Ozone-12", brand: "CT Sounds", price: 159.99, bl: 9.01, mms: 278.3, vd: 0.707, tier: "entry", alignment: "trunk-ib" },
+  { name: "EVL-12", brand: "Skar Audio", price: 220.99, bl: 27, mms: 260.8, vd: 1.108, tier: "mid", alignment: "sealed-ported" },
+  { name: "HZS-12", brand: "Sundown Audio", price: 259.99, bl: 18.731, mms: 171.761, vd: 0.679, tier: "mid", alignment: "sealed-ported" },
+  { name: "VXF-12", brand: "Skar Audio", price: 297.49, bl: 23.3, mms: 233.8, vd: 1.179, tier: "mid", alignment: "sealed-ported" },
+  { name: "SDv4 12", brand: "Sundown Audio", price: 329.99, bl: 14.9216, mms: 214.4713, vd: 0.703, tier: "mid", alignment: "trunk-ib" },
+  { name: "SA Classic 12", brand: "Sundown Audio", price: 339.99, bl: 21.64, mms: 280, vd: 0.921, tier: "mid", alignment: "sealed-ported" },
+  { name: "3012 D2", brand: "Audio Dynamics", price: 399, bl: 22.4, mms: 361.4, vd: 0.743, tier: "mid", alignment: "trunk-ib" },
+  { name: "Brahma-12", brand: "Adire Audio", price: 449.99, bl: 19.6, mms: 261, vd: 1.358, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "IB3 12", brand: "One Audio", price: 469, bl: 17.3, mms: 321, vd: 1.728, tier: "mid", alignment: "trunk-ib" },
+  { name: "U-12 v.1", brand: "Sundown Audio", price: 549.99, bl: 31.2, mms: 290.2, vd: 1.455, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "12TW3", brand: "JL Audio", price: 600, bl: 29.1, mms: 307, vd: 0.737, tier: "upper-mid", alignment: "trunk-ib" },
+  { name: "HC-12", brand: "Fi Car Audio", price: 650, bl: 28.2, mms: 282, vd: 1.632, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "M-12", brand: "Sundown Audio", price: 659.99, bl: 23.7995, mms: 541.082, vd: 1.698, tier: "upper-mid", alignment: "trunk-ib" },
+  { name: "L12SW", brand: "Hybrid Audio", price: 699.99, bl: 20.47, mms: 167.404, vd: 0.982, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "WMD 4K 12\"", brand: "Pierce Audio", price: 900, bl: 28.3, mms: 367, vd: 1.817, tier: "reference", alignment: "sealed-ported" },
+  { name: "Neo-3.9-12", brand: "Fi Car Audio", price: 950, bl: 30, mms: 294, vd: 1.632, tier: "reference", alignment: "sealed-ported" },
+  { name: "ZV6-12", brand: "Sundown Audio", price: 979.99, bl: 30.0324, mms: 434.7198, vd: 1.698, tier: "reference", alignment: "sealed-ported" },
+  { name: "Neo-4.7-12", brand: "Fi Car Audio", price: 1050, bl: 21.6, mms: 367, vd: 1.632, tier: "reference", alignment: "trunk-ib" },
+  { name: "Neo-4.11-12", brand: "Fi Car Audio", price: 1250, bl: 28.7, mms: 381, vd: 1.632, tier: "reference", alignment: "sealed-ported" },
+  { name: "IBn3 12", brand: "One Audio", price: 1929, bl: 13.58, mms: 336.2, vd: 1.666, tier: "reference", alignment: "trunk-ib" }
+];
+
+// Compute BL/Mms for each
+drivers.forEach(d => { d.blmms = d.bl / d.mms; });
+
+// Chart dimensions
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+
+const W = 920;
+const H = 560;
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+canvas.style.width = W + 'px';
+canvas.style.height = H + 'px';
+ctx.scale(dpr, dpr);
+
+// Plot area
+const pad = { top: 30, right: 40, bottom: 60, left: 72 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+
+// Data ranges
+const vdMin = 0.5;
+const vdMax = 2.0;
+const blmmsMin = 0.02;
+const blmmsMax = 0.14;
+
+// Price range for color
+const priceMin = 150;
+const priceMax = 1950;
+
+// Color scale: blue -> teal -> gold -> amber
+function priceColor(price) {
+  const t = Math.max(0, Math.min(1, (price - priceMin) / (priceMax - priceMin)));
+
+  // 4-stop gradient: #3B7DD8 -> #4AADAB -> #D4A647 -> #C96B30
+  let r, g, b;
+  if (t < 0.33) {
+    const s = t / 0.33;
+    r = lerp(59, 74, s);
+    g = lerp(125, 173, s);
+    b = lerp(216, 171, s);
+  } else if (t < 0.66) {
+    const s = (t - 0.33) / 0.33;
+    r = lerp(74, 212, s);
+    g = lerp(173, 166, s);
+    b = lerp(171, 71, s);
+  } else {
+    const s = (t - 0.66) / 0.34;
+    r = lerp(212, 201, s);
+    g = lerp(166, 107, s);
+    b = lerp(71, 48, s);
+  }
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function xPos(vd) {
+  return pad.left + ((vd - vdMin) / (vdMax - vdMin)) * plotW;
+}
+
+function yPos(blmms) {
+  return pad.top + plotH - ((blmms - blmmsMin) / (blmmsMax - blmmsMin)) * plotH;
+}
+
+// Highlighted driver (change this per review page)
+const highlightSlug = "SA Classic 12";
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+
+  // Vertical grid (Vd)
+  for (let v = 0.5; v <= 2.0; v += 0.25) {
+    const x = xPos(v);
+    ctx.beginPath();
+    ctx.moveTo(x, pad.top);
+    ctx.lineTo(x, pad.top + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(v.toFixed(2) + 'L', x, pad.top + plotH + 20);
+  }
+
+  // Horizontal grid (BL/Mms)
+  for (let b = 0.02; b <= 0.14; b += 0.02) {
+    const y = yPos(b);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(pad.left + plotW, y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(b.toFixed(3), pad.left - 10, y + 4);
+  }
+
+  // Axis labels
+  ctx.save();
+  ctx.fillStyle = '#666';
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Displacement (Vd)', pad.left + plotW / 2, H - 8);
+
+  ctx.translate(16, pad.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Transient Control (BL/Mms)', 0, 0);
+  ctx.restore();
+
+  // Quadrant labels
+  ctx.fillStyle = '#1e1e1e';
+  ctx.font = '11px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+
+  // Top-left: SQ precision
+  ctx.fillStyle = 'rgba(74,173,171,0.12)';
+  ctx.fillText('SQ precision', pad.left + plotW * 0.18, pad.top + 22);
+  ctx.fillStyle = '#2a6665';
+  ctx.fillText('SQ precision', pad.left + plotW * 0.18, pad.top + 22);
+
+  // Top-right: Dynamic authority
+  ctx.fillStyle = '#2a6655';
+  ctx.fillText('Dynamic authority', pad.left + plotW * 0.82, pad.top + 22);
+
+  // Bottom-left: Compact / controlled
+  ctx.fillStyle = '#444';
+  ctx.fillText('Compact / controlled', pad.left + plotW * 0.18, pad.top + plotH - 10);
+
+  // Bottom-right: High output
+  ctx.fillStyle = '#665533';
+  ctx.fillText('High output', pad.left + plotW * 0.82, pad.top + plotH - 10);
+
+  // Plot dots - non-highlighted first
+  drivers.forEach(d => {
+    if (d.name === highlightSlug) return;
+
+    const x = xPos(d.vd);
+    const y = yPos(d.blmms);
+    const color = priceColor(d.price);
+
+    // Glow
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, 12);
+    glow.addColorStop(0, color.replace('rgb', 'rgba').replace(')', ',0.15)'));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    // Dot
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.75;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Subtle border
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Highlighted driver
+  const hl = drivers.find(d => d.name === highlightSlug);
+  if (hl) {
+    const x = xPos(hl.vd);
+    const y = yPos(hl.blmms);
+
+    // Outer glow ring
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    const hlGlow = ctx.createRadialGradient(x, y, 6, x, y, 20);
+    hlGlow.addColorStop(0, 'rgba(255,255,255,0.12)');
+    hlGlow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hlGlow;
+    ctx.fill();
+
+    // Dot
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    // White ring
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(hl.brand + ' ' + hl.name, x + 14, y - 8);
+
+    ctx.fillStyle = '#888';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.fillText('$' + hl.price.toFixed(0), x + 14, y + 6);
+  }
+}
+
+draw();
+
+// Legend gradient bar
+const legendCanvas = document.getElementById('legendBar');
+const lctx = legendCanvas.getContext('2d');
+const ldpr = window.devicePixelRatio || 1;
+legendCanvas.width = 140 * ldpr;
+legendCanvas.height = 8 * ldpr;
+legendCanvas.style.width = '140px';
+legendCanvas.style.height = '8px';
+lctx.scale(ldpr, ldpr);
+
+for (let i = 0; i < 140; i++) {
+  const t = i / 139;
+  const price = priceMin + t * (priceMax - priceMin);
+  lctx.fillStyle = priceColor(price);
+  lctx.fillRect(i, 0, 1, 8);
+}
+
+// Tooltip
+const tooltip = document.getElementById('tooltip');
+const chartWrapper = document.querySelector('.chart-wrapper');
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  let closest = null;
+  let closestDist = Infinity;
+
+  drivers.forEach(d => {
+    const x = xPos(d.vd);
+    const y = yPos(d.blmms);
+    const dist = Math.sqrt((mx - x) ** 2 + (my - y) ** 2);
+    if (dist < closestDist && dist < 30) {
+      closest = d;
+      closestDist = dist;
+    }
+  });
+
+  if (closest) {
+    const x = xPos(closest.vd);
+    const y = yPos(closest.blmms);
+
+    tooltip.innerHTML = `
+      <div class="driver-name">${closest.brand} ${closest.name}</div>
+      <div class="driver-detail">BL/Mms: <span>${closest.blmms.toFixed(3)}</span></div>
+      <div class="driver-detail">Vd: <span>${closest.vd.toFixed(3)}L</span></div>
+      <div class="driver-detail">Price: <span>$${closest.price.toFixed(0)}</span></div>
+      <div class="driver-detail">Alignment: <span>${closest.alignment}</span></div>
+    `;
+    tooltip.classList.add('visible');
+
+    // Position tooltip
+    let tx = x + 16;
+    let ty = y - 60;
+    if (tx + 180 > W) tx = x - 190;
+    if (ty < 0) ty = y + 16;
+
+    tooltip.style.left = (tx + 20) + 'px';
+    tooltip.style.top = (ty + 20) + 'px';
+  } else {
+    tooltip.classList.remove('visible');
+  }
+});
+
+canvas.addEventListener('mouseleave', () => {
+  tooltip.classList.remove('visible');
+});
+</script>
+
+</body>
+</html>

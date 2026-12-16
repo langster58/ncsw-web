@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Evaluation | 242 Drivers, 19 Brands, 73 Selected</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #ffffff;
+    color: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .page { width: 100%; max-width: 1060px; }
+  h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; letter-spacing: -0.5px; }
+  h2 { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 24px; line-height: 1.5; }
+  .stats-bar {
+    display: flex; gap: 0; margin-bottom: 32px;
+    border: 2px solid #1a1a1a; border-radius: 6px; overflow: hidden;
+  }
+  .stat { flex: 1; padding: 16px 20px; text-align: center; border-right: 1px solid #d0d0d0; }
+  .stat:last-child { border-right: none; }
+  .stat-number { font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; }
+  .stat-label { font-size: 12px; font-weight: 500; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+  .panels { display: flex; gap: 24px; margin-bottom: 32px; }
+  .panel { flex: 1; min-width: 0; }
+  .panel-header { padding: 12px 16px; border-radius: 6px 6px 0 0; color: #fff; }
+  .panel-header.sp { background: #2563eb; }
+  .panel-header.tib { background: #dc2626; }
+  .panel-header h2 { color: #fff; margin: 0; }
+  .panel-header .panel-count { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  .chart-wrapper {
+    position: relative; background: #fafafa; border: 1px solid #e0e0e0;
+    border-radius: 0 0 6px 6px; padding: 16px;
+  }
+  canvas { display: block; cursor: crosshair; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: #ffffff;
+    border: 2px solid #1a1a1a; border-radius: 6px; padding: 10px 14px;
+    font-size: 12px; line-height: 1.6; opacity: 0; transition: opacity 0.15s ease;
+    z-index: 10; white-space: nowrap; box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .driver-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .tooltip .driver-detail { color: #666; }
+  .tooltip .driver-detail span { color: #1a1a1a; font-weight: 600; }
+
+  .panel-annotation {
+    margin-top: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.5;
+    color: #444; background: #f8f8f8; border-radius: 4px; border-left: 3px solid #ccc;
+  }
+  .panel-annotation.sp { border-left-color: #2563eb; }
+  .panel-annotation.tib { border-left-color: #dc2626; }
+  .panel-annotation strong { color: #1a1a1a; }
+
+  .legend {
+    display: flex; align-items: center; gap: 20px; margin-top: 10px;
+    padding-top: 10px; border-top: 1px solid #e0e0e0; font-size: 12px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-count { font-weight: 400; color: #999; }
+
+  .filters { display: flex; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .filters label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 2px; }
+  .filter-btn {
+    padding: 4px 10px; border: 1px solid #d0d0d0; border-radius: 4px;
+    background: #fff; font-size: 12px; font-weight: 500; cursor: pointer; color: #666;
+  }
+  .filter-btn:hover { border-color: #999; color: #1a1a1a; }
+  .filter-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  .breakdown {
+    display: flex; gap: 0; margin-top: 24px;
+    border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; height: 48px;
+  }
+  .breakdown-seg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: #fff; gap: 6px;
+  }
+  .breakdown-seg.none { background: #ccc; color: #666; }
+  .breakdown-seg .seg-count { font-size: 18px; font-weight: 700; }
+  .breakdown-seg .seg-label { font-size: 11px; font-weight: 500; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>How We Choose Drivers</h1>
+  <p class="subtitle">242 subwoofers from 19 brands, evaluated on published Thiele-Small parameters.<br>
+  73 made the list. The parameters determined the alignment.</p>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-number">242</div><div class="stat-label">Drivers Evaluated</div></div>
+    <div class="stat"><div class="stat-number">19</div><div class="stat-label">Brands</div></div>
+    <div class="stat"><div class="stat-number">73</div><div class="stat-label">Selected</div></div>
+    <div class="stat"><div class="stat-number">30%</div><div class="stat-label">Selection Rate</div></div>
+  </div>
+
+  <p class="subtitle" style="margin-bottom:8px;font-size:13px;color:#999;">
+    Two evaluation tracks. Different physics, different criteria, different axes. The driver tells us which track it belongs on.
+  </p>
+
+  <div class="filters">
+    <label>Size</label>
+    <button class="filter-btn active" data-size="all">All</button>
+    <button class="filter-btn" data-size="10">10"</button>
+    <button class="filter-btn" data-size="12">12"</button>
+    <button class="filter-btn" data-size="15">15"</button>
+    <button class="filter-btn" data-size="18">18"</button>
+  </div>
+
+  <div class="panels">
+    <!-- LEFT PANEL: Sealed/Ported -->
+    <div class="panel">
+      <div class="panel-header sp">
+        <h2>Enclosure Drivers</h2>
+        <div class="panel-count">54 selected — Sealed &amp; Ported alignments</div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-sp"></canvas>
+        <div class="tooltip" id="tip-sp"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2563eb;"></div>Selected <span class="legend-count">(54)</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d4d4d4; border:1px solid #aaa;"></div>Evaluated <span class="legend-count">(169)</span></div>
+      </div>
+      <div class="panel-annotation sp">
+        <strong>Axes: Qts vs BL/Mms.</strong> These drivers go in enclosures — sealed or ported. BL/Mms measures how precisely the motor controls the cone against the enclosure's air spring. Higher is tighter. Qts determines the optimal enclosure volume and alignment.
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Trunk IB -->
+    <div class="panel">
+      <div class="panel-header tib">
+        <h2>Trunk IB Drivers</h2>
+        <div class="panel-count">19 selected — Infinite baffle alignments</div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-tib"></canvas>
+        <div class="tooltip" id="tip-tib"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#dc2626;"></div>Selected <span class="legend-count">(19)</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d4d4d4; border:1px solid #aaa;"></div>Evaluated <span class="legend-count">(169)</span></div>
+      </div>
+      <div class="panel-annotation tib">
+        <strong>Axes: Qts vs Fs.</strong> These drivers use the trunk as their rear volume — no enclosure. BL/Mms is not the primary criterion. What matters is Qts (the driver's natural damping without a box) and Fs (how low it resonates in free air). Lower Fs = deeper extension.
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-bottom: 8px;">The Evaluation at a Glance</h2>
+  <p class="subtitle" style="margin-bottom: 12px;">242 drivers → 73 selected. Two evaluation tracks, determined by T/S parameters — not preference.</p>
+  <div class="breakdown">
+    <div class="breakdown-seg none" style="flex: 169;"><span class="seg-count">169</span><span class="seg-label">Evaluated</span></div>
+    <div class="breakdown-seg" style="flex: 54; background: #2563eb;"><span class="seg-count">54</span><span class="seg-label">Sealed-Ported</span></div>
+    <div class="breakdown-seg" style="flex: 19; background: #dc2626;"><span class="seg-count">19</span><span class="seg-label">Trunk IB</span></div>
+    <div class="breakdown-seg" style="flex: 1; background: #16a34a; min-width: 36px;"><span class="seg-count">1</span><span class="seg-label">IB</span></div>
+  </div>
+
+</div>
+
+<script>
+const DATA = [{"s":"ct-sounds-bio-8","b":"CT Sounds","m":"Bio-8","q":0.574,"bm":0.15148,"fs":47.1,"vd":0.131,"p":60.0,"sz":"8","a":"none"},{"s":"ct-sounds-bio-10","b":"CT Sounds","m":"Bio-10","q":0.551,"bm":0.09824,"fs":34.7,"vd":0.253,"p":70.0,"sz":"10","a":"none"},{"s":"ct-sounds-bio-12","b":"CT Sounds","m":"Bio-12","q":0.644,"bm":0.08326,"fs":33.1,"vd":0.374,"p":80.0,"sz":"12","a":"none"},{"s":"ct-sounds-bio-15","b":"CT Sounds","m":"Bio-15","q":0.708,"bm":0.06463,"fs":31.1,"vd":0.618,"p":100.0,"sz":"15","a":"none"},{"s":"ct-sounds-hydro-8","b":"CT Sounds","m":"Hydro-8","q":0.531,"bm":0.15382,"fs":46.2,"vd":0.176,"p":90.0,"sz":"8","a":"none"},{"s":"ct-sounds-hydro-10","b":"CT Sounds","m":"Hydro-10","q":0.465,"bm":0.11054,"fs":38.5,"vd":0.33,"p":110.0,"sz":"10","a":"none"},{"s":"ct-sounds-hydro-12","b":"CT Sounds","m":"Hydro-12","q":0.453,"bm":0.09194,"fs":34.7,"vd":0.533,"p":140.0,"sz":"12","a":"none"},{"s":"ct-sounds-tropo-8","b":"CT Sounds","m":"Tropo-8","q":0.459,"bm":0.15349,"fs":45.0,"vd":0.16,"p":100.0,"sz":"8","a":"none"},{"s":"ct-sounds-tropo-10","b":"CT Sounds","m":"Tropo-10","q":0.612,"bm":0.04887,"fs":41.8,"vd":0.399,"p":110.0,"sz":"10","a":"none"},{"s":"ct-sounds-tropo-12","b":"CT Sounds","m":"Tropo-12","q":0.565,"bm":0.04128,"fs":32.5,"vd":0.584,"p":130.0,"sz":"12","a":"none"},{"s":"ct-sounds-tropo-18","b":"CT Sounds","m":"Tropo-18","q":0.773,"bm":0.01868,"fs":22.3,"vd":1.531,"p":190.0,"sz":"18","a":"none"},{"s":"ct-sounds-tropo-xl-10","b":"CT Sounds","m":"Tropo-XL-10","q":0.475,"bm":0.04881,"fs":38.4,"vd":0.508,"p":180.0,"sz":"10","a":"none"},{"s":"ct-sounds-tropo-xl-12","b":"CT Sounds","m":"Tropo-XL-12","q":0.566,"bm":0.03236,"fs":34.6,"vd":0.743,"p":190.0,"sz":"12","a":"none"},{"s":"ct-sounds-ozone-10","b":"CT Sounds","m":"Ozone-10","q":0.57,"bm":0.03837,"fs":34.6,"vd":0.496,"p":150.0,"sz":"10","a":"none"},{"s":"ct-sounds-ozone-12","b":"CT Sounds","m":"Ozone-12","q":0.58,"bm":0.03238,"fs":30.0,"vd":0.707,"p":160.0,"sz":"12","a":"tib"},{"s":"ct-sounds-strato-8","b":"CT Sounds","m":"Strato-8","q":0.88,"bm":0.03942,"fs":47.1,"vd":0.226,"p":160.0,"sz":"8","a":"none"},{"s":"ct-sounds-strato-10","b":"CT Sounds","m":"Strato-10","q":0.56,"bm":0.03705,"fs":37.0,"vd":0.495,"p":210.0,"sz":"10","a":"none"},{"s":"ct-sounds-strato-12","b":"CT Sounds","m":"Strato-12","q":0.549,"bm":0.02973,"fs":31.1,"vd":0.707,"p":240.0,"sz":"12","a":"none"},{"s":"ct-sounds-strato-15","b":"CT Sounds","m":"Strato-15","q":0.58,"bm":0.02426,"fs":28.2,"vd":1.206,"p":270.0,"sz":"15","a":"none"},{"s":"ct-sounds-meso-8","b":"CT Sounds","m":"Meso-8","q":0.5,"bm":0.06094,"fs":46.4,"vd":0.283,"p":200.0,"sz":"8","a":"none"},{"s":"ct-sounds-meso-10","b":"CT Sounds","m":"Meso-10","q":0.35,"bm":0.09041,"fs":35.1,"vd":0.594,"p":300.0,"sz":"10","a":"none"},{"s":"ct-sounds-meso-12","b":"CT Sounds","m":"Meso-12","q":0.37,"bm":0.07523,"fs":32.8,"vd":0.849,"p":320.0,"sz":"12","a":"none"},{"s":"ct-sounds-meso-15","b":"CT Sounds","m":"Meso-15","q":0.42,"bm":0.06477,"fs":32.9,"vd":1.403,"p":350.0,"sz":"15","a":"none"},{"s":"ct-sounds-thermo-12","b":"CT Sounds","m":"Thermo-12","q":0.42,"bm":0.06441,"fs":33.9,"vd":0.871,"p":370.0,"sz":"12","a":"none"},{"s":"ct-sounds-thermo-15","b":"CT Sounds","m":"Thermo-15","q":0.449,"bm":0.05578,"fs":31.7,"vd":1.45,"p":400.0,"sz":"15","a":"none"},{"s":"ct-sounds-exo-12","b":"CT Sounds","m":"Exo-12","q":0.43,"bm":0.06503,"fs":37.3,"vd":1.296,"p":650.0,"sz":"12","a":"none"},{"s":"fi-car-audio-alpha-10","b":"Fi Car Audio","m":"Alpha-10","q":0.39,"bm":0.08368,"fs":56.1,"vd":0.561,"p":340.0,"sz":"10","a":"none"},{"s":"fi-car-audio-alpha-12","b":"Fi Car Audio","m":"Alpha-12","q":0.41,"bm":0.05851,"fs":36.2,"vd":0.825,"p":350.0,"sz":"12","a":"none"},{"s":"fi-car-audio-alpha-15","b":"Fi Car Audio","m":"Alpha-15","q":0.52,"bm":0.04325,"fs":34.7,"vd":1.377,"p":375.0,"sz":"15","a":"none"},{"s":"fi-car-audio-hc-12","b":"Fi Car Audio","m":"HC-12","q":0.26,"bm":0.1,"fs":33.9,"vd":1.632,"p":650.0,"sz":"12","a":"sp"},{"s":"fi-car-audio-hc-15","b":"Fi Car Audio","m":"HC-15","q":0.3,"bm":0.0852,"fs":32.7,"vd":2.754,"p":675.0,"sz":"15","a":"sp"},{"s":"fi-car-audio-hc-18","b":"Fi Car Audio","m":"HC-18","q":0.35,"bm":0.07068,"fs":32.3,"vd":4.114,"p":700.0,"sz":"18","a":"sp"},{"s":"fi-car-audio-hc-plus-12","b":"Fi Car Audio","m":"HC-Plus-12","q":0.25,"bm":0.1,"fs":33.9,"vd":1.649,"p":725.0,"sz":"12","a":"none"},{"s":"fi-car-audio-mt-12","b":"Fi Car Audio","m":"MT-12","q":0.37,"bm":0.0646,"fs":34.3,"vd":1.584,"p":800.0,"sz":"12","a":"none"},{"s":"fi-car-audio-mt-15","b":"Fi Car Audio","m":"MT-15","q":0.38,"bm":0.06,"fs":32.6,"vd":2.673,"p":825.0,"sz":"15","a":"none"},{"s":"fi-car-audio-mt-18","b":"Fi Car Audio","m":"MT-18","q":0.45,"bm":0.05189,"fs":32.1,"vd":3.993,"p":850.0,"sz":"18","a":"tib"},{"s":"fi-car-audio-xv4-10","b":"Fi Car Audio","m":"XV4-10","q":0.31,"bm":0.086,"fs":41.0,"vd":0.837,"p":390.0,"sz":"10","a":"none"},{"s":"fi-car-audio-xv4-12","b":"Fi Car Audio","m":"XV4-12","q":0.47,"bm":0.07389,"fs":40.1,"vd":1.296,"p":400.0,"sz":"12","a":"none"},{"s":"fi-car-audio-xv4-15","b":"Fi Car Audio","m":"XV4-15","q":0.55,"bm":0.06147,"fs":39.3,"vd":2.187,"p":415.0,"sz":"15","a":"none"},{"s":"fi-car-audio-neo-3-5-15","b":"Fi Car Audio","m":"Neo-3.5-15","q":0.43,"bm":0.06188,"fs":30.4,"vd":2.754,"p":775.0,"sz":"15","a":"sp"},{"s":"fi-car-audio-neo-3-5-18","b":"Fi Car Audio","m":"Neo-3.5-18","q":0.52,"bm":0.0493,"fs":27.6,"vd":4.114,"p":800.0,"sz":"18","a":"none"},{"s":"fi-car-audio-neo-3-7-12","b":"Fi Car Audio","m":"Neo-3.7-12","q":0.33,"bm":0.08537,"fs":34.1,"vd":1.632,"p":850.0,"sz":"12","a":"none"},{"s":"fi-car-audio-neo-3-7-15","b":"Fi Car Audio","m":"Neo-3.7-15","q":0.38,"bm":0.0577,"fs":33.3,"vd":2.754,"p":875.0,"sz":"15","a":"sp"},{"s":"fi-car-audio-neo-3-7-18","b":"Fi Car Audio","m":"Neo-3.7-18","q":0.45,"bm":0.0499,"fs":29.9,"vd":4.114,"p":900.0,"sz":"18","a":"none"},{"s":"fi-car-audio-neo-3-9-12","b":"Fi Car Audio","m":"Neo-3.9-12","q":0.28,"bm":0.10204,"fs":39.5,"vd":1.632,"p":950.0,"sz":"12","a":"sp"},{"s":"fi-car-audio-neo-3-9-15","b":"Fi Car Audio","m":"Neo-3.9-15","q":0.31,"bm":0.08451,"fs":36.0,"vd":2.754,"p":975.0,"sz":"15","a":"none"},{"s":"fi-car-audio-neo-3-9-18","b":"Fi Car Audio","m":"Neo-3.9-18","q":0.33,"bm":0.07264,"fs":32.0,"vd":4.114,"p":1000.0,"sz":"18","a":"sp"},{"s":"fi-car-audio-neo-4-7-12","b":"Fi Car Audio","m":"Neo-4.7-12","q":0.42,"bm":0.05886,"fs":32.8,"vd":1.632,"p":1050.0,"sz":"12","a":"tib"},{"s":"fi-car-audio-neo-4-7-15","b":"Fi Car Audio","m":"Neo-4.7-15","q":0.44,"bm":0.05373,"fs":30.4,"vd":2.754,"p":1075.0,"sz":"15","a":"tib"},{"s":"fi-car-audio-neo-4-7-18","b":"Fi Car Audio","m":"Neo-4.7-18","q":0.5,"bm":0.04463,"fs":29.1,"vd":4.114,"p":1100.0,"sz":"18","a":"none"},{"s":"fi-car-audio-neo-4-9-12","b":"Fi Car Audio","m":"Neo-4.9-12","q":0.35,"bm":0.05886,"fs":34.2,"vd":1.632,"p":1150.0,"sz":"12","a":"none"},{"s":"fi-car-audio-neo-4-9-15","b":"Fi Car Audio","m":"Neo-4.9-15","q":0.37,"bm":0.05943,"fs":32.0,"vd":2.754,"p":1175.0,"sz":"15","a":"none"},{"s":"fi-car-audio-neo-4-9-18","b":"Fi Car Audio","m":"Neo-4.9-18","q":0.42,"bm":0.05092,"fs":31.7,"vd":4.114,"p":1200.0,"sz":"18","a":"tib"},{"s":"fi-car-audio-neo-4-11-12","b":"Fi Car Audio","m":"Neo-4.11-12","q":0.27,"bm":0.07533,"fs":36.1,"vd":1.632,"p":1250.0,"sz":"12","a":"sp"},{"s":"fi-car-audio-neo-4-11-15","b":"Fi Car Audio","m":"Neo-4.11-15","q":0.29,"bm":0.06833,"fs":33.6,"vd":2.754,"p":1275.0,"sz":"15","a":"sp"},{"s":"fi-car-audio-neo-4-11-18","b":"Fi Car Audio","m":"Neo-4.11-18","q":0.33,"bm":0.05869,"fs":33.4,"vd":4.114,"p":1300.0,"sz":"18","a":"sp"},{"s":"skar-audio-sdr-10","b":"Skar Audio","m":"SDR-10","q":0.58,"bm":0.08607,"fs":39.0,"vd":0.403,"p":95.0,"sz":"10","a":"none"},{"s":"skar-audio-sdr-12","b":"Skar Audio","m":"SDR-12","q":0.53,"bm":0.06684,"fs":32.0,"vd":0.636,"p":113.0,"sz":"12","a":"none"},{"s":"skar-audio-sdr-15","b":"Skar Audio","m":"SDR-15","q":0.67,"bm":0.05472,"fs":29.0,"vd":1.019,"p":132.0,"sz":"15","a":"none"},{"s":"skar-audio-sdr-8","b":"Skar Audio","m":"SDR-8","q":0.45,"bm":0.15975,"fs":39.0,"vd":0.177,"p":68.0,"sz":"8","a":"none"},{"s":"skar-audio-svr-10","b":"Skar Audio","m":"SVR-10","q":0.59,"bm":0.08131,"fs":44.0,"vd":0.495,"p":127.0,"sz":"10","a":"none"},{"s":"skar-audio-svr-12","b":"Skar Audio","m":"SVR-12","q":0.52,"bm":0.07735,"fs":36.0,"vd":0.796,"p":144.0,"sz":"12","a":"none"},{"s":"skar-audio-svr-15","b":"Skar Audio","m":"SVR-15","q":0.57,"bm":0.06316,"fs":33.0,"vd":1.283,"p":161.0,"sz":"15","a":"sp"},{"s":"skar-audio-svr-8","b":"Skar Audio","m":"SVR-8","q":0.54,"bm":0.12233,"fs":47.0,"vd":0.271,"p":93.0,"sz":"8","a":"none"},{"s":"skar-audio-vd-10","b":"Skar Audio","m":"VD-10","q":0.47,"bm":0.10741,"fs":42.0,"vd":0.38,"p":93.0,"sz":"10","a":"none"},{"s":"skar-audio-vd-12","b":"Skar Audio","m":"VD-12","q":0.55,"bm":0.09231,"fs":35.3,"vd":0.533,"p":110.0,"sz":"12","a":"none"},{"s":"skar-audio-vd-8","b":"Skar Audio","m":"VD-8","q":0.49,"bm":0.11207,"fs":45.1,"vd":0.226,"p":85.0,"sz":"8","a":"none"},{"s":"skar-audio-ddx-10","b":"Skar Audio","m":"DDX-10","q":0.38,"bm":0.11273,"fs":35.8,"vd":0.51,"p":178.0,"sz":"10","a":"sp"},{"s":"skar-audio-ddx-12","b":"Skar Audio","m":"DDX-12","q":0.34,"bm":0.10494,"fs":33.8,"vd":0.765,"p":195.0,"sz":"12","a":"none"},{"s":"skar-audio-evl-10","b":"Skar Audio","m":"EVL-10","q":0.59,"bm":0.08082,"fs":44.0,"vd":0.738,"p":195.0,"sz":"10","a":"sp"},{"s":"skar-audio-evl-12","b":"Skar Audio","m":"EVL-12","q":0.42,"bm":0.10353,"fs":32.2,"vd":1.108,"p":221.0,"sz":"12","a":"sp"},{"s":"skar-audio-evl-15","b":"Skar Audio","m":"EVL-15","q":0.63,"bm":0.05432,"fs":35.0,"vd":1.831,"p":255.0,"sz":"15","a":"none"},{"s":"skar-audio-evl-18","b":"Skar Audio","m":"EVL-18","q":0.42,"bm":0.04717,"fs":31.2,"vd":2.736,"p":323.0,"sz":"18","a":"sp"},{"s":"skar-audio-evl-8","b":"Skar Audio","m":"EVL-8","q":0.487,"bm":0.09694,"fs":44.9,"vd":0.264,"p":144.0,"sz":"8","a":"none"},{"s":"skar-audio-vxf-12","b":"Skar Audio","m":"VXF-12","q":0.32,"bm":0.09966,"fs":32.1,"vd":1.179,"p":297.0,"sz":"12","a":"sp"},{"s":"skar-audio-vxf-15","b":"Skar Audio","m":"VXF-15","q":0.36,"bm":0.0821,"fs":31.4,"vd":2.338,"p":331.0,"sz":"15","a":"sp"},{"s":"skar-audio-zvx-12v2","b":"Skar Audio","m":"ZVX-12v2","q":0.45,"bm":0.06393,"fs":44.0,"vd":1.479,"p":382.0,"sz":"12","a":"none"},{"s":"skar-audio-zvx-15v2","b":"Skar Audio","m":"ZVX-15v2","q":0.52,"bm":0.05455,"fs":38.0,"vd":2.187,"p":425.0,"sz":"15","a":"none"},{"s":"skar-audio-zvx-18v2","b":"Skar Audio","m":"ZVX-18v2","q":0.53,"bm":0.04213,"fs":26.8,"vd":3.376,"p":493.0,"sz":"18","a":"none"},{"s":"skar-audio-vs-10","b":"Skar Audio","m":"VS-10","q":0.7,"bm":0.07515,"fs":38.0,"vd":0.33,"p":110.0,"sz":"10","a":"none"},{"s":"skar-audio-vs-12","b":"Skar Audio","m":"VS-12","q":0.75,"bm":0.06494,"fs":36.0,"vd":0.441,"p":123.0,"sz":"12","a":"none"},{"s":"adire-audio-brahma-10","b":"Adire Audio","m":"Brahma-10","q":0.4,"bm":null,"fs":28.9,"vd":0.924,"p":400.0,"sz":"10","a":"none"},{"s":"adire-audio-brahma-12","b":"Adire Audio","m":"Brahma-12","q":0.354,"bm":0.0751,"fs":24.8,"vd":1.358,"p":450.0,"sz":"12","a":"sp"},{"s":"adire-audio-brahma-15","b":"Adire Audio","m":"Brahma-15","q":0.519,"bm":0.07896,"fs":23.3,"vd":2.268,"p":500.0,"sz":"15","a":"sp"},{"s":"adire-audio-brahma-mk-2-5-rev-a-10","b":"Adire Audio","m":"Brahma-Mk-2-5-Rev-A-10","q":0.4,"bm":null,"fs":28.9,"vd":0.924,"p":450.0,"sz":"10","a":"none"},{"s":"adire-audio-brahma-mk-2-5-rev-a-12","b":"Adire Audio","m":"Brahma-Mk-2-5-Rev-A-12","q":0.42,"bm":0.06829,"fs":27.3,"vd":1.349,"p":500.0,"sz":"12","a":"none"},{"s":"adire-audio-brahma-mk-2-5-rev-a-15","b":"Adire Audio","m":"Brahma-Mk-2-5-Rev-A-15","q":0.47,"bm":null,"fs":24.4,"vd":2.268,"p":550.0,"sz":"15","a":"none"},{"s":"adire-audio-brahma-mk-v-10","b":"Adire Audio","m":"Brahma-Mk-V-10","q":0.4,"bm":0.08072,"fs":28.9,"vd":0.937,"p":600.0,"sz":"10","a":"sp"},{"s":"adire-audio-kali-15","b":"Adire Audio","m":"Kali-15","q":0.51,"bm":0.05265,"fs":31.5,"vd":2.613,"p":1500.0,"sz":"15","a":"sp"},{"s":"adire-audio-kali-18","b":"Adire Audio","m":"Kali-18","q":0.425,"bm":0.04838,"fs":22.9,"vd":4.84,"p":1600.0,"sz":"18","a":"ib"},{"s":"adire-audio-kh501-10","b":"Adire Audio","m":"Kh501-10","q":0.56,"bm":null,"fs":36.8,"vd":0.495,"p":180.0,"sz":"10","a":"none"},{"s":"adire-audio-kh501-12","b":"Adire Audio","m":"Kh501-12","q":0.57,"bm":0.07428,"fs":34.8,"vd":0.76,"p":200.0,"sz":"12","a":"none"},{"s":"adire-audio-kh2501-15","b":"Adire Audio","m":"Kh2501-15","q":0.43,"bm":null,"fs":31.6,"vd":2.592,"p":850.0,"sz":"15","a":"none"},{"s":"adire-audio-kh2501-18","b":"Adire Audio","m":"Kh2501-18","q":0.42,"bm":null,"fs":27.3,"vd":3.872,"p":900.0,"sz":"18","a":"none"},{"s":"adire-audio-koda-8","b":"Adire Audio","m":"Koda-8","q":0.51,"bm":null,"fs":46.9,"vd":0.33,"p":250.0,"sz":"8","a":"none"},{"s":"adire-audio-koda-10","b":"Adire Audio","m":"Koda-10","q":0.41,"bm":null,"fs":31.7,"vd":0.495,"p":275.0,"sz":"10","a":"none"},{"s":"adire-audio-koda-12","b":"Adire Audio","m":"Koda-12","q":0.43,"bm":null,"fs":27.4,"vd":0.728,"p":300.0,"sz":"12","a":"none"},{"s":"adire-audio-shiva-12","b":"Adire Audio","m":"Shiva-12","q":0.31,"bm":null,"fs":21.4,"vd":0.776,"p":225.0,"sz":"12","a":"none"},{"s":"adire-audio-tempest-15","b":"Adire Audio","m":"Tempest-15","q":0.45,"bm":null,"fs":18.9,"vd":1.134,"p":250.0,"sz":"15","a":"none"},{"s":"sundown-audio-zv7-12","b":"Sundown Audio","m":"ZV7-12","q":0.38,"bm":0.05816,"fs":31.5,"vd":2.037,"p":1260.0,"sz":"12","a":"none"},{"s":"sundown-audio-zv7-15","b":"Sundown Audio","m":"ZV7-15","q":0.342,"bm":0.05878,"fs":30.4,"vd":3.402,"p":1365.0,"sz":"15","a":"none"},{"s":"sundown-audio-zv7-18","b":"Sundown Audio","m":"ZV7-18","q":0.421,"bm":0.04461,"fs":27.2,"vd":5.082,"p":1470.0,"sz":"18","a":"tib"},{"s":"sundown-audio-zv6-10","b":"Sundown Audio","m":"ZV6-10","q":0.4187,"bm":0.07308,"fs":40.5,"vd":1.155,"p":960.0,"sz":"10","a":"sp"},{"s":"sundown-audio-zv6-12","b":"Sundown Audio","m":"ZV6-12","q":0.358,"bm":0.06908,"fs":32.9,"vd":1.698,"p":980.0,"sz":"12","a":"sp"},{"s":"sundown-audio-zv6-15","b":"Sundown Audio","m":"ZV6-15","q":0.4489,"bm":0.0604,"fs":28.8,"vd":2.835,"p":1050.0,"sz":"15","a":"sp"},{"s":"sundown-audio-zv6-18","b":"Sundown Audio","m":"ZV6-18","q":0.397,"bm":0.04604,"fs":24.1,"vd":4.235,"p":1150.0,"sz":"18","a":"sp"},{"s":"sundown-audio-z-8","b":"Sundown Audio","m":"Z-8","q":0.591,"bm":0.07624,"fs":44.2,"vd":0.66,"p":700.0,"sz":"8","a":"none"},{"s":"sundown-audio-x-10","b":"Sundown Audio","m":"X-10 v.3","q":0.52,"bm":0.06494,"fs":39.1,"vd":0.99,"p":650.0,"sz":"10","a":"none"},{"s":"sundown-audio-x-12","b":"Sundown Audio","m":"X-12","q":0.41,"bm":0.0773,"fs":37.2,"vd":1.455,"p":700.0,"sz":"12","a":"none"},{"s":"sundown-audio-xv4-8","b":"Sundown Audio","m":"Xv4-8","q":0.356,"bm":0.10028,"fs":41.3,"vd":0.418,"p":400.0,"sz":"8","a":"none"},{"s":"sundown-audio-xv4-10","b":"Sundown Audio","m":"Xv4-10","q":0.41,"bm":0.06906,"fs":37.0,"vd":0.99,"p":750.0,"sz":"10","a":"none"},{"s":"sundown-audio-xv4-12","b":"Sundown Audio","m":"Xv4-12","q":0.49,"bm":0.06061,"fs":36.1,"vd":1.455,"p":800.0,"sz":"12","a":"none"},{"s":"sundown-audio-xv4-15","b":"Sundown Audio","m":"Xv4-15","q":0.44,"bm":0.05098,"fs":29.5,"vd":2.43,"p":850.0,"sz":"15","a":"none"},{"s":"sundown-audio-xv4-18","b":"Sundown Audio","m":"Xv4-18","q":0.84,"bm":0.04081,"fs":25.6,"vd":3.63,"p":950.0,"sz":"18","a":"none"},{"s":"sundown-audio-u-8","b":"Sundown Audio","m":"U-8","q":0.353,"bm":0.11406,"fs":39.4,"vd":0.396,"p":350.0,"sz":"8","a":"none"},{"s":"sundown-audio-u-10","b":"Sundown Audio","m":"U-10","q":0.47,"bm":0.08714,"fs":48.5,"vd":0.99,"p":530.0,"sz":"10","a":"sp"},{"s":"sundown-audio-u-12-v2","b":"Sundown Audio","m":"U-12 v.2","q":0.441,"bm":0.07604,"fs":41.3,"vd":1.455,"p":550.0,"sz":"12","a":"none"},{"s":"sundown-audio-u-12-v1","b":"Sundown Audio","m":"U-12 v.1","q":0.27,"bm":0.10751,"fs":42.2,"vd":1.455,"p":550.0,"sz":"12","a":"sp"},{"s":"sundown-audio-u-15","b":"Sundown Audio","m":"U-15","q":0.31,"bm":0.08624,"fs":37.9,"vd":2.43,"p":670.0,"sz":"15","a":"sp"},{"s":"sundown-audio-u-18","b":"Sundown Audio","m":"U-18","q":0.51,"bm":0.04846,"fs":31.3,"vd":3.63,"p":720.0,"sz":"18","a":"sp"},{"s":"sundown-audio-ns-10","b":"Sundown Audio","m":"NS-10","q":0.3626,"bm":0.0798,"fs":43.8,"vd":1.155,"p":1000.0,"sz":"10","a":"sp"},{"s":"sundown-audio-ns-12","b":"Sundown Audio","m":"NS-12","q":0.405,"bm":0.06206,"fs":37.1,"vd":1.698,"p":1030.0,"sz":"12","a":"none"},{"s":"sundown-audio-ns-15","b":"Sundown Audio","m":"NS-15","q":0.367,"bm":0.05864,"fs":34.7,"vd":2.835,"p":1050.0,"sz":"15","a":"sp"},{"s":"sundown-audio-ns-18","b":"Sundown Audio","m":"NS-18","q":0.3841,"bm":0.05508,"fs":28.4,"vd":4.235,"p":1100.0,"sz":"18","a":"sp"},{"s":"sundown-audio-sa-8","b":"Sundown Audio","m":"SA-8","q":0.309,"bm":0.13153,"fs":38.3,"vd":0.352,"p":300.0,"sz":"8","a":"none"},{"s":"sundown-audio-sa-10","b":"Sundown Audio","m":"SA-10 v.3","q":0.413,"bm":0.07314,"fs":36.0,"vd":0.726,"p":400.0,"sz":"10","a":"none"},{"s":"sundown-audio-sa-12","b":"Sundown Audio","m":"SA-12 v3","q":0.428,"bm":0.06218,"fs":35.0,"vd":1.067,"p":430.0,"sz":"12","a":"none"},{"s":"sundown-audio-sa-15","b":"Sundown Audio","m":"SA-15 Classic","q":0.46,"bm":0.07335,"fs":37.8,"vd":1.539,"p":450.0,"sz":"15","a":"none"},{"s":"sundown-audio-sa-18","b":"Sundown Audio","m":"SA-18","q":0.372,"bm":0.05918,"fs":29.1,"vd":2.299,"p":500.0,"sz":"18","a":"sp"},{"s":"sundown-audio-m-10","b":"Sundown Audio","m":"M-10","q":0.658,"bm":0.05482,"fs":37.7,"vd":1.155,"p":550.0,"sz":"10","a":"none"},{"s":"sundown-audio-m-12","b":"Sundown Audio","m":"M-12","q":0.622,"bm":0.04399,"fs":28.6,"vd":1.698,"p":660.0,"sz":"12","a":"tib"},{"s":"sundown-audio-m-15","b":"Sundown Audio","m":"M-15","q":0.622,"bm":0.04399,"fs":28.6,"vd":2.835,"p":660.0,"sz":"15","a":"tib"},{"s":"sundown-audio-m-18","b":"Sundown Audio","m":"M-18","q":0.65,"bm":0.0376,"fs":28.6,"vd":4.235,"p":700.0,"sz":"18","a":"none"},{"s":"sundown-audio-sdv4-8","b":"Sundown Audio","m":"SDv4 8","q":0.5259,"bm":0.12369,"fs":35.7,"vd":0.319,"p":319.0,"sz":"8","a":"none"},{"s":"sundown-audio-sdv4-12","b":"Sundown Audio","m":"SDv4 12","q":0.5554,"bm":0.06957,"fs":26.0,"vd":0.703,"p":330.0,"sz":"12","a":"tib"},{"s":"sundown-audio-hzs-12","b":"Sundown Audio","m":"HZS-12","q":0.516,"bm":0.10905,"fs":31.7,"vd":0.679,"p":260.0,"sz":"12","a":"sp"},{"s":"sundown-audio-sld-10","b":"Sundown Audio","m":"SLD-10","q":0.376,"bm":0.12476,"fs":44.9,"vd":0.396,"p":240.0,"sz":"10","a":"none"},{"s":"sundown-audio-sld-12","b":"Sundown Audio","m":"SLD-12","q":0.415,"bm":0.09724,"fs":43.0,"vd":0.582,"p":260.0,"sz":"12","a":"none"},{"s":"sundown-audio-sml-10","b":"Sundown Audio","m":"SML-10","q":0.341,"bm":0.1196,"fs":35.2,"vd":0.462,"p":240.0,"sz":"10","a":"none"},{"s":"sundown-audio-sml-12","b":"Sundown Audio","m":"SML-12","q":0.394,"bm":0.0982,"fs":34.9,"vd":0.533,"p":250.0,"sz":"12","a":"none"},{"s":"sundown-audio-sml-thin-8","b":"Sundown Audio","m":"SML-Thin-8","q":0.469,"bm":0.14178,"fs":40.0,"vd":0.308,"p":190.0,"sz":"8","a":"none"},{"s":"sundown-audio-lcs-10","b":"Sundown Audio","m":"LCS-10","q":0.5124,"bm":0.14398,"fs":34.6,"vd":0.462,"p":150.0,"sz":"10","a":"sp"},{"s":"sundown-audio-lcs-12","b":"Sundown Audio","m":"LCS-12","q":0.5183,"bm":0.12575,"fs":33.4,"vd":0.679,"p":175.0,"sz":"12","a":"sp"},{"s":"stereo-integrity-sql-12","b":"Stereo Integrity","m":"SQL-12","q":0.57,"bm":0.05414,"fs":34.1,"vd":1.386,"p":440.0,"sz":"12","a":"none"},{"s":"stereo-integrity-sql-15","b":"Stereo Integrity","m":"SQL-15","q":0.57,"bm":0.05415,"fs":33.0,"vd":2.106,"p":476.0,"sz":"15","a":"none"},{"s":"stereo-integrity-hst-15","b":"Stereo Integrity","m":"HST-15","q":0.35,"bm":0.04824,"fs":20.9,"vd":3.24,"p":1200.0,"sz":"15","a":"sp"},{"s":"stereo-integrity-hst-18","b":"Stereo Integrity","m":"HST-18","q":0.37,"bm":0.02924,"fs":20.5,"vd":4.712,"p":1400.0,"sz":"18","a":"sp"},{"s":"stereo-integrity-bm-11","b":"Stereo Integrity","m":"BM-11","q":0.73,"bm":0.05387,"fs":33.9,"vd":0.52,"p":500.0,"sz":"12","a":"none"},{"s":"hybrid-audio-l8sw","b":"Hybrid Audio","m":"L8SW","q":0.335,"bm":0.22793,"fs":46.0,"vd":0.26,"p":360.0,"sz":"8","a":"none"},{"s":"hybrid-audio-l10sw","b":"Hybrid Audio","m":"L10SW","q":0.321,"bm":0.14109,"fs":34.0,"vd":0.561,"p":470.0,"sz":"10","a":"sp"},{"s":"hybrid-audio-l12sw","b":"Hybrid Audio","m":"L12SW","q":0.211,"bm":0.12228,"fs":26.0,"vd":0.982,"p":700.0,"sz":"12","a":"sp"},{"s":"hybrid-audio-l15sw","b":"Hybrid Audio","m":"L15SW","q":0.301,"bm":0.08329,"fs":28.0,"vd":1.607,"p":900.0,"sz":"15","a":"sp"},{"s":"hybrid-audio-cmfl18sw","b":"Hybrid Audio","m":"CMFL18SW","q":0.294,"bm":0.06816,"fs":27.0,"vd":3.226,"p":1300.0,"sz":"18","a":"none"},{"s":"jl-audio-8w7ae","b":"JL Audio","m":"8W7AE","q":0.61,"bm":0.097,"fs":35.2,"vd":0.466,"p":900.0,"sz":"8","a":"none"},{"s":"jl-audio-10w7ae","b":"JL Audio","m":"10W7AE","q":0.54,"bm":0.07595,"fs":30.6,"vd":0.888,"p":1200.0,"sz":"10","a":"none"},{"s":"jl-audio-12w7ae","b":"JL Audio","m":"12W7AE","q":0.482,"bm":0.06129,"fs":27.2,"vd":1.572,"p":1450.0,"sz":"12","a":"none"},{"s":"jl-audio-13-5w7ae","b":"JL Audio","m":"13.5W7AE","q":0.448,"bm":0.05,"fs":23.5,"vd":2.218,"p":1900.0,"sz":"15","a":"none"},{"s":"jl-audio-10w6v3","b":"JL Audio","m":"10W6v3","q":0.513,"bm":0.11422,"fs":30.1,"vd":0.604,"p":850.0,"sz":"10","a":"none"},{"s":"jl-audio-12w6v3","b":"JL Audio","m":"12W6v3","q":0.463,"bm":0.10227,"fs":26.9,"vd":0.923,"p":950.0,"sz":"12","a":"none"},{"s":"jl-audio-6-5w3v3","b":"JL Audio","m":"6.5W3v3","q":0.508,"bm":0.18449,"fs":41.8,"vd":0.1,"p":350.0,"sz":"8","a":"none"},{"s":"jl-audio-8w3v3","b":"JL Audio","m":"8W3v3","q":0.467,"bm":0.14265,"fs":35.1,"vd":0.207,"p":350.0,"sz":"8","a":"none"},{"s":"jl-audio-10w3v3","b":"JL Audio","m":"10W3v3","q":0.495,"bm":0.07351,"fs":33.0,"vd":0.483,"p":430.0,"sz":"10","a":"none"},{"s":"jl-audio-12w3v3","b":"JL Audio","m":"12W3v3","q":0.5,"bm":0.05912,"fs":28.0,"vd":0.676,"p":500.0,"sz":"12","a":"none"},{"s":"jl-audio-13-5w3v3","b":"JL Audio","m":"13.5W3v3","q":0.504,"bm":0.04844,"fs":24.7,"vd":1.038,"p":600.0,"sz":"15","a":"none"},{"s":"jl-audio-8w1v3","b":"JL Audio","m":"8W1v3","q":0.42,"bm":0.17345,"fs":35.4,"vd":0.176,"p":200.0,"sz":"8","a":"none"},{"s":"jl-audio-10w1v3","b":"JL Audio","m":"10W1v3","q":0.45,"bm":0.09655,"fs":26.2,"vd":0.363,"p":280.0,"sz":"10","a":"none"},{"s":"jl-audio-12w1v3","b":"JL Audio","m":"12W1v3","q":0.5,"bm":0.08032,"fs":26.2,"vd":0.533,"p":300.0,"sz":"12","a":"none"},{"s":"jl-audio-10tw3","b":"JL Audio","m":"10TW3","q":0.62,"bm":0.10996,"fs":32.3,"vd":0.502,"p":550.0,"sz":"10","a":"none"},{"s":"jl-audio-12tw3","b":"JL Audio","m":"12TW3","q":0.53,"bm":0.09479,"fs":26.5,"vd":0.737,"p":600.0,"sz":"12","a":"tib"},{"s":"audiofrog-gb10d2","b":"AudioFrog","m":"GB10D2","q":0.51,"bm":0.05076,"fs":31.0,"vd":0.609,"p":829.0,"sz":"10","a":"none"},{"s":"audiofrog-gb10d4","b":"AudioFrog","m":"GB10D4","q":0.5,"bm":0.07303,"fs":32.0,"vd":0.658,"p":829.0,"sz":"10","a":"none"},{"s":"audiofrog-gb12d2","b":"AudioFrog","m":"GB12D2","q":0.49,"bm":0.04429,"fs":29.5,"vd":0.899,"p":869.0,"sz":"12","a":"none"},{"s":"audiofrog-gb12d4","b":"AudioFrog","m":"GB12D4","q":0.49,"bm":0.06234,"fs":28.4,"vd":0.921,"p":869.0,"sz":"12","a":"none"},{"s":"sundown-audio-hzs-10","b":"Sundown Audio","m":"HZS-10","q":0.492,"bm":0.16352,"fs":44.6,"vd":0.462,"p":245.0,"sz":"10","a":"sp"},{"s":"acoustic-elegance-ib10au","b":"Acoustic Elegance","m":"IB10AU","q":0.48,"bm":0.0875,"fs":25.0,"vd":0.621,"p":469.0,"sz":"10","a":"none"},{"s":"acoustic-elegance-ib12au","b":"Acoustic Elegance","m":"IB12AU","q":0.51,"bm":0.07955,"fs":24.0,"vd":0.954,"p":479.0,"sz":"12","a":"none"},{"s":"acoustic-elegance-ib15au","b":"Acoustic Elegance","m":"IB15AU","q":0.62,"bm":0.05757,"fs":20.4,"vd":1.494,"p":499.0,"sz":"15","a":"none"},{"s":"acoustic-elegance-ib18au","b":"Acoustic Elegance","m":"IB18AU","q":0.598,"bm":0.06653,"fs":28.4,"vd":2.192,"p":599.0,"sz":"18","a":"none"},{"s":"one-audio-ib3-12","b":"One Audio","m":"IB3 12","q":0.63,"bm":0.05389,"fs":25.2,"vd":1.728,"p":469.0,"sz":"12","a":"tib"},{"s":"one-audio-ib3-15","b":"One Audio","m":"IB3 15","q":0.67,"bm":0.04873,"fs":23.9,"vd":2.916,"p":479.0,"sz":"15","a":"tib"},{"s":"one-audio-ib3-18","b":"One Audio","m":"IB3 18","q":0.72,"bm":0.04303,"fs":24.1,"vd":4.356,"p":499.0,"sz":"18","a":"none"},{"s":"one-audio-ibn3-12","b":"One Audio","m":"IBn3 12","q":0.63,"bm":0.04039,"fs":22.0,"vd":1.666,"p":1929.0,"sz":"12","a":"tib"},{"s":"one-audio-ibn3-15","b":"One Audio","m":"IBn3 15","q":0.65,"bm":0.03653,"fs":20.9,"vd":2.754,"p":1959.0,"sz":"15","a":"tib"},{"s":"one-audio-ibn3-18","b":"One Audio","m":"IBn3 18","q":0.68,"bm":0.0327,"fs":20.0,"vd":4.114,"p":1999.0,"sz":"18","a":"none"},{"s":"hertz-mps-300-s2","b":"Hertz","m":"MPS 300 S2","q":0.51,"bm":0.03024,"fs":24.0,"vd":0.815,"p":600.0,"sz":"12","a":"none"},{"s":"wavtech-thinpro12-2","b":"Wavtech","m":"thinPRO12-2","q":0.49,"bm":0.03848,"fs":25.0,"vd":1.021,"p":750.0,"sz":"12","a":"none"},{"s":"sundown-audio-sdv4-10","b":"Sundown Audio","m":"SDv4 10","q":0.5098,"bm":0.08173,"fs":27.4,"vd":0.478,"p":319.0,"sz":"10","a":"none"},{"s":"sundown-audio-sa-10-v2","b":"Sundown Audio","m":"SA-10 v2","q":0.328,"bm":0.09889,"fs":37.1,"vd":0.627,"p":390.0,"sz":"10","a":"none"},{"s":"sundown-audio-sa-12-v2","b":"Sundown Audio","m":"SA-12 v2","q":0.46,"bm":0.08571,"fs":38.9,"vd":0.921,"p":410.0,"sz":"12","a":"none"},{"s":"sundown-audio-sa-15-v2","b":"Sundown Audio","m":"SA-15 v2","q":0.5245,"bm":0.0629,"fs":36.8,"vd":1.539,"p":410.0,"sz":"15","a":"none"},{"s":"sundown-audio-sa-18-v2","b":"Sundown Audio","m":"SA-18 v2","q":0.372,"bm":0.05918,"fs":29.1,"vd":2.299,"p":500.0,"sz":"18","a":"none"},{"s":"sundown-audio-sa-classic-10","b":"Sundown Audio","m":"SA Classic 10","q":0.49,"bm":0.0887,"fs":35.4,"vd":0.627,"p":330.0,"sz":"10","a":"sp"},{"s":"sundown-audio-sa-classic-12","b":"Sundown Audio","m":"SA Classic 12","q":0.52,"bm":0.07729,"fs":33.7,"vd":0.921,"p":340.0,"sz":"12","a":"sp"},{"s":"sundown-audio-sa-classic-15","b":"Sundown Audio","m":"SA Classic 15","q":0.46,"bm":0.07335,"fs":37.8,"vd":1.539,"p":350.0,"sz":"15","a":"sp"},{"s":"sundown-audio-sml-8","b":"Sundown Audio","m":"SML-8","q":0.469,"bm":0.14178,"fs":40.0,"vd":0.308,"p":200.0,"sz":"8","a":"none"},{"s":"sundown-audio-e-10-v4","b":"Sundown Audio","m":"E-10 v4","q":0.556,"bm":0.08496,"fs":32.2,"vd":0.462,"p":190.0,"sz":"10","a":"none"},{"s":"sundown-audio-e-12-v4","b":"Sundown Audio","m":"E-12 v4","q":0.523,"bm":0.08148,"fs":32.4,"vd":0.679,"p":245.0,"sz":"12","a":"none"},{"s":"sundown-audio-e-15-v4","b":"Sundown Audio","m":"E-15 v4","q":0.48,"bm":0.06967,"fs":32.2,"vd":1.134,"p":290.0,"sz":"15","a":"sp"},{"s":"acoustic-elegance-sbp10","b":"Acoustic Elegance","m":"SBP10","q":0.405,"bm":0.13,"fs":28.1,"vd":0.484,"p":599.0,"sz":"10","a":"none"},{"s":"acoustic-elegance-sbp12","b":"Acoustic Elegance","m":"SBP12","q":0.48,"bm":0.09211,"fs":23.6,"vd":0.742,"p":619.0,"sz":"12","a":"none"},{"s":"acoustic-elegance-sbp15","b":"Acoustic Elegance","m":"SBP15","q":0.43,"bm":0.06937,"fs":21.3,"vd":1.197,"p":639.0,"sz":"15","a":"none"},{"s":"one-audio-ib2-12","b":"One Audio","m":"IB2-12","q":0.73,"bm":0.06917,"fs":24.1,"vd":1.078,"p":299.0,"sz":"12","a":"none"},{"s":"one-audio-ib2-15","b":"One Audio","m":"IB2-15","q":0.83,"bm":0.05862,"fs":23.6,"vd":1.826,"p":299.0,"sz":"15","a":"none"},{"s":"audio-dynamics-1510","b":"Audio Dynamics","m":"1510","q":0.642,"bm":0.12963,"fs":41.1,"vd":0.501,"p":149.0,"sz":"10","a":"none"},{"s":"audio-dynamics-1512d4","b":"Audio Dynamics","m":"1512D4","q":0.7575,"bm":0.13428,"fs":36.5,"vd":0.736,"p":169.0,"sz":"12","a":"none"},{"s":"audio-dynamics-s15","b":"Audio Dynamics","m":"S15","q":0.5132,"bm":0.06477,"fs":20.6,"vd":1.0,"p":279.0,"sz":"15","a":"none"},{"s":"audio-dynamics-5112","b":"Audio Dynamics","m":"5112","q":0.542,"bm":0.0555,"fs":33.0,"vd":1.076,"p":499.0,"sz":"12","a":"none"},{"s":"audio-dynamics-m15","b":"Audio Dynamics","m":"M15","q":0.908,"bm":0.03597,"fs":24.5,"vd":1.559,"p":999.0,"sz":"15","a":"none"},{"s":"wolfram-audio-hg-12-v2","b":"Wolfram Audio","m":"Hg-12 V2","q":0.36,"bm":0.05796,"fs":34.9,"vd":1.776,"p":400.0,"sz":"12","a":"none"},{"s":"wolfram-audio-hg-15-v2","b":"Wolfram Audio","m":"Hg-15 V2","q":0.42,"bm":0.04673,"fs":35.1,"vd":2.981,"p":450.0,"sz":"15","a":"none"},{"s":"crescendo-audio-forte-v2-10","b":"Crescendo Audio","m":"Forte v2 10\"","q":0.387,"bm":0.09564,"fs":34.7,"vd":0.727,"p":180.0,"sz":"10","a":"sp"},{"s":"crescendo-audio-forte-v2-12","b":"Crescendo Audio","m":"Forte v2 12\"","q":0.462,"bm":0.08193,"fs":35.9,"vd":1.115,"p":189.0,"sz":"12","a":"sp"},{"s":"crescendo-audio-cartel-10","b":"Crescendo Audio","m":"Cartel 10\"","q":0.342,"bm":0.0868,"fs":32.3,"vd":0.9,"p":390.0,"sz":"10","a":"sp"},{"s":"crescendo-audio-cartel-15","b":"Crescendo Audio","m":"Cartel 15\"","q":0.446,"bm":0.0612,"fs":30.4,"vd":2.109,"p":440.0,"sz":"15","a":"sp"},{"s":"crescendo-audio-cartel-18","b":"Crescendo Audio","m":"Cartel 18\"","q":0.538,"bm":0.04876,"fs":27.3,"vd":3.136,"p":460.0,"sz":"18","a":"sp"},{"s":"crescendo-audio-nendo-18","b":"Crescendo Audio","m":"Nendo 18\"","q":0.465,"bm":0.04491,"fs":26.5,"vd":3.497,"p":700.0,"sz":"18","a":"sp"},{"s":"nvx-vcw122v3","b":"NVX","m":"VCW122V3 12\"","q":0.4,"bm":0.05564,"fs":25.1,"vd":1.219,"p":219.0,"sz":"12","a":"none"},{"s":"nvx-vcw102v3","b":"NVX","m":"VCW102v3","q":0.56,"bm":0.05687,"fs":27.3,"vd":0.814,"p":219.0,"sz":"10","a":"none"},{"s":"nvx-vcw152v3","b":"NVX","m":"VCW152v3","q":0.58,"bm":0.05439,"fs":29.3,"vd":1.849,"p":219.0,"sz":"15","a":"tib"},{"s":"wavtech-thinpro10-2","b":"Wavtech","m":"thinPRO10-2","q":0.55,"bm":0.04885,"fs":31.0,"vd":0.684,"p":500.0,"sz":"10","a":"none"},{"s":"audio-dynamics-2312-d2","b":"Audio Dynamics","m":"2312 D2","q":0.5033,"bm":0.06845,"fs":35.3,"vd":0.735,"p":269.0,"sz":"12","a":"none"},{"s":"audio-dynamics-3012-d2","b":"Audio Dynamics","m":"3012 D2","q":0.548,"bm":0.06198,"fs":29.2,"vd":0.743,"p":399.0,"sz":"12","a":"tib"},{"s":"audio-dynamics-3015-d2","b":"Audio Dynamics","m":"3015 D2","q":0.699,"bm":0.04794,"fs":29.9,"vd":1.324,"p":429.0,"sz":"15","a":"tib"},{"s":"audio-dynamics-4312-d2","b":"Audio Dynamics","m":"4312 D2","q":0.525,"bm":0.06026,"fs":33.0,"vd":1.102,"p":549.0,"sz":"12","a":"none"},{"s":"audio-dynamics-5015-d2","b":"Audio Dynamics","m":"5015 D2","q":0.882,"bm":0.04035,"fs":33.0,"vd":1.812,"p":449.0,"sz":"15","a":"none"},{"s":"audio-dynamics-6012-d2","b":"Audio Dynamics","m":"6012 D2","q":0.636,"bm":0.04822,"fs":34.5,"vd":1.081,"p":929.0,"sz":"12","a":"none"},{"s":"audio-dynamics-6015-d2","b":"Audio Dynamics","m":"6015 D2","q":0.803,"bm":0.04076,"fs":40.3,"vd":1.821,"p":969.0,"sz":"15","a":"none"},{"s":"audio-dynamics-6018-d2","b":"Audio Dynamics","m":"6018 D2","q":0.594,"bm":0.03963,"fs":29.8,"vd":2.538,"p":1199.0,"sz":"18","a":"tib"},{"s":"pierce-audio-series-1.5k-10","b":"Pierce Audio","m":"Series 1.5K Neo WMD 10\"","q":0.5,"bm":0.06978,"fs":25.5,"vd":0.622,"p":629.0,"sz":"10","a":"none"},{"s":"pierce-audio-series-1.5k-12","b":"Pierce Audio","m":"Series 1.5K Neo WMD 12\"","q":0.39,"bm":0.04933,"fs":18.0,"vd":1.085,"p":629.0,"sz":"12","a":"none"},{"s":"pierce-audio-series-1.5k-15","b":"Pierce Audio","m":"Series 1.5K Neo WMD 15\"","q":0.61,"bm":0.03577,"fs":18.8,"vd":2.044,"p":629.0,"sz":"15","a":"none"},{"s":"pierce-audio-series-1.5k-18","b":"Pierce Audio","m":"Series 1.5K Neo WMD 18\"","q":0.9,"bm":0.03551,"fs":32.3,"vd":4.07,"p":629.0,"sz":"18","a":"none"},{"s":"pierce-audio-series-1.5k-21","b":"Pierce Audio","m":"Series 1.5K Neo WMD 21\"","q":0.62,"bm":0.0739,"fs":28.9,"vd":3.586,"p":629.0,"sz":"18","a":"none"},{"s":"pierce-audio-series-4k-12","b":"Pierce Audio","m":"WMD 4K 12\"","q":0.34,"bm":0.07711,"fs":28.3,"vd":1.817,"p":900.0,"sz":"12","a":"sp"},{"s":"pierce-audio-series-8k-15","b":"Pierce Audio","m":"Series 8K MOAB Neo 15\"","q":0.35,"bm":0.05007,"fs":29.0,"vd":2.34,"p":1438.0,"sz":"15","a":"sp"},{"s":"sb-audience-nero-18obn500d","b":"SB Audience","m":"Nero 18OBN500D","q":0.9,"bm":0.06158,"fs":22.0,"vd":1.99,"p":500.0,"sz":"18","a":"none"},{"s":"acoustic-elegance-ib12ht","b":"Acoustic Elegance","m":"IB12HT","q":0.64,"bm":0.04455,"fs":16.8,"vd":0.981,"p":479.0,"sz":"12","a":"none"},{"s":"acoustic-elegance-ib15ht","b":"Acoustic Elegance","m":"IB15HT","q":0.7,"bm":0.03977,"fs":16.0,"vd":1.494,"p":499.0,"sz":"15","a":"none"},{"s":"acoustic-elegance-ib18ht","b":"Acoustic Elegance","m":"IB18HT","q":0.57,"bm":0.04524,"fs":18.4,"vd":2.192,"p":599.0,"sz":"18","a":"none"},{"s":"one-audio-rsq2-12","b":"One Audio","m":"RSq2 12","q":0.403,"bm":0.08166,"fs":25.1,"vd":0.735,"p":279.0,"sz":"12","a":"none"},{"s":"one-audio-rsq3-12","b":"One Audio","m":"RSq3 12","q":0.45,"bm":0.06057,"fs":25.8,"vd":1.536,"p":599.0,"sz":"12","a":"none"},{"s":"sb-audience-bianco-15ob350","b":"SB Audience","m":"Bianco-15OB350","q":0.57,"bm":0.15477,"fs":34.0,"vd":0.943,"p":163.0,"sz":"15","a":"none"}];
+
+const dpr = window.devicePixelRatio || 1;
+let activeSize = 'all';
+
+// --- SP Chart: Qts (x) vs BL/Mms (y) ---
+const spCfg = {
+  canvas: null, ctx: null, tip: null, W: 0, H: 0,
+  xMin: 0.15, xMax: 0.75, yMin: 0.01, yMax: 0.18,
+  xLabel: 'Qts', yLabel: 'BL / Mms',
+  xDirL: '← Tighter damping', xDirR: 'Looser →',
+  yDirL: '← Lower', yDirH: 'Higher →',
+  color: '#2563eb', stroke: '#1d4ed8',
+  include: d => d.a === 'sp',
+  xVal: d => d.q, yVal: d => d.bm,
+  xTicks: () => { let t=[]; for(let v=0.2;v<=0.7;v+=0.1) t.push(v); return t; },
+  yTicks: () => { let t=[]; for(let v=0.02;v<=0.16;v+=0.02) t.push(v); return t; },
+  xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(2),
+  tipExtra: d => `BL/Mms: <span>${d.bm?d.bm.toFixed(4):'—'}</span>`,
+};
+
+// --- TIB Chart: Qts (x) vs Fs (y, inverted — low Fs at top) ---
+const tibCfg = {
+  canvas: null, ctx: null, tip: null, W: 0, H: 0,
+  xMin: 0.35, xMax: 0.75, yMin: 18, yMax: 50,
+  xLabel: 'Qts', yLabel: 'Fs (Hz)',
+  xDirL: '← Lower Qts', xDirR: 'Higher →',
+  yDirL: '← Higher Fs', yDirH: 'Lower Fs →',
+  color: '#dc2626', stroke: '#b91c1c',
+  include: d => d.a === 'tib' || d.a === 'ib',
+  xVal: d => d.q, yVal: d => d.fs,
+  invertY: true, // low Fs = better, put at top
+  xTicks: () => { let t=[]; for(let v=0.4;v<=0.7;v+=0.05) t.push(v); return t; },
+  yTicks: () => [20, 25, 30, 35, 40, 45],
+  xFmt: v => v.toFixed(2), yFmt: v => v.toFixed(0) + ' Hz',
+  tipExtra: d => `Fs: <span>${d.fs?d.fs.toFixed(1)+' Hz':'—'}</span>`,
+};
+
+function setupChart(cfg, canvasId, tipId) {
+  cfg.canvas = document.getElementById(canvasId);
+  cfg.tip = document.getElementById(tipId);
+  const rect = cfg.canvas.parentElement.getBoundingClientRect();
+  cfg.W = rect.width - 32;
+  cfg.H = Math.min(420, cfg.W * 0.85);
+  cfg.canvas.width = cfg.W * dpr;
+  cfg.canvas.height = cfg.H * dpr;
+  cfg.canvas.style.width = cfg.W + 'px';
+  cfg.canvas.style.height = cfg.H + 'px';
+  cfg.ctx = cfg.canvas.getContext('2d');
+  cfg.ctx.scale(dpr, dpr);
+}
+
+const margin = { top: 24, right: 20, bottom: 52, left: 58 };
+
+function toX(cfg, v) {
+  return margin.left + (v - cfg.xMin) / (cfg.xMax - cfg.xMin) * (cfg.W - margin.left - margin.right);
+}
+function toY(cfg, v) {
+  let norm = (v - cfg.yMin) / (cfg.yMax - cfg.yMin);
+  if (cfg.invertY) norm = norm; // inverted: high value at bottom (high Fs = worse)
+  else norm = 1 - norm; // normal: high value at top
+  return margin.top + norm * (cfg.H - margin.top - margin.bottom);
+}
+
+function drawChart(cfg) {
+  const {ctx, W, H} = cfg;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.textAlign = 'center'; ctx.font = '10px -apple-system, sans-serif';
+  for (const v of cfg.xTicks()) {
+    const x = toX(cfg, v);
+    ctx.beginPath(); ctx.moveTo(x, margin.top); ctx.lineTo(x, H - margin.bottom);
+    ctx.strokeStyle = '#eee'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#999'; ctx.fillText(cfg.xFmt(v), x, H - margin.bottom + 14);
+  }
+  ctx.textAlign = 'right';
+  for (const v of cfg.yTicks()) {
+    const y = toY(cfg, v);
+    ctx.beginPath(); ctx.moveTo(margin.left, y); ctx.lineTo(W - margin.right, y);
+    ctx.strokeStyle = '#eee'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#999'; ctx.fillText(cfg.yFmt(v), margin.left - 6, y + 3);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(margin.left, margin.top);
+  ctx.lineTo(margin.left, H - margin.bottom); ctx.lineTo(W - margin.right, H - margin.bottom);
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#1a1a1a'; ctx.font = '600 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(cfg.xLabel, (margin.left + W - margin.right) / 2, H - 6);
+  ctx.save(); ctx.translate(13, (margin.top + H - margin.bottom) / 2);
+  ctx.rotate(-Math.PI / 2); ctx.fillText(cfg.yLabel, 0, 0); ctx.restore();
+
+  // Direction hints
+  ctx.font = '10px -apple-system, sans-serif'; ctx.fillStyle = '#aaa';
+  ctx.textAlign = 'left'; ctx.fillText(cfg.xDirL, margin.left, H - margin.bottom + 30);
+  ctx.textAlign = 'right'; ctx.fillText(cfg.xDirR, W - margin.right, H - margin.bottom + 30);
+
+  ctx.save(); ctx.translate(30, H - margin.bottom - 6);
+  ctx.rotate(-Math.PI / 2); ctx.textAlign = 'left'; ctx.fillText(cfg.yDirL, 0, 0); ctx.restore();
+  ctx.save(); ctx.translate(30, margin.top + 6);
+  ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText(cfg.yDirH, 0, 0); ctx.restore();
+
+  // Dots
+  const filtered = DATA.filter(d => {
+    const yv = cfg.yVal(d);
+    return yv !== null && yv !== undefined && (activeSize === 'all' || d.sz === activeSize);
+  });
+
+  // Gray (untiered) first
+  for (const d of filtered.filter(dd => dd.a === 'none')) {
+    const x = toX(cfg, cfg.xVal(d)), y = toY(cfg, cfg.yVal(d));
+    if (x < margin.left || x > W - margin.right || y < margin.top || y > H - margin.bottom) continue;
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#d4d4d4'; ctx.globalAlpha = 0.35; ctx.fill();
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 0.5; ctx.globalAlpha = 0.25; ctx.stroke();
+  }
+
+  // Selected
+  ctx.globalAlpha = 1;
+  const selected = filtered.filter(dd => cfg.include(dd));
+  for (const d of selected) {
+    const x = toX(cfg, cfg.xVal(d)), y = toY(cfg, cfg.yVal(d));
+    if (x < margin.left || x > W - margin.right || y < margin.top || y > H - margin.bottom) continue;
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = cfg.color; ctx.globalAlpha = 0.85; ctx.fill();
+    ctx.strokeStyle = cfg.stroke; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Mean crosshair for selected only
+  if (selected.length > 1) {
+    const mx = selected.reduce((s,d) => s + cfg.xVal(d), 0) / selected.length;
+    const my = selected.reduce((s,d) => s + cfg.yVal(d), 0) / selected.length;
+    const px = toX(cfg, mx), py = toY(cfg, my);
+    ctx.save(); ctx.setLineDash([4,3]); ctx.strokeStyle = cfg.color;
+    ctx.lineWidth = 1.5; ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.moveTo(px-16,py); ctx.lineTo(px+16,py); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px,py-16); ctx.lineTo(px,py+16); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 0.6; ctx.fillStyle = cfg.color;
+    ctx.font = '600 9px -apple-system, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('mean', px + 18, py + 3);
+    ctx.restore();
+  }
+}
+
+function setupTooltip(cfg) {
+  cfg.canvas.addEventListener('mousemove', (e) => {
+    const rect = cfg.canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const filtered = DATA.filter(d => {
+      const yv = cfg.yVal(d);
+      return yv !== null && yv !== undefined && (activeSize === 'all' || d.sz === activeSize);
+    });
+    let closest = null, minDist = 18;
+    for (const d of filtered) {
+      const x = toX(cfg, cfg.xVal(d)), y = toY(cfg, cfg.yVal(d));
+      const dist = Math.sqrt((mx-x)**2 + (my-y)**2);
+      if (dist < minDist) { minDist = dist; closest = d; }
+    }
+    if (closest) {
+      const aLabels = {none:'Not selected',sp:'Sealed / Ported',tib:'Trunk IB',ib:'Infinite Baffle'};
+      const color = closest.a === 'none' ? '#1a1a1a' : cfg.color;
+      cfg.tip.innerHTML = `
+        <div class="driver-name" style="color:${color}">${closest.b} ${closest.m}</div>
+        <div class="driver-detail">Status: <span>${aLabels[closest.a]}</span></div>
+        <div class="driver-detail">Qts: <span>${closest.q.toFixed(3)}</span></div>
+        <div class="driver-detail">${cfg.tipExtra(closest)}</div>
+        <div class="driver-detail">Vd: <span>${closest.vd?closest.vd.toFixed(2)+'L':'—'}</span> · Size: <span>${closest.sz}"</span> · Price: <span>$${closest.p||'—'}</span></div>
+      `;
+      cfg.tip.classList.add('visible');
+      let tx = toX(cfg, cfg.xVal(closest)) + 16;
+      let ty = toY(cfg, cfg.yVal(closest)) - 36;
+      if (tx + 200 > cfg.W) tx -= 220;
+      if (ty < 10) ty += 60;
+      cfg.tip.style.left = (tx + 16) + 'px';
+      cfg.tip.style.top = (ty + 16) + 'px';
+    } else {
+      cfg.tip.classList.remove('visible');
+    }
+  });
+  cfg.canvas.addEventListener('mouseleave', () => cfg.tip.classList.remove('visible'));
+}
+
+function init() {
+  setupChart(spCfg, 'chart-sp', 'tip-sp');
+  setupChart(tibCfg, 'chart-tib', 'tip-tib');
+  drawChart(spCfg);
+  drawChart(tibCfg);
+  setupTooltip(spCfg);
+  setupTooltip(tibCfg);
+}
+
+init();
+window.addEventListener('resize', () => {
+  setupChart(spCfg, 'chart-sp', 'tip-sp');
+  setupChart(tibCfg, 'chart-tib', 'tip-tib');
+  drawChart(spCfg);
+  drawChart(tibCfg);
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeSize = btn.dataset.size;
+    drawChart(spCfg);
+    drawChart(tibCfg);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Determines What You Hear | Audibility in a Vehicle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 960px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .chart-wrapper {
+    position: relative;
+    background: #111111;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  /* Driving condition toggle */
+  .condition-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .condition-btn {
+    padding: 10px 20px;
+    background: #1a1a1a;
+    color: #888;
+    border: none;
+    border-right: 1px solid #333;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .condition-btn:last-child { border-right: none; }
+  .condition-btn:hover { color: #bbb; background: #222; }
+  .condition-btn.active {
+    background: #222;
+    color: #fff;
+    font-weight: 600;
+  }
+  .condition-btn .speed-label {
+    display: block;
+    font-size: 10px;
+    color: #666;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .condition-btn.active .speed-label { color: #888; }
+
+  /* Noise floor indicator */
+  .noise-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: #161616;
+    border: 1px solid #252525;
+    border-radius: 6px;
+  }
+  .noise-readout .label {
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .noise-readout .value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.4s ease;
+  }
+  .noise-readout .range {
+    font-size: 12px;
+    color: #555;
+  }
+  .noise-readout .vehicle-note {
+    font-size: 11px;
+    color: #666;
+    margin-left: auto;
+    max-width: 280px;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  /* Layer stack */
+  .layer-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .layer {
+    position: relative;
+    border-radius: 6px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    min-height: 0;
+  }
+  .layer .layer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    transition: margin-bottom 0.3s ease;
+  }
+  .layer.expanded .layer-header { margin-bottom: 12px; }
+  .layer .layer-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 80px;
+  }
+  .layer .layer-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    flex: 1;
+  }
+  .impact-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    min-width: 160px;
+  }
+  .layer .impact-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-align: right;
+  }
+  .layer .layer-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    opacity: 0;
+  }
+  .layer.expanded .layer-detail {
+    max-height: 600px;
+    opacity: 1;
+  }
+  .layer .layer-detail-inner {
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.7);
+    padding-top: 4px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .layer .layer-detail-inner .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .layer .layer-detail-inner .stat-row:last-child { border-bottom: none; }
+  .layer .layer-detail-inner .stat-label { color: rgba(255,255,255,0.5); }
+  .layer .layer-detail-inner .stat-value { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .layer .layer-detail-inner .editorial {
+    margin-top: 10px;
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .layer .layer-detail-inner .highlight {
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* Layer colors */
+  .layer-speakers { background: #1a2a1a; border: 1px solid #2a4a2a; }
+  .layer-speakers .layer-title { color: #6dce6d; }
+  .layer-cabin { background: #1a1a2a; border: 1px solid #2a2a4a; }
+  .layer-cabin .layer-title { color: #6d8fce; }
+  .layer-road { background: #2a1a1a; border: 1px solid #4a2a2a; }
+  .layer-road .layer-title { color: #ce6d6d; }
+  .layer-electronics { background: #1a1a1a; border: 1px solid #333; }
+  .layer-electronics .layer-title { color: #999; }
+
+  /* Masked state */
+  .layer.masked {
+    opacity: 0.25;
+    filter: grayscale(0.5);
+  }
+  .layer.masked .layer-title { color: #555 !important; }
+  .layer.masked .impact-label { color: rgba(255,255,255,0.15); }
+
+  /* Compressed state — shrinks the layer */
+  .layer.compressed {
+    padding: 8px 20px;
+  }
+  .layer.compressed .layer-title { font-size: 13px; }
+
+  /* Impact bar */
+  .impact-bar-container {
+    width: 120px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .layer.expanded .impact-bar-container { display: none; }
+  .layer.expanded .impact-right .impact-label { margin-bottom: 0; }
+  .impact-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .layer-speakers .impact-bar { background: #6dce6d; }
+  .layer-cabin .impact-bar { background: #6d8fce; }
+  .layer-road .impact-bar { background: #ce6d6d; }
+  .layer-electronics .impact-bar { background: #666; }
+
+  /* Masking overlay label */
+  .masking-label {
+    text-align: center;
+    font-size: 11px;
+    color: #ce6d6d;
+    padding: 6px 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    letter-spacing: 0.5px;
+  }
+  .masking-label.visible { opacity: 1; }
+
+  /* Bottom insight */
+  .insight {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: #161616;
+    border: 1px solid #252525;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #888;
+    transition: all 0.4s ease;
+  }
+  .insight .insight-key {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Source citation */
+  .sources {
+    margin-top: 16px;
+    font-size: 10px;
+    color: #444;
+    line-height: 1.6;
+  }
+  .sources a { color: #555; text-decoration: none; }
+  .sources a:hover { color: #888; }
+
+  /* DSP highlight indicator */
+  .dsp-highlight {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="chart-container">
+  <h1>What Determines What You Hear</h1>
+  <p class="subtitle">
+    Every component in a car audio system contributes to the sound. Not every contribution is audible.<br>
+    The factors below are ordered by how much each one affects what a human being actually perceives sitting in the driver's seat.
+  </p>
+
+  <div class="chart-wrapper">
+    <!-- Driving condition toggle -->
+    <div class="condition-toggle">
+      <button class="condition-btn active" data-condition="parked" onclick="setCondition('parked')">
+        Parked / Idle
+        <span class="speed-label">Engine running</span>
+      </button>
+      <button class="condition-btn" data-condition="city" onclick="setCondition('city')">
+        City Driving
+        <span class="speed-label">25–40 mph</span>
+      </button>
+      <button class="condition-btn" data-condition="highway" onclick="setCondition('highway')">
+        Highway
+        <span class="speed-label">65–75 mph</span>
+      </button>
+    </div>
+
+    <!-- Noise floor readout -->
+    <div class="noise-readout">
+      <span class="label">Cabin noise floor</span>
+      <span class="value" id="noise-value">44</span>
+      <span class="range" id="noise-range">dB — 38–55 dB typical</span>
+      <span class="vehicle-note" id="vehicle-note">Quietest conditions. A well-damped luxury sedan at idle. Maximum audible detail.</span>
+    </div>
+
+    <!-- Layer stack -->
+    <div class="layer-stack">
+
+      <!-- Layer 1: Speakers & Installation -->
+      <div class="layer layer-speakers" id="layer-speakers" onclick="toggleLayer('speakers')">
+        <div class="layer-header">
+          <span class="layer-num">Largest</span>
+          <span class="layer-title">The speakers and how they're installed</span>
+          <div class="impact-right">
+            <span class="impact-label" id="speakers-impact">Dominant variable</span>
+            <div class="impact-bar-container"><div class="impact-bar" id="speakers-bar" style="width: 100%"></div></div>
+          </div>
+        </div>
+        <div class="layer-detail">
+          <div class="layer-detail-inner">
+            <div class="stat-row">
+              <span class="stat-label">Midbass driver THD at 500 Hz, moderate power</span>
+              <span class="stat-value">0.3 – 0.5%</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Midbass driver THD at 125 Hz, moderate power</span>
+              <span class="stat-value">~10%</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Best subwoofer in class (IDMAX)</span>
+              <span class="stat-value">~1% THD</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Typical subwoofer at moderate power</span>
+              <span class="stat-value">5 – 10% THD</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Best DSP in lineup (MINI MK2)</span>
+              <span class="stat-value">0.002% THD</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Speaker-to-DSP distortion ratio</span>
+              <span class="stat-value">150× – 12,500×</span>
+            </div>
+            <p class="editorial">
+              The speaker is the dominant source of coloration in any car audio system. Even the best car audio midbass driver produces distortion
+              <span class="highlight">150 to 12,500 times higher</span> than the cleanest DSP in this lineup. The door panel it mounts in adds resonance,
+              rattles, and standing waves. An untreated door versus a properly deadened door is the single largest audible difference
+              in most systems — larger than any amplifier, source, or processor change.
+            </p>
+            <p class="editorial" style="margin-top: 8px;">
+              Sound treatment reduces panel resonance by <span class="highlight">3–15 dB</span> depending on coverage.
+              That investment changes what you hear more than any electronics upgrade.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 2: Cabin Acoustics -->
+      <div class="layer layer-cabin" id="layer-cabin" onclick="toggleLayer('cabin')">
+        <div class="layer-header">
+          <span class="layer-num">Large</span>
+          <span class="layer-title">The vehicle cabin</span>
+          <div class="impact-right">
+            <span class="impact-label" id="cabin-impact">What a DSP corrects</span>
+            <div class="impact-bar-container"><div class="impact-bar" id="cabin-bar" style="width: 75%"></div></div>
+          </div>
+        </div>
+        <div class="layer-detail">
+          <div class="layer-detail-inner">
+            <div class="stat-row">
+              <span class="stat-label">Standing waves from cabin geometry</span>
+              <span class="stat-value">±10–20 dB peaks/nulls</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Path length: left speaker to driver</span>
+              <span class="stat-value">~2–3 ft</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Path length: right speaker to driver</span>
+              <span class="stat-value">~4–5 ft</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Time difference (uncorrected)</span>
+              <span class="stat-value">~1.5 ms</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Detectable frequency response change</span>
+              <span class="stat-value">0.25–3 dB (trained–untrained)</span>
+            </div>
+            <p class="editorial">
+              The cabin creates <span class="highlight">±10–20 dB</span> frequency response deviations from standing waves, dash reflections,
+              and boundary interactions — variations far larger than any difference between DSP processors. The asymmetric
+              seating position creates a ~1.5 ms arrival time difference between left and right speakers, collapsing the stereo image
+              toward the nearer speaker. These are the problems a DSP exists to correct — through EQ, time alignment, and crossover management.
+              <span class="highlight">Autotune and measurement tools matter more than the DSP's own signal purity</span> because the cabin's
+              acoustic problems dwarf the processor's signal quality contribution.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 3: Road Noise -->
+      <div class="layer layer-road" id="layer-road" onclick="toggleLayer('road')">
+        <div class="layer-header">
+          <span class="layer-num">Variable</span>
+          <span class="layer-title">The road</span>
+          <div class="impact-right">
+            <span class="impact-label" id="road-impact">Sets the audibility ceiling</span>
+            <div class="impact-bar-container"><div class="impact-bar" id="road-bar" style="width: 30%"></div></div>
+          </div>
+        </div>
+        <div class="layer-detail">
+          <div class="layer-detail-inner">
+            <div class="stat-row">
+              <span class="stat-label">Luxury sedan at idle</span>
+              <span class="stat-value">38 – 48 dB</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Midsize SUV at city speed</span>
+              <span class="stat-value">60 – 68 dB</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Midsize SUV at highway</span>
+              <span class="stat-value">63 – 72 dB</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Economy car at highway</span>
+              <span class="stat-value">70 – 78 dB</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Road noise energy concentration</span>
+              <span class="stat-value">100 – 500 Hz</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Masking within critical band</span>
+              <span class="stat-value">20+ dB masked</span>
+            </div>
+            <p class="editorial">
+              Road noise is not white noise — it concentrates at <span class="highlight">100–500 Hz</span>, directly overlapping the bass and
+              lower midrange where subwoofer and midbass content lives. Within the same critical band, masking raises the detection threshold
+              by <span class="highlight">20 dB or more</span>. An audio quality difference that is 20 dB below the road noise level
+              is functionally inaudible — it does not exist for the listener. Every 10 mph adds roughly 3 dB of cabin noise.
+              Speed accounts for <span class="highlight">67% of interior noise variation</span>.
+            </p>
+            <p class="editorial" style="margin-top: 8px;">
+              The car you drive and the speed you're traveling determine how much of the music you can actually hear.
+              No equipment upgrade changes this. Sound treatment can lower the floor by 3–15 dB — but nothing eliminates it.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masking label -->
+      <div class="masking-label" id="masking-label">
+        ▲ Road noise masks everything below this line at highway speed ▲
+      </div>
+
+      <!-- Layer 4: Electronics -->
+      <div class="layer layer-electronics" id="layer-electronics" onclick="toggleLayer('electronics')">
+        <div class="layer-header">
+          <span class="layer-num">Smallest</span>
+          <span class="layer-title">The electronics</span>
+          <div class="impact-right">
+            <span class="impact-label" id="electronics-impact">Below audibility threshold</span>
+            <div class="impact-bar-container"><div class="impact-bar" id="electronics-bar" style="width: 8%"></div></div>
+          </div>
+        </div>
+        <div class="layer-detail">
+          <div class="layer-detail-inner">
+            <div class="stat-row">
+              <span class="stat-label">Amplifier differences (Richard Clark challenge)</span>
+              <span class="stat-value">0 of ~2,000 could hear them</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">320 kbps MP3 vs lossless FLAC (ABX tests)</span>
+              <span class="stat-value">~50% correct — chance level</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Bluetooth aptX HD vs lossless (ABX tests)</span>
+              <span class="stat-value">~15% can distinguish</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">THD audibility threshold (even harmonics)</span>
+              <span class="stat-value">~1% — 20× above worst DSP</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">THD audibility threshold (odd harmonics)</span>
+              <span class="stat-value">~0.1% — 2× above worst DSP</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">DSP THD range (entire lineup)</span>
+              <span class="stat-value">0.002% – 0.05%</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">DSP SNR range (entire lineup)</span>
+              <span class="stat-value">100 – 106 dB</span>
+            </div>
+            <p class="editorial">
+              Approximately <span class="highlight">2,000 people</span> attempted Richard Clark's $10,000 Amplifier Challenge over 15 years — level-matched
+              to within 0.05 dB, frequency response equalized, power limited to the linear range. <span class="highlight">Nobody passed.</span>
+              Not one person could reliably distinguish between well-designed amplifiers that measured very differently on the bench.
+            </p>
+            <p class="editorial" style="margin-top: 8px;">
+              In large-scale ABX testing, listeners distinguish 320 kbps MP3 from lossless FLAC at
+              <span class="highlight">chance level — 50–55% accuracy</span>. Even-harmonic distortion becomes audible at roughly 1% THD —
+              twenty times higher than the worst DSP in this lineup. The entire signal quality gap between processors exists
+              below the threshold of human perception, masked further by speakers that produce 150–12,500× more distortion
+              and road noise that raises the audibility floor by 20+ dB in the critical frequency band.
+            </p>
+            <p class="editorial" style="margin-top: 8px;">
+              <span class="highlight">Choose the DSP for what it does — not how its converter silicon measures.</span>
+              Autotune. Factory integration. Consolidation. The CONDUCTOR for sub level control that preserves the tune.
+              These are the differences that determine what you hear.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /layer-stack -->
+
+    <!-- Insight bar -->
+    <div class="insight" id="insight">
+      <span class="insight-key">At idle in a quiet vehicle:</span>
+      This is where the most detail is perceivable. The cabin is quiet enough that speaker quality, installation quality,
+      and source quality all contribute to what you hear. Even here, the DSP's signal quality is the smallest variable — the
+      speakers produce hundreds of times more distortion than the processor.
+    </div>
+
+  </div><!-- /chart-wrapper -->
+
+  <div class="sources">
+    Speaker THD: ResoNix Klippel testing, Erin's Audio Corner, BestCarAudio Clio measurements &nbsp;·&nbsp;
+    Cabin noise: NCBI PMC7249658, Edmunds, Car and Driver, auto-decibel-db.com &nbsp;·&nbsp;
+    Masking: Zwicker critical bands (1961), ISO 226:2003 &nbsp;·&nbsp;
+    Amplifier audibility: Richard Clark $10K Challenge (~2,000 attempts, 0 passed) &nbsp;·&nbsp;
+    Codec ABX: Hydrogenaudio, digitalfeed.net, Brent Butterworth &nbsp;·&nbsp;
+    THD perception: Geddes &amp; Lee AES 5891, Temme/Olive AES 137, Archimago blind tests
+  </div>
+</div>
+
+<script>
+const conditions = {
+  parked: {
+    noiseValue: 44,
+    noiseRange: 'dB — 38–55 dB typical',
+    vehicleNote: 'Quietest conditions. A well-damped luxury sedan at idle. Maximum audible detail.',
+    roadBarWidth: 15,
+    electronicsBarWidth: 12,
+    roadImpact: 'Low — engine hum only',
+    electronicsImpact: 'Smallest variable',
+    electronicsMasked: false,
+    roadMasked: false,
+    maskingVisible: false,
+    insight: '<span class="insight-key">At idle in a quiet vehicle:</span> This is where the most detail is perceivable. The cabin is quiet enough that speaker quality, installation quality, and source quality all contribute to what you hear. Even here, the DSP\'s signal quality is the smallest variable — the speakers produce hundreds of times more distortion than the processor.',
+    speakersHeight: 'auto',
+    cabinHeight: 'auto',
+    roadHeight: 'auto',
+    electronicsHeight: 'auto',
+    speakersCompressed: false,
+    cabinCompressed: false,
+    roadCompressed: false,
+    electronicsCompressed: false
+  },
+  city: {
+    noiseValue: 62,
+    noiseRange: 'dB — 55–70 dB typical',
+    vehicleNote: 'City driving. Tire noise and engine load raise the floor. Fine detail begins to disappear.',
+    roadBarWidth: 55,
+    electronicsBarWidth: 5,
+    roadImpact: 'Moderate — masking bass detail',
+    electronicsImpact: 'Approaching inaudible',
+    electronicsMasked: false,
+    roadMasked: false,
+    maskingVisible: false,
+    insight: '<span class="insight-key">At city speed (25–40 mph):</span> Road noise begins masking bass detail in the 100–500 Hz range. Speaker quality and installation remain clearly audible. Source quality differences (Bluetooth vs lossless) are fading for most listeners. The DSP signal quality gap is narrowing toward inaudibility — the 3 dB SNR difference between processors is below the untrained listener\'s detection threshold of 1.5–3 dB.',
+    speakersCompressed: false,
+    cabinCompressed: false,
+    roadCompressed: false,
+    electronicsCompressed: false
+  },
+  highway: {
+    noiseValue: 72,
+    noiseRange: 'dB — 63–78 dB typical',
+    vehicleNote: 'Highway speed. Road noise dominates. Only the broadest differences are audible.',
+    roadBarWidth: 95,
+    electronicsBarWidth: 2,
+    roadImpact: 'Dominant — masks fine detail',
+    electronicsImpact: 'Inaudible',
+    electronicsMasked: true,
+    roadMasked: false,
+    maskingVisible: true,
+    insight: '<span class="insight-key">At highway speed (65–75 mph):</span> Road noise at 63–78 dB masks everything below it. The 100–500 Hz energy directly overlaps bass and lower midrange — the frequencies the customer cares about most. Speaker quality and installation are still audible (they produce the signal above the noise floor). Amplifier differences, source quality differences, and DSP signal quality differences <span class="insight-key">do not exist for the listener.</span> The car determines what you hear. The DSP choice should be about what it does — autotune, factory integration, the CONDUCTOR — not its spec sheet.',
+    speakersCompressed: false,
+    cabinCompressed: false,
+    roadCompressed: false,
+    electronicsCompressed: true
+  }
+};
+
+let currentCondition = 'parked';
+let expandedLayer = null;
+
+function setCondition(condition) {
+  currentCondition = condition;
+  const cfg = conditions[condition];
+
+  // Update buttons
+  document.querySelectorAll('.condition-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.condition === condition);
+  });
+
+  // Animate noise readout
+  const noiseEl = document.getElementById('noise-value');
+  const currentVal = parseInt(noiseEl.textContent);
+  const targetVal = cfg.noiseValue;
+  animateValue(noiseEl, currentVal, targetVal, 400);
+
+  document.getElementById('noise-range').textContent = cfg.noiseRange;
+  document.getElementById('vehicle-note').textContent = cfg.vehicleNote;
+
+  // Update impact bars
+  document.getElementById('road-bar').style.width = cfg.roadBarWidth + '%';
+  document.getElementById('electronics-bar').style.width = cfg.electronicsBarWidth + '%';
+
+  // Update impact labels
+  document.getElementById('road-impact').textContent = cfg.roadImpact;
+  document.getElementById('electronics-impact').textContent = cfg.electronicsImpact;
+
+  // Masking states
+  const electronicsLayer = document.getElementById('layer-electronics');
+  electronicsLayer.classList.toggle('masked', cfg.electronicsMasked);
+  electronicsLayer.classList.toggle('compressed', cfg.electronicsCompressed);
+
+  // Masking label
+  document.getElementById('masking-label').classList.toggle('visible', cfg.maskingVisible);
+
+  // Insight
+  document.getElementById('insight').innerHTML = cfg.insight;
+}
+
+function toggleLayer(layerName) {
+  const layer = document.getElementById('layer-' + layerName);
+  if (expandedLayer === layerName) {
+    layer.classList.remove('expanded');
+    expandedLayer = null;
+  } else {
+    // Collapse previous
+    if (expandedLayer) {
+      document.getElementById('layer-' + expandedLayer).classList.remove('expanded');
+    }
+    layer.classList.add('expanded');
+    expandedLayer = layerName;
+  }
+}
+
+function animateValue(el, start, end, duration) {
+  const range = end - start;
+  const startTime = performance.now();
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + range * eased);
+    el.textContent = current;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// Component input: which DSP is highlighted (for use on individual review pages)
+// Set window.highlightDSP = 'zapco' | 'mini-mk2' | 'amplify-206' before load
+// For now, shows all three
+</script>
+</body>
+</html>

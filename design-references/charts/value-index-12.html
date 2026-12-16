@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12" Value Index | Controlled Displacement per Dollar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .chart-container {
+    width: 100%;
+    max-width: 960px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .formula {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 28px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .chart-wrapper {
+    background: #111111;
+    border: 1px solid #222;
+    border-radius: 8px;
+    padding: 24px 24px 16px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    height: 32px;
+    position: relative;
+  }
+  .row.highlighted {
+    margin-bottom: 8px;
+    margin-top: 2px;
+  }
+  .rank {
+    width: 28px;
+    font-size: 11px;
+    color: #555;
+    text-align: right;
+    padding-right: 8px;
+    flex-shrink: 0;
+  }
+  .row.highlighted .rank {
+    color: #fff;
+    font-weight: 600;
+  }
+  .driver-info {
+    width: 180px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 12px;
+  }
+  .driver-name {
+    font-size: 12px;
+    color: #bbb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+  .row.highlighted .driver-name {
+    color: #fff;
+    font-weight: 600;
+  }
+  .driver-meta {
+    font-size: 10px;
+    color: #555;
+    line-height: 1.3;
+  }
+  .bar-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: #1a1a1a;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .row.highlighted .bar-track {
+    height: 26px;
+  }
+  .bar {
+    height: 100%;
+    border-radius: 3px;
+    position: relative;
+    transition: width 0.6s ease;
+  }
+  .bar-label {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+  .bar-label.outside {
+    position: relative;
+    right: auto;
+    color: #666;
+    font-weight: 400;
+    margin-left: 6px;
+  }
+  .stats {
+    width: 200px;
+    flex-shrink: 0;
+    display: flex;
+    gap: 2px;
+    padding-left: 12px;
+    font-size: 10px;
+    color: #555;
+  }
+  .stat {
+    flex: 1;
+    text-align: right;
+  }
+  .stat-val {
+    color: #888;
+    font-size: 11px;
+  }
+  .row.highlighted .stat-val {
+    color: #ccc;
+  }
+  .stat-label {
+    font-size: 9px;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .header-row .rank { font-size: 9px; color: #444; text-transform: uppercase; }
+  .header-row .driver-info { font-size: 9px; color: #444; text-transform: uppercase; letter-spacing: 0.5px; }
+  .header-row .bar-area { font-size: 9px; color: #444; text-transform: uppercase; letter-spacing: 0.5px; }
+  .header-row .stats { font-size: 9px; color: #444; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .tier-badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .tier-entry { background: rgba(74,144,217,0.15); color: #4A90D9; }
+  .tier-mid { background: rgba(74,173,171,0.15); color: #4AADAB; }
+  .tier-upper-mid { background: rgba(212,166,71,0.15); color: #D4A647; }
+  .tier-reference { background: rgba(201,107,48,0.15); color: #C96B30; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #1a1a1a;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #666;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #555;
+    line-height: 1.6;
+  }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 100;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    max-width: 320px;
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .tt-name { font-weight: 600; color: #fff; font-size: 13px; margin-bottom: 4px; }
+  .tooltip .tt-line { color: #999; }
+  .tooltip .tt-line span { color: #ccc; }
+  .tooltip .tt-sentence { color: #aaa; font-style: italic; margin-top: 6px; border-top: 1px solid #2a2a2a; padding-top: 6px; white-space: normal; }
+</style>
+</head>
+<body>
+
+<div class="chart-container">
+  <h1>12" Value Index</h1>
+  <p class="subtitle">Controlled displacement per dollar --- which drivers deliver the most performance for the money</p>
+  <p class="formula">Value Index = (BL/Mms × Vd) / Price &nbsp;×&nbsp; normalized to leader = 100</p>
+
+  <div class="chart-wrapper" id="chart"></div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#4A90D9"></div> Entry</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4AADAB"></div> Mid</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#D4A647"></div> Upper-Mid</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#C96B30"></div> Reference</div>
+  </div>
+
+  <p class="note">
+    Value Index measures how much controlled air movement a driver delivers per dollar spent.
+    Higher cone control (BL/Mms) and higher displacement (Vd) at a lower price produces a higher index.
+    Reference-tier drivers rank lower because their prices reflect engineering that this single metric doesn't fully capture --- exotic motor topologies, extreme thermal capacity, competition-grade construction.
+  </p>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const drivers = [
+  { name: "EVL-12", brand: "Skar Audio", price: 220.99, bl: 27, mms: 260.8, vd: 1.108, tier: "mid", alignment: "sealed-ported" },
+  { name: "LCS-12", brand: "Sundown Audio", price: 174.99, bl: 19.4373, mms: 154.5741, vd: 0.679, tier: "entry", alignment: "sealed-ported" },
+  { name: "Forte v2 12\"", brand: "Crescendo Audio", price: 189, bl: 20.636, mms: 251.877, vd: 1.115, tier: "entry", alignment: "sealed-ported" },
+  { name: "VXF-12", brand: "Skar Audio", price: 297.49, bl: 23.3, mms: 233.8, vd: 1.179, tier: "mid", alignment: "sealed-ported" },
+  { name: "HZS-12", brand: "Sundown Audio", price: 259.99, bl: 18.731, mms: 171.761, vd: 0.679, tier: "mid", alignment: "sealed-ported" },
+  { name: "U-12 v.1", brand: "Sundown Audio", price: 549.99, bl: 31.2, mms: 290.2, vd: 1.455, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "HC-12", brand: "Fi Car Audio", price: 650, bl: 28.2, mms: 282, vd: 1.632, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "Brahma-12", brand: "Adire Audio", price: 449.99, bl: 19.6, mms: 261, vd: 1.358, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "SA Classic 12", brand: "Sundown Audio", price: 339.99, bl: 21.64, mms: 280, vd: 0.921, tier: "mid", alignment: "sealed-ported" },
+  { name: "IB3 12", brand: "One Audio", price: 469, bl: 17.3, mms: 321, vd: 1.728, tier: "mid", alignment: "trunk-ib" },
+  { name: "Neo-3.9-12", brand: "Fi Car Audio", price: 950, bl: 30, mms: 294, vd: 1.632, tier: "reference", alignment: "sealed-ported" },
+  { name: "L12SW", brand: "Hybrid Audio", price: 699.99, bl: 20.47, mms: 167.404, vd: 0.982, tier: "upper-mid", alignment: "sealed-ported" },
+  { name: "WMD 4K 12\"", brand: "Pierce Audio", price: 900, bl: 28.3, mms: 367, vd: 1.817, tier: "reference", alignment: "sealed-ported" },
+  { name: "SDv4 12", brand: "Sundown Audio", price: 329.99, bl: 14.9216, mms: 214.4713, vd: 0.703, tier: "mid", alignment: "trunk-ib" },
+  { name: "Ozone-12", brand: "CT Sounds", price: 159.99, bl: 9.01, mms: 278.3, vd: 0.707, tier: "entry", alignment: "trunk-ib" },
+  { name: "ZV6-12", brand: "Sundown Audio", price: 979.99, bl: 30.0324, mms: 434.7198, vd: 1.698, tier: "reference", alignment: "sealed-ported" },
+  { name: "12TW3", brand: "JL Audio", price: 600, bl: 29.1, mms: 307, vd: 0.737, tier: "upper-mid", alignment: "trunk-ib" },
+  { name: "3012 D2", brand: "Audio Dynamics", price: 399, bl: 22.4, mms: 361.4, vd: 0.743, tier: "mid", alignment: "trunk-ib" },
+  { name: "M-12", brand: "Sundown Audio", price: 659.99, bl: 23.7995, mms: 541.082, vd: 1.698, tier: "upper-mid", alignment: "trunk-ib" },
+  { name: "Neo-4.11-12", brand: "Fi Car Audio", price: 1250, bl: 28.7, mms: 381, vd: 1.632, tier: "reference", alignment: "sealed-ported" },
+  { name: "Neo-4.7-12", brand: "Fi Car Audio", price: 1050, bl: 21.6, mms: 367, vd: 1.632, tier: "reference", alignment: "trunk-ib" },
+  { name: "IBn3 12", brand: "One Audio", price: 1929, bl: 13.58, mms: 336.2, vd: 1.666, tier: "reference", alignment: "trunk-ib" }
+];
+
+// Compute metrics
+drivers.forEach(d => {
+  d.blmms = d.bl / d.mms;
+  d.controlledDisp = d.blmms * d.vd;
+  d.rawValue = d.controlledDisp / d.price;
+});
+
+// Sort by rawValue descending
+drivers.sort((a, b) => b.rawValue - a.rawValue);
+
+// Normalize to leader = 100
+const maxRaw = drivers[0].rawValue;
+drivers.forEach(d => {
+  d.valueIndex = (d.rawValue / maxRaw) * 100;
+});
+
+// Tier colors
+const tierColors = {
+  'entry': '#4A90D9',
+  'mid': '#4AADAB',
+  'upper-mid': '#D4A647',
+  'reference': '#C96B30'
+};
+
+const tierLabels = {
+  'entry': 'Entry',
+  'mid': 'Mid',
+  'upper-mid': 'Upper-Mid',
+  'reference': 'Reference'
+};
+
+// Generate sentences
+function getSentence(d) {
+  const rank = drivers.indexOf(d) + 1;
+  if (rank === 1) {
+    return `Delivers the most controlled displacement per dollar of any 12" driver in the catalog.`;
+  } else if (d.valueIndex >= 80) {
+    return `Within ${(100 - d.valueIndex).toFixed(0)}% of the value leader, at $${d.price.toFixed(0)} for ${d.vd.toFixed(3)}L of displacement controlled at ${d.blmms.toFixed(3)} BL/Mms.`;
+  } else if (d.valueIndex >= 50) {
+    return `Delivers ${d.valueIndex.toFixed(0)}% of the leader's value efficiency. The ${(100 - d.valueIndex).toFixed(0)}% premium buys ${d.blmms >= 0.10 ? 'superior cone control' : d.vd >= 1.4 ? 'substantially more displacement' : 'a balanced capability profile'}.`;
+  } else if (d.valueIndex >= 25) {
+    return `At ${d.valueIndex.toFixed(0)}% value efficiency, this driver's price reflects ${d.tier === 'reference' ? 'reference-grade engineering and thermal capacity' : d.tier === 'upper-mid' ? 'upper-mid build quality and specialized capability' : 'brand positioning and build character'} beyond raw performance-per-dollar.`;
+  } else {
+    return `At ${d.valueIndex.toFixed(0)}% value efficiency, this driver's value is in its specialized engineering, not in performance-per-dollar.`;
+  }
+}
+
+// Highlighted driver
+const highlightName = "SA Classic 12";
+
+// Build chart
+const chart = document.getElementById('chart');
+
+// Header
+const header = document.createElement('div');
+header.className = 'header-row';
+header.innerHTML = `
+  <div class="rank">#</div>
+  <div class="driver-info">Driver</div>
+  <div class="bar-area">Value Index</div>
+  <div class="stats">
+    <div class="stat" style="text-align:right">BL/Mms</div>
+    <div class="stat" style="text-align:right">Vd</div>
+    <div class="stat" style="text-align:right">Price</div>
+  </div>
+`;
+chart.appendChild(header);
+
+// Rows
+drivers.forEach((d, i) => {
+  const isHighlighted = d.name === highlightName;
+  const color = tierColors[d.tier];
+
+  const row = document.createElement('div');
+  row.className = `row ${isHighlighted ? 'highlighted' : ''}`;
+  row.dataset.index = i;
+
+  const barWidth = Math.max(d.valueIndex, 2);
+  const labelInside = barWidth > 20;
+
+  row.innerHTML = `
+    <div class="rank">${i + 1}</div>
+    <div class="driver-info">
+      <div class="driver-name">${d.brand} ${d.name}</div>
+      <div class="driver-meta">${d.alignment}<span class="tier-badge tier-${d.tier}">${tierLabels[d.tier]}</span></div>
+    </div>
+    <div class="bar-area">
+      <div class="bar-track">
+        <div class="bar" style="width:${barWidth}%;background:${color};${isHighlighted ? 'box-shadow:0 0 12px ' + color + '40;' : 'opacity:0.75;'}">
+          ${labelInside ? `<span class="bar-label">${d.valueIndex.toFixed(0)}</span>` : ''}
+        </div>
+      </div>
+      ${!labelInside ? `<span style="font-size:11px;color:#666;">${d.valueIndex.toFixed(0)}</span>` : ''}
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">${d.blmms.toFixed(3)}</div><div class="stat-label">BL/Mms</div></div>
+      <div class="stat"><div class="stat-val">${d.vd.toFixed(2)}L</div><div class="stat-label">Vd</div></div>
+      <div class="stat"><div class="stat-val">$${d.price.toFixed(0)}</div><div class="stat-label">Price</div></div>
+    </div>
+  `;
+
+  // Tooltip events
+  row.addEventListener('mouseenter', (e) => {
+    const tooltip = document.getElementById('tooltip');
+    tooltip.innerHTML = `
+      <div class="tt-name">${d.brand} ${d.name}</div>
+      <div class="tt-line">Value Index: <span>${d.valueIndex.toFixed(1)}</span></div>
+      <div class="tt-line">BL/Mms: <span>${d.blmms.toFixed(4)}</span> · Vd: <span>${d.vd.toFixed(3)}L</span></div>
+      <div class="tt-line">Controlled displacement: <span>${d.controlledDisp.toFixed(4)}</span></div>
+      <div class="tt-line">Price: <span>$${d.price.toFixed(2)}</span> · Tier: <span>${tierLabels[d.tier]}</span></div>
+      <div class="tt-sentence">${getSentence(d)}</div>
+    `;
+    tooltip.classList.add('visible');
+  });
+
+  row.addEventListener('mousemove', (e) => {
+    const tooltip = document.getElementById('tooltip');
+    let tx = e.clientX + 16;
+    let ty = e.clientY - 20;
+    if (tx + 330 > window.innerWidth) tx = e.clientX - 340;
+    if (ty + 200 > window.innerHeight) ty = e.clientY - 180;
+    tooltip.style.left = tx + 'px';
+    tooltip.style.top = ty + 'px';
+  });
+
+  row.addEventListener('mouseleave', () => {
+    document.getElementById('tooltip').classList.remove('visible');
+  });
+
+  chart.appendChild(row);
+});
+</script>
+
+</body>
+</html>

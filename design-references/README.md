@@ -1,0 +1,20 @@
+# Design references
+
+Material to be aware of when designing, **not instructions**. Nothing here is a requirement, a
+decided layout, or current data. Look at it for ideas about how NCSW has shown things before, and
+decide fresh from the site spec, `DESIGN-SYSTEM.md` and the brand kit in `public/brand/`.
+
+## charts/
+
+36 single-file chart pages (Chart.js) made during the earlier parts-scoring work. The numbers come
+from that retired scoring, not from today's system designs, so never reuse a value from them.
+
+- Subwoofers: impact vs price (10, 12, 15, 18, all, boxed); tier-shape radars (same sizes);
+  value frontiers (boxed, IB, sealed, NCSW); IB output vs price and shape by size; parallel
+  coordinates (boxed, IB); boxed heatmap; 12" positioning, value index and sealed response;
+  Qts vs Fs alignment map; Qts × EBP sealed-or-ported.
+- Component sets: value frontiers (all, two-way, two-way + front sub); parallel coordinates.
+- Explainers: driver evaluation funnel, what determines what you hear, where sub level control
+  happens (Conductor vs bass knob), factory integration (signal path).
+
+Open any file in a browser to see it.
