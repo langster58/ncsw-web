@@ -6,10 +6,10 @@ decide fresh from the site spec, `DESIGN-SYSTEM.md` and the brand kit in `public
 
 ## charts/
 
-36 single-file chart pages (Chart.js) made during the earlier parts-scoring work. The numbers come
+28 single-file chart pages (Chart.js) made during the earlier parts-scoring work. The numbers come
 from that retired scoring, not from today's system designs, so never reuse a value from them.
 
-- Subwoofers: impact vs price (10, 12, 15, 18, all, boxed); tier-shape radars (same sizes);
+- Subwoofers: impact vs price (10, 12, 15, 18, all, boxed);
   value frontiers (boxed, IB, sealed, NCSW); IB output vs price and shape by size; parallel
   coordinates (boxed, IB); boxed heatmap; 12" positioning, value index and sealed response;
   Qts vs Fs alignment map; Qts × EBP sealed-or-ported.
@@ -17,4 +17,4 @@ from that retired scoring, not from today's system designs, so never reuse a val
 - Explainers: driver evaluation funnel, what determines what you hear, where sub level control
   happens (Conductor vs bass knob), factory integration (signal path).
 
-Open any file in a browser to see it.
+Open `index.html` in a browser to see them all. Tier-shape radars and duplicate two-way frontiers were removed on purpose (2026-12-16): NCSW has no tiers.
