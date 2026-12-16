@@ -50,7 +50,9 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
           str(dig(l, 'location', 'reverse_geocode', 'city_page', 'display_name')) ??
           [str(dig(l, 'location', 'city')), str(dig(l, 'location', 'state'))].filter(Boolean).join(', ') ??
           null
+        if (l.is_sold === true || l.is_pending === true || l.is_hidden === true) return null
         const image =
+          str(dig(l, 'primary_photo', 'url')) ??
           str(dig(l, 'primary_listing_photo', 'image', 'uri')) ??
           str(dig(l, 'primary_photo', 'uri')) ??
           str(l.image) ??
@@ -69,7 +71,7 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
           miles: lat != null && Number.isFinite(lng) ? Math.round(miles(here, [lat, lng])) : null,
           facts: {
             mileage: num(dig(l, 'custom_sub_titles_with_rendering_flags', '0', 'subtitle')),
-            listedAt: num(l.creation_time) != null ? num(l.creation_time)! * 1000 : null,
+            listedAt: typeof l.creation_time === 'string' && !Number.isNaN(Date.parse(l.creation_time)) ? Date.parse(l.creation_time) : null,
           },
         }
       })
