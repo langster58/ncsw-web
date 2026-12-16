@@ -2,9 +2,10 @@
 // link back to the listing, the price and where it is. The listing itself stays on the
 // seller's site; every card links there.
 
-export type Source = 'bat'
+export type Source = 'autolist' | 'bat'
 
 export const SOURCE_NAMES: Record<Source, string> = {
+  autolist: 'Autolist',
   bat: 'Bring a Trailer',
 }
 

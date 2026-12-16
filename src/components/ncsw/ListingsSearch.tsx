@@ -10,7 +10,7 @@ import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/li
 // own, so its cards appear as soon as it answers; a line says which are still being
 // checked.
 
-const SOURCES: Source[] = ['bat']
+const SOURCES: Source[] = ['autolist', 'bat']
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -42,7 +42,7 @@ export function ListingsSearch({
   const [radius, setRadius] = useState(100)
   const [area, setArea] = useState<{ zip: string; radius: number } | null>(null)
   const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({})
-  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ bat: 'checking' })
+  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ autolist: 'checking', bat: 'checking' })
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
 
