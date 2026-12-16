@@ -7,9 +7,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Slider } from '@/components/ui/slider'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import type { EbayListing } from '@/lib/ebay'
+import { SOURCE_NAMES, type Listing, type Source } from '@/lib/listings/types'
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+
+const where = (it: Listing) =>
+  [SOURCE_NAMES[it.source], it.miles != null ? `${it.miles} mi` : it.location].filter(Boolean).join(' · ')
 
 export type SystemChoice = { id: string; name: string; price: number }
 type Kind = 'all' | 'now' | 'auction'
@@ -24,11 +27,11 @@ export function EbayBuildList({
   systems,
   trim,
 }: {
-  items: EbayListing[]
+  items: Listing[]
   systems: SystemChoice[]
   trim?: string | null
 }) {
-  const carPrice = (it: EbayListing) => (it.auction && it.bid != null ? it.bid : it.price)
+  const carPrice = (it: Listing) => (it.auction && it.bid != null ? it.bid : it.price)
   const prices = items.map(carPrice).filter((n): n is number => n != null)
   const lo = prices.length ? Math.floor(Math.min(...prices) / 500) * 500 : 0
   const hi = prices.length ? Math.ceil(Math.max(...prices) / 500) * 500 : 0
@@ -36,13 +39,17 @@ export function EbayBuildList({
   const [view, setView] = useState<View>('table')
   const [open, setOpen] = useState(true)
   const [systemId, setSystemId] = useState(systems[0]?.id ?? '')
-  const [range, setRange] = useState<[number, number]>([lo, hi])
+  // null = the full span of whatever cars are listed now (the list changes as sources answer)
+  const [picked, setRange] = useState<[number, number] | null>(null)
+  const range: [number, number] = picked ? [Math.max(picked[0], lo), Math.min(picked[1], hi)] : [lo, hi]
+  const [source, setSource] = useState<'all' | Source>('all')
   const [kind, setKind] = useState<Kind>('all')
   const [trimOnly, setTrimOnly] = useState(false)
 
+  const sources = [...new Set(items.map((i) => i.source))]
   const system = systems.find((s) => s.id === systemId) ?? systems[0]
   const t = trim?.toLowerCase().trim()
-  const namesTrim = (it: EbayListing) => !!t && it.title.toLowerCase().includes(t)
+  const namesTrim = (it: Listing) => !!t && it.title.toLowerCase().includes(t)
 
   const shown = useMemo(
     () =>
@@ -52,18 +59,20 @@ export function EbayBuildList({
         if (kind === 'now' && it.auction) return false
         if (kind === 'auction' && !it.auction) return false
         if (trimOnly && !namesTrim(it)) return false
+        if (source !== 'all' && it.source !== source) return false
         return true
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, range, kind, trimOnly],
+    [items, picked, lo, hi, kind, trimOnly, source],
   )
   const count = (k: Kind) => items.filter((i) => (k === 'all' ? true : k === 'auction' ? i.auction : !i.auction)).length
-  const total = (it: EbayListing) => {
+  const total = (it: Listing) => {
     const p = carPrice(it)
     return !it.auction && p != null && system ? usd(p + system.price) : null
   }
   const reset = () => {
-    setRange([lo, hi])
+    setRange(null)
+    setSource('all')
     setKind('all')
     setTrimOnly(false)
     setSystemId(systems[0]?.id ?? '')
@@ -153,6 +162,23 @@ export function EbayBuildList({
               </div>
             )}
 
+            {sources.length > 1 && (
+              <fieldset className="border-b border-border px-4 py-4">
+                <legend className="mb-3 text-label text-muted-foreground">Source</legend>
+                <RadioGroup value={source} onValueChange={(v) => setSource(v as 'all' | Source)} className="gap-2">
+                  {(['all', ...sources] as ('all' | Source)[]).map((k) => (
+                    <label key={k} className="flex cursor-pointer items-center gap-2">
+                      <RadioGroupItem value={k} />
+                      <span className="flex-1 text-reason text-foreground">{k === 'all' ? 'All' : SOURCE_NAMES[k]}</span>
+                      <span className="font-mono text-data text-muted-foreground">
+                        {k === 'all' ? items.length : items.filter((i) => i.source === k).length}
+                      </span>
+                    </label>
+                  ))}
+                </RadioGroup>
+              </fieldset>
+            )}
+
             <fieldset className="border-b border-border px-4 py-4">
               <legend className="mb-3 text-label text-muted-foreground">Listing</legend>
               <RadioGroup value={kind} onValueChange={(v) => setKind(v as Kind)} className="gap-2">
@@ -225,7 +251,10 @@ export function EbayBuildList({
                           <div className="aspect-[4/3] w-24 border-[1.5px] border-foreground bg-muted" />
                         )}
                       </TableCell>
-                      <TableCell className="whitespace-normal text-row-head text-foreground">{it.title}</TableCell>
+                      <TableCell className="whitespace-normal text-row-head text-foreground">
+                        {it.title}
+                        <span className="mt-1 block font-mono text-caption text-muted-foreground">{where(it)}</span>
+                      </TableCell>
                       <TableCell className="text-right font-mono text-data text-foreground">
                         {p != null ? usd(p) : 'n/a'}
                         <span className="block text-caption text-muted-foreground">{it.auction ? 'current bid' : 'buy it now'}</span>
@@ -257,6 +286,7 @@ export function EbayBuildList({
                         <div className="aspect-[4/3] w-full border-[1.5px] border-foreground bg-muted" />
                       )}
                       <p className="mt-3 text-row-head text-foreground group-hover:underline">{it.title}</p>
+                      <p className="mt-1 font-mono text-caption text-muted-foreground">{where(it)}</p>
                     </a>
                     <dl className="mt-3 grid grid-cols-2 gap-x-gutter border-t border-border pt-2">
                       <div>

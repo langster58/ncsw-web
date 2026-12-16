@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation'
 import { fetchVehicleById, vehicleName } from '@/lib/packages'
 import { ebayListings } from '@/lib/ebay'
 import { systemChoices, systemsForVehicle } from '@/lib/vehicle-systems'
-import { EbayBuildList } from '@/components/ncsw/EbayBuildList'
+import { ListingsSearch } from '@/components/ncsw/ListingsSearch'
 
-// Cars for sale: this year, make and model on eBay Motors, each priced with one of our
-// systems installed. Index template (C): title, breadcrumb, fact row, then the list,
+// Cars for sale: this year, make and model on eBay Motors and Bring a Trailer, nationwide
+// or near a ZIP, each priced with one of our systems installed. Index template (C): title, breadcrumb, fact row, then the list,
 // here as cards because each car is shown by its photo.
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
@@ -24,7 +24,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
   if (!vehicle) notFound()
 
   const [items, cards] = await Promise.all([
-    ebayListings({ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }, 24),
+    ebayListings({ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }, 48),
     systemsForVehicle(vehicle),
   ])
   const systems = systemChoices(cards)
@@ -51,7 +51,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
           </h1>
           <p className="mt-8 max-w-prose text-lead text-foreground">
             Buy a used {carName} and have us install and tune a system in it, for far less than a new car.
-            Here is every one listed on eBay Motors right now, priced with the system you pick.
+            Here are the ones listed for sale right now, nationwide or near you, priced with the system you pick.
           </p>
         </div>
         {hero?.image && (
@@ -69,7 +69,7 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
 
       <dl className="mt-10 grid grid-cols-3 gap-x-gutter border-y border-border py-row-pad">
         <div>
-          <dt className="text-label text-muted-foreground">Listed now</dt>
+          <dt className="text-label text-muted-foreground">On eBay now</dt>
           <dd className="font-mono text-figure text-foreground">{items.length}</dd>
         </div>
         <div>
@@ -83,17 +83,15 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
       </dl>
 
       <div className="mt-section-gap">
-        {items.length ? (
-          <EbayBuildList items={items} systems={systems} trim={vehicle.trim} />
-        ) : (
-          <p className="text-reason text-muted-foreground">
-            No {carName} is listed on eBay Motors right now. Check back soon.
-          </p>
-        )}
+        <ListingsSearch
+          car={{ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }}
+          initial={items}
+          systems={systems}
+        />
       </div>
 
       <p className="mt-section-gap font-mono text-caption text-muted-foreground">
-        Listings from eBay Motors, refreshed hourly. Car prices are the seller&apos;s; system prices are our installed price for this car.
+        Listings from eBay Motors and Bring a Trailer; each card links to the listing on the seller&apos;s site. Car prices are the seller&apos;s; system prices are our installed price for this car.
       </p>
     </div>
   )

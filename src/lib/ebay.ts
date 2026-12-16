@@ -3,15 +3,10 @@
 // from the environment: EBAY_APP_ID and EBAY_CERT_ID. Without them the section hides.
 // Results are cached for an hour.
 
-export type EbayListing = {
-  id: string
-  title: string
-  price: number | null
-  bid: number | null
-  auction: boolean
-  image: string | null
-  url: string
-}
+import type { Area, CarQuery, Listing } from '@/lib/listings/types'
+import { miles, zipPoint } from '@/lib/listings/geo'
+
+export type EbayListing = Listing
 
 const API = 'https://api.ebay.com'
 
@@ -47,14 +42,14 @@ type Summary = {
   thumbnailImages?: { imageUrl?: string }[]
   itemWebUrl: string
   itemAffiliateWebUrl?: string
+  itemLocation?: { postalCode?: string; stateOrProvince?: string; city?: string }
 }
 
 /** Up to `limit` cars of this year, make and model for sale on eBay Motors in the US,
- * cheapest first; listings whose title names the trim come first. */
-export async function ebayListings(
-  car: { year: number; make: string; model: string; trim?: string | null },
-  limit = 6,
-): Promise<EbayListing[]> {
+ * cheapest first; listings whose title names the trim come first. With an area, only
+ * cars within its radius of the visitor's ZIP (eBay gives the seller's ZIP to three
+ * digits, so the distance is approximate). */
+export async function ebayListings(car: CarQuery, limit = 6, area: Area = null): Promise<EbayListing[]> {
   try {
     const t = await token()
     if (!t) return []
@@ -65,8 +60,14 @@ export async function ebayListings(
       sort: 'price',
       limit: '50',
     })
+    const here = area ? zipPoint(area.zip) : null
     const res = await fetch(`${API}/buy/browse/v1/item_summary/search?${params}`, {
-      headers: { Authorization: `Bearer ${t}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US' },
+      headers: {
+        Authorization: `Bearer ${t}`,
+        'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US',
+        // gives each listing its seller's state, which the location line shows
+        'X-EBAY-C-ENDUSERCTX': `contextualLocation=${encodeURIComponent(`country=US,zip=${area?.zip ?? '44113'}`)}`,
+      },
       next: { revalidate: 3600 },
     })
     if (!res.ok) return []
@@ -76,15 +77,24 @@ export async function ebayListings(
     return items
       .filter((s) => (num(s.price) ?? 0) >= 500) // drops deposit-only and parts listings
       .sort((a, b) => named(a) - named(b) || num(a.price)! - num(b.price)!)
+      .map((s) => {
+        const loc = s.itemLocation
+        const p = loc?.postalCode ? zipPoint(loc.postalCode) : null
+        return { s, loc, d: here && p ? Math.round(miles(here, p)) : null }
+      })
+      .filter(({ d }) => !area || (d != null && d <= area.radius))
       .slice(0, limit)
-      .map((s) => ({
-        id: s.itemId,
+      .map(({ s, loc, d }) => ({
+        id: `ebay-${s.itemId}`,
+        source: 'ebay' as const,
         title: s.title,
         price: num(s.price),
         bid: num(s.currentBidPrice),
         auction: s.buyingOptions?.includes('AUCTION') ?? false,
         image: s.thumbnailImages?.[0]?.imageUrl ?? s.image?.imageUrl ?? null,
         url: s.itemAffiliateWebUrl ?? s.itemWebUrl,
+        location: loc ? [loc.city, loc.stateOrProvince].filter(Boolean).join(', ') || null : null,
+        miles: d,
       }))
   } catch {
     return []
