@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { ebayListings } from '@/lib/ebay'
 import { batListings } from '@/lib/listings/bat'
+import { dealerListings } from '@/lib/listings/dealers'
 import { isZip } from '@/lib/listings/geo'
 import type { Area, CarQuery, Listing, Source } from '@/lib/listings/types'
 
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest) {
   if (source === 'ebay') items = await ebayListings(car, 48, area)
   // Bring a Trailer auctions ship from anywhere, so they show only in a nationwide search
   else if (source === 'bat') items = area ? [] : await batListings(car)
+  else if (source === 'dealer') items = await dealerListings(car, area)
   else return NextResponse.json({ error: 'unknown source' }, { status: 400 })
 
   return NextResponse.json({ source, items })

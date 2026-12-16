@@ -10,7 +10,24 @@ import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/li
 // own, so its cards appear as soon as it answers; a line says which are still being
 // checked. The first nationwide eBay results arrive with the page, so it never opens empty.
 
-const SOURCES: Source[] = ['ebay', 'bat']
+const SOURCES: Source[] = ['ebay', 'dealer', 'bat']
+
+const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+// The same search, already filled in, on the sites whose listings we can't show here.
+function elsewhere(car: CarQuery, area: { zip: string; radius: number } | null) {
+  const y = String(car.year)
+  const mk = slug(car.make)
+  const md = slug(car.model)
+  const at = new URLSearchParams({ startYear: y, endYear: y, ...(area ? { zip: area.zip, searchRadius: String(area.radius) } : { searchRadius: '0' }) })
+  const cc = new URLSearchParams({ 'makes[]': mk, 'models[]': `${mk}-${md}`, year_min: y, year_max: y, stock_type: 'used', ...(area ? { zip: area.zip, maximum_distance: String(area.radius) } : { maximum_distance: 'all' }) })
+  return [
+    { name: 'Autotrader', url: `https://www.autotrader.com/cars-for-sale/used-cars/${mk}/${md}?${at}` },
+    { name: 'Cars.com', url: `https://www.cars.com/shopping/results/?${cc}` },
+    { name: 'Cars & Bids', url: `https://carsandbids.com/search?${new URLSearchParams({ q: `${y} ${car.make} ${car.model}` })}` },
+    { name: 'Hemmings', url: `https://www.hemmings.com/classifieds/cars-for-sale/${mk}/${md}` },
+  ]
+}
 const RADII = [25, 50, 100, 250, 500]
 type Status = 'checking' | 'done' | 'failed'
 
@@ -27,7 +44,7 @@ export function ListingsSearch({
   const [radius, setRadius] = useState(100)
   const [area, setArea] = useState<{ zip: string; radius: number } | null>(null)
   const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({ ebay: initial })
-  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ ebay: 'done', bat: 'checking' })
+  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ ebay: 'done', dealer: 'checking', bat: 'checking' })
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
 
@@ -130,6 +147,15 @@ export function ListingsSearch({
                 : 'Cars listed anywhere in the US.'}
         </p>
       </form>
+
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
+        <span className="text-label text-muted-foreground">Also search</span>
+        {elsewhere(car, area).map((l) => (
+          <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
+            {l.name} ↗
+          </a>
+        ))}
+      </p>
 
       <div className="mt-6">
         {items.length ? (
