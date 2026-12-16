@@ -1,0 +1,33 @@
+<style>
+.ix{font-family:system-ui,sans-serif;color:var(--text-primary);max-width:600px;line-height:1.5;font-size:16px}
+.ix h2{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:600}
+.ix p{margin:0 0 14px}
+.ix ul{list-style:none;margin:0;padding:0}
+.ix li{border-top:1px solid var(--border);padding:11px 0}
+.ix button{font:inherit;font-weight:600;color:var(--text-accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;text-align:left}
+.ix button:focus-visible{outline:2px solid var(--text-accent);outline-offset:3px}
+.ix .get{display:block}
+.ix .tip{background:var(--surface-1);border-radius:8px;padding:10px 12px;margin:8px 0 2px;font-size:15px}
+.ix .tip[hidden]{display:none}
+</style>
+<div class="ix">
+<h2>Choose your system</h2>
+<p>Our entry system is a <button aria-expanded="false" aria-controls="t0">two-way</button>. Each upgrade costs more, and this is what it gets you.</p>
+<div class="tip" id="t0" hidden style="margin:0 0 14px">Woofers in the doors and tweeters up high share the music. A subwoofer in the trunk plays the deep bass.</div>
+<ul>
+<li><button aria-expanded="false" aria-controls="t1">8 inch doors</button><span class="get">Fuller bass from the doors</span>
+<div class="tip" id="t1" hidden>A 6.5 inch woofer doesn't easily play down to 70 or 80 Hz. An 8 inch has about 60% more cone, so it plays those notes with much less movement.</div></li>
+<li><button aria-expanded="false" aria-controls="t2">Wideband</button><span class="get">A clearer, more natural voice</span>
+<div class="tip" id="t2" hidden>A two-way splits the voice between the door woofer and the tweeter. A wideband plays nearly all of it through one speaker on each side, so there's no handoff in the middle.</div></li>
+<li><button aria-expanded="false" aria-controls="t3">Front sub</button><span class="get">Door speakers that stay clean when it's loud</span>
+<div class="tip" id="t3" hidden>Low notes push a 6.5 inch woofer toward its mechanical limits. A front sub plays them instead, so the doors start at 100 Hz, where they work well within those limits.</div></li>
+<li><button aria-expanded="false" aria-controls="t4">Infinite baffle</button><span class="get">Deep bass from less power</span>
+<div class="tip" id="t4" hidden>In a sealed box, a subwoofer works against the air trapped behind it. Mounted to a wall with the whole trunk behind it, it needs less power and runs cooler.</div></li>
+</ul>
+</div>
+<script>
+(function(){var b=[].slice.call(document.querySelectorAll('.ix button'));
+b.forEach(function(x){x.addEventListener('click',function(){var open=x.getAttribute('aria-expanded')==='true';
+b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true});
+if(!open){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false}})})})();
+</script>

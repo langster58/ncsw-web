@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Component Sets — The Axes Behind the Score — NCSW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#09080E;--blue:#0576CC;--mag:#E941BC;--hairline:#ECECEC;--smoke:#F7F7F8;--muted:#6B6B70;--tick:#8A8A8E;}
+@font-face{font-family:'Creato Display';src:url('../fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:var(--ink);font-family:'Inter',-apple-system,sans-serif;display:block;padding:24px 26px 24px 0;}
+h1{font-family:'Creato Display','Inter',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px;line-height:1.02}
+.sub{font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.5;max-width:760px}
+.ctrl{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:center;margin-bottom:16px}
+.grp{display:flex;gap:6px;align-items:center}
+.lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.chip{font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--muted);background:#fff;border:1px solid #DDD;border-radius:6px;padding:5px 12px;cursor:pointer;user-select:none;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:#bdbdbd}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pr{display:flex;align-items:center;gap:8px}.pr input{width:104px;accent-color:var(--blue)}.pr .v{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);min-width:118px}
+.stage{display:grid;grid-template-columns:1fr 248px;gap:18px;align-items:start}
+.cw{position:relative;background:#fff;border:1px solid var(--hairline);border-radius:10px;padding:18px}
+canvas{display:block;cursor:crosshair;max-width:100%}
+.tt{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--hairline);border-radius:8px;padding:10px 13px;font-family:'Inter',sans-serif;font-size:12px;line-height:1.6;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap;box-shadow:0 6px 24px rgba(9,8,14,.12)}
+.tt.on{opacity:1}.dn{font-weight:600;font-size:13px;color:var(--ink);margin-bottom:3px}.dd{color:var(--muted)}.dd span{color:var(--ink);font-weight:500}
+/* readout panel */
+.read{border:1px solid var(--hairline);border-radius:10px;padding:16px 16px 18px;min-height:200px;background:var(--smoke)}
+.read .rk{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.read .rn{font-family:'Creato Display','Inter',sans-serif;font-weight:700;font-size:16px;line-height:1.15;letter-spacing:-.01em;color:var(--ink);margin:7px 0 2px;min-height:37px}
+.read .rmeta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:14px}
+.read .rmeta b{color:var(--ink);font-weight:600}
+.rbar{display:grid;grid-template-columns:60px 1fr 34px;align-items:center;gap:8px;margin-bottom:9px}
+.rbar .bn{font-size:11px;color:var(--ink);font-weight:500}
+.rbar .bt{height:7px;background:#fff;border:1px solid var(--hairline);border-radius:99px;overflow:hidden}
+.rbar .bt i{display:block;height:100%;background:var(--mag);border-radius:99px;width:0;transition:width .25s ease}
+.rbar .bv{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.score{margin-top:14px;padding-top:13px;border-top:1px solid var(--hairline);display:flex;align-items:baseline;justify-content:space-between}
+.score .sk{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.score .sv{font-family:'Creato Display','Inter',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.read .hint{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.cnt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tick);margin-top:12px;letter-spacing:.02em}
+@media(max-width:720px){.stage{grid-template-columns:1fr}.read{order:-1}}
+</style></head><body>
+<h1>The axes behind the score</h1>
+<p class="sub">Four axes, in weight order: Extension (0.35) &middot; Excursion (0.30) &middot; Door-fit (0.20) &middot; Motor (0.15). Each scaled so the top is the best in the field, the bottom the worst. One line per set. A flat, high line is balanced; a zig-zag is lopsided. Hover or tap a set to lift its profile; drag along an axis to brush a floor; toggle tier color to compare shapes across price.</p>
+<div class="ctrl">
+  <div class="grp"><span class="lbl">Tier</span><span class="chip on" data-f="tier" data-v="all">All</span><span class="chip" data-f="tier" data-v="entry">Entry</span><span class="chip" data-f="tier" data-v="mid">Mid</span><span class="chip" data-f="tier" data-v="upper-mid">Upper</span><span class="chip" data-f="tier" data-v="reference">Reference</span></div>
+  <div class="grp"><span class="lbl">Color</span><span class="chip on" data-f="color" data-v="neutral">Neutral</span><span class="chip" data-f="color" data-v="tier">By tier</span></div>
+  <div class="grp pr"><span class="lbl">Price</span><input id="pmin" type="range" min="160" max="1800" value="160" step="10"><input id="pmax" type="range" min="160" max="1800" value="1800" step="10"><span class="v" id="pv"></span></div>
+</div>
+<div class="stage">
+  <div class="cw"><canvas id="c"></canvas><div class="tt" id="tt"></div></div>
+  <aside class="read" id="read">
+    <div class="rk">Selected profile</div>
+    <div class="rn" id="rn">Hover a line</div>
+    <div class="rmeta" id="rmeta">Its four axes and impact score appear here.</div>
+    <div id="rbars" style="display:none">
+      <div class="rbar"><span class="bn">Extension</span><span class="bt"><i id="b0"></i></span><span class="bv" id="v0"></span></div>
+      <div class="rbar"><span class="bn">Excursion</span><span class="bt"><i id="b1"></i></span><span class="bv" id="v1"></span></div>
+      <div class="rbar"><span class="bn">Door-fit</span><span class="bt"><i id="b2"></i></span><span class="bv" id="v2"></span></div>
+      <div class="rbar"><span class="bn">Motor</span><span class="bt"><i id="b3"></i></span><span class="bv" id="v3"></span></div>
+      <div class="score"><span class="sk">Impact score</span><span class="sv" id="sv">—</span></div>
+    </div>
+    <p class="hint" id="rhint">Read across: flat &amp; high is balanced, a zig-zag is lopsided. The same score can be either shape.</p>
+  </aside>
+</div>
+<p class="cnt" id="cnt"></p>
+<script>
+const R=[{"name":"Silver Flute + SEAS","tier":"entry","price":166,"m":36.7,"fs":37.5,"xmax":5,"qts":0.24,"blmms":0.42,"sd":132,"pos":[1,0.2632,0.0404,0.6414]},{"name":"Stevens Audio MB6 + SA1","tier":"entry","price":187,"m":31.7,"fs":67,"xmax":4.2,"qts":0.38,"blmms":0.478,"sd":135,"pos":[0.3124,0.1789,0.3301,0.8414]},{"name":"Gladen Alpha 165","tier":"entry","price":220,"m":26,"fs":71,"xmax":3.8,"qts":0.72,"blmms":0.328,"sd":133,"pos":[0.2191,0.1368,0.7216,0.3241]},{"name":"Helix CB K165.2-S3","tier":"entry","price":249,"m":17.2,"fs":62,"xmax":2.5,"qts":0.75,"blmms":0.311,"sd":141,"pos":[0.4289,0,0.6,0.2655]},{"name":"JL Audio C1 C1-650SE","tier":"entry","price":250,"m":37.8,"fs":55.8,"xmax":3.5,"qts":0.57,"blmms":0.4,"sd":132,"pos":[0.5734,0.1053,0.9799,0.5724]},{"name":"Focal Auditor ASE165","tier":"entry","price":270,"m":17.9,"fs":71,"xmax":3.7,"qts":0.9,"blmms":0.313,"sd":132,"pos":[0.2191,0.1263,0.1209,0.2724]},{"name":"Arc Audio X2 6.2","tier":"entry","price":299,"m":30.8,"fs":55,"xmax":3,"qts":0.61,"blmms":0.371,"sd":132,"pos":[0.5921,0.0526,0.9977,0.4724]},{"name":"Karma Mobile Audio Karma Aspect 6.1","tier":"entry","price":299,"m":36.8,"fs":46,"xmax":5,"qts":0.84,"blmms":0.278,"sd":133,"pos":[0.8019,0.2632,0.266,0.1517]},{"name":"BLAM Relax 165RS","tier":"entry","price":300,"m":31.7,"fs":69,"xmax":4,"qts":0.6,"blmms":0.355,"sd":133,"pos":[0.2657,0.1579,1,0.4172]},{"name":"Dynaudio Esotan 232 MKII","tier":"entry","price":300,"m":33.3,"fs":65,"xmax":3.8,"qts":0.71,"blmms":0.391,"sd":117,"pos":[0.359,0.1368,0.7603,0.5414]},{"name":"AudioControl Pacific Northwest PWM-65CS2","tier":"entry","price":320,"m":13,"fs":57.8,"xmax":4.5,"qts":1.03,"blmms":0.234,"sd":132,"pos":[0.5268,0.2105,0,0]},{"name":"JL Audio C2 C2-650","tier":"entry","price":330,"m":38.4,"fs":55.8,"xmax":3.5,"qts":0.57,"blmms":0.4,"sd":132,"pos":[0.5734,0.1053,0.9799,0.5724]},{"name":"Helix Ci3 K165.2FM-S2","tier":"mid","price":359,"m":19.3,"fs":74,"xmax":3.7,"qts":0.74,"blmms":0.28,"sd":133,"pos":[0.1492,0.1263,0.641,0.1586]},{"name":"Dynaudio Esotan 236 MKII","tier":"mid","price":379,"m":33.2,"fs":65,"xmax":3.6,"qts":0.68,"blmms":0.401,"sd":117,"pos":[0.359,0.1158,0.8652,0.5759]},{"name":"Hybrid Audio + SEAS Unity U6V2 + SEAS 27TFFNC/G","tier":"mid","price":386,"m":48.4,"fs":75,"xmax":12,"qts":0.59,"blmms":0.524,"sd":119,"pos":[0.1259,1,0.9977,1]},{"name":"Helix Ci3 K165.2FM-S3","tier":"mid","price":399,"m":19.2,"fs":70,"xmax":3.2,"qts":0.84,"blmms":0.354,"sd":133,"pos":[0.2424,0.0737,0.266,0.4138]},{"name":"Hertz CK 165 L","tier":"mid","price":399,"m":45.2,"fs":60,"xmax":5.1,"qts":0.6,"blmms":0.345,"sd":136,"pos":[0.4755,0.2737,1,0.3828]},{"name":"Sundown Audio SA V.3 SA-6.5CS","tier":"mid","price":410,"m":52.8,"fs":52,"xmax":6,"qts":0.57,"blmms":0.315,"sd":132,"pos":[0.662,0.3684,0.9799,0.2793]},{"name":"Audison APK 165","tier":"mid","price":450,"m":6.9,"fs":80,"xmax":2.5,"qts":0.7,"blmms":0.392,"sd":131,"pos":[0.0093,0,0.7974,0.5448]},{"name":"AudioFrog G60S","tier":"mid","price":459,"m":9.7,"fs":80.4,"xmax":4,"qts":0.83,"blmms":0.316,"sd":143,"pos":[0,0.1579,0.2971,0.2828]},{"name":"Morel Maximo Ultra W6","tier":"mid","price":469,"m":28.7,"fs":55,"xmax":3,"qts":0.61,"blmms":0.32,"sd":139,"pos":[0.5921,0.0526,0.9977,0.2966]},{"name":"Morel Tempo Ultra 602 MKII","tier":"mid","price":489,"m":28.9,"fs":50,"xmax":3,"qts":0.63,"blmms":0.296,"sd":130,"pos":[0.7086,0.0526,0.9799,0.2138]},{"name":"Hybrid Audio Unity U65.2","tier":"mid","price":500,"m":48.4,"fs":75,"xmax":12,"qts":0.59,"blmms":0.524,"sd":119,"pos":[0.1259,1,0.9977,1]},{"name":"Stereo Integrity M22/TM65","tier":"mid","price":504,"m":33.7,"fs":56.7,"xmax":7,"qts":0.73,"blmms":0.239,"sd":136,"pos":[0.5524,0.4737,0.6817,0.0172]},{"name":"Stevens SA6CS","tier":"mid","price":528,"m":37.2,"fs":49,"xmax":5,"qts":0.3,"blmms":0.376,"sd":133,"pos":[0.7319,0.2632,0.1209,0.4897]},{"name":"Focal 165 AS Access","tier":"mid","price":530,"m":9.4,"fs":73.8,"xmax":2.5,"qts":0.91,"blmms":0.34,"sd":137,"pos":[0.1538,0,0.1035,0.3655]},{"name":"Helix Ci5 W165FM-S3 + T25FM-CA","tier":"upper-mid","price":578,"m":38.4,"fs":50,"xmax":3.9,"qts":0.41,"blmms":0.371,"sd":131,"pos":[0.7086,0.1474,0.4391,0.4724]},{"name":"Karma Mobile Audio Karma Allure 6 + SEAS","tier":"upper-mid","price":586,"m":50.7,"fs":43,"xmax":5,"qts":0.47,"blmms":0.333,"sd":129,"pos":[0.8718,0.2632,0.6817,0.3414]},{"name":"Morel Virtus Nano Carbon Virtus Nano Carbon 62","tier":"upper-mid","price":600,"m":24.8,"fs":68,"xmax":3,"qts":0.65,"blmms":0.422,"sd":119,"pos":[0.289,0.0526,0.9451,0.6483]},{"name":"Morel Virtus 602","tier":"upper-mid","price":619,"m":25.2,"fs":65,"xmax":3.5,"qts":0.74,"blmms":0.284,"sd":119,"pos":[0.359,0.1053,0.641,0.1724]},{"name":"BLAM Live L165A Acoustic","tier":"upper-mid","price":650,"m":16.6,"fs":69.6,"xmax":3,"qts":0.74,"blmms":0.263,"sd":132,"pos":[0.2517,0.0526,0.641,0.1]},{"name":"Scan-Speak Black 820013","tier":"upper-mid","price":655,"m":41.5,"fs":55,"xmax":4,"qts":0.48,"blmms":0.402,"sd":132,"pos":[0.5921,0.1579,0.7216,0.5793]},{"name":"Hybrid Audio Legatia + SEAS","tier":"upper-mid","price":686,"m":55.7,"fs":58,"xmax":6,"qts":0.66,"blmms":0.451,"sd":127,"pos":[0.5221,0.3684,0.9218,0.7483]},{"name":"Alpine Status HDZ-65C","tier":"upper-mid","price":720,"m":41.4,"fs":58.8,"xmax":4.1,"qts":0.65,"blmms":0.385,"sd":132,"pos":[0.5035,0.1684,0.9451,0.5207]},{"name":"Morel Virtus 62.4","tier":"upper-mid","price":729,"m":24.5,"fs":65,"xmax":4.1,"qts":0.9,"blmms":0.346,"sd":119,"pos":[0.359,0.1684,0.1209,0.3862]},{"name":"Focal Slatefiber PS165SF","tier":"upper-mid","price":760,"m":34.7,"fs":66.8,"xmax":4,"qts":0.59,"blmms":0.38,"sd":132,"pos":[0.317,0.1579,0.9977,0.5034]},{"name":"BLAM Live L165P Power","tier":"upper-mid","price":800,"m":42.1,"fs":62.2,"xmax":5,"qts":0.6,"blmms":0.331,"sd":132,"pos":[0.4242,0.2632,1,0.3345]},{"name":"Hertz Mille Pro MPK 1650.3","tier":"upper-mid","price":800,"m":34,"fs":70,"xmax":4.5,"qts":0.58,"blmms":0.369,"sd":136,"pos":[0.2424,0.2105,0.991,0.4655]},{"name":"Focal PS 165 FE Flax EVO","tier":"upper-mid","price":810,"m":41.1,"fs":56,"xmax":4,"qts":0.56,"blmms":0.355,"sd":127,"pos":[0.5688,0.1579,0.9645,0.4172]},{"name":"Focal PS 165 FSE Flax EVO Shallow","tier":"upper-mid","price":810,"m":10.6,"fs":80,"xmax":4,"qts":0.8,"blmms":0.338,"sd":127,"pos":[0.0093,0.1579,0.4013,0.3586]},{"name":"BLAM Signature S 165.80A+","tier":"upper-mid","price":850,"m":10.2,"fs":80.4,"xmax":4,"qts":0.81,"blmms":0.322,"sd":132,"pos":[0,0.1579,0.3649,0.3034]},{"name":"Morel Hybrid 602","tier":"upper-mid","price":850,"m":38.7,"fs":45,"xmax":3.5,"qts":0.44,"blmms":0.382,"sd":119,"pos":[0.8252,0.1053,0.5589,0.5103]},{"name":"Audison Voce AV K6","tier":"upper-mid","price":880,"m":21.3,"fs":68,"xmax":3,"qts":0.74,"blmms":0.342,"sd":131,"pos":[0.289,0.0526,0.641,0.3724]},{"name":"Helix PR K165.2","tier":"upper-mid","price":895,"m":28.7,"fs":57,"xmax":3,"qts":0.57,"blmms":0.341,"sd":133,"pos":[0.5455,0.0526,0.9799,0.369]},{"name":"Dynaudio Esotec System 242","tier":"upper-mid","price":900,"m":25.1,"fs":55,"xmax":3,"qts":0.45,"blmms":0.3,"sd":132,"pos":[0.5921,0.0526,0.6,0.2276]},{"name":"Helix Ci7 C165.2FM-S3","tier":"upper-mid","price":948,"m":34.4,"fs":60,"xmax":3.7,"qts":0.55,"blmms":0.324,"sd":131,"pos":[0.4755,0.1263,0.9451,0.3103]},{"name":"Focal Flax Evo PS165FXE","tier":"upper-mid","price":950,"m":35.6,"fs":60,"xmax":5,"qts":0.82,"blmms":0.327,"sd":127,"pos":[0.4755,0.2632,0.3301,0.3207]},{"name":"Rainbow GL-C6.2","tier":"upper-mid","price":999,"m":41.5,"fs":38,"xmax":4.2,"qts":0.48,"blmms":0.274,"sd":132,"pos":[0.9883,0.1789,0.7216,0.1379]},{"name":"Steg Master Stroke SS-652C","tier":"upper-mid","price":999,"m":32.3,"fs":40,"xmax":4.2,"qts":0.36,"blmms":0.261,"sd":143,"pos":[0.9417,0.1789,0.266,0.0931]},{"name":"BLAM Signature KIT 165 S45","tier":"reference","price":1000,"m":48.6,"fs":49.6,"xmax":6,"qts":0.44,"blmms":0.311,"sd":132,"pos":[0.7179,0.3684,0.5589,0.2655]},{"name":"Dynaudio Esotan 272 MKII","tier":"upper-mid","price":1000,"m":29.1,"fs":55,"xmax":3,"qts":0.58,"blmms":0.33,"sd":117,"pos":[0.5921,0.0526,0.991,0.331]},{"name":"Dynaudio Esotec System 242GT","tier":"reference","price":1000,"m":24,"fs":60,"xmax":3,"qts":0.48,"blmms":0.299,"sd":132,"pos":[0.4755,0.0526,0.7216,0.2241]},{"name":"Gladen Pro 165.2 Active","tier":"reference","price":1000,"m":37.2,"fs":58.8,"xmax":4.1,"qts":0.65,"blmms":0.309,"sd":135,"pos":[0.5035,0.1684,0.9451,0.2586]},{"name":"Hertz Mille Legend MLK 165.3 Legend","tier":"reference","price":1000,"m":41.2,"fs":65,"xmax":5,"qts":0.57,"blmms":0.362,"sd":132,"pos":[0.359,0.2632,0.9799,0.4414]},{"name":"JL Audio C6 C6-650","tier":"reference","price":1000,"m":39.6,"fs":52.8,"xmax":3.8,"qts":0.57,"blmms":0.333,"sd":132,"pos":[0.6434,0.1368,0.9799,0.3414]},{"name":"Steg Master Stroke MSS6","tier":"reference","price":1000,"m":34.8,"fs":68,"xmax":6.2,"qts":0.81,"blmms":0.336,"sd":139,"pos":[0.289,0.3895,0.3649,0.3517]},{"name":"Morel Hybrid 62","tier":"reference","price":1099,"m":38.7,"fs":45,"xmax":3.5,"qts":0.44,"blmms":0.382,"sd":119,"pos":[0.8252,0.1053,0.5589,0.5103]},{"name":"Focal K2 Power ES 165 KE","tier":"reference","price":1140,"m":39.4,"fs":64,"xmax":4.5,"qts":0.62,"blmms":0.359,"sd":129,"pos":[0.3823,0.2105,0.991,0.431]},{"name":"Audison Voce II AVK 6.2A P II","tier":"reference","price":1200,"m":47.5,"fs":66,"xmax":6.8,"qts":0.57,"blmms":0.367,"sd":132,"pos":[0.3357,0.4526,0.9799,0.4586]},{"name":"Focal K2 Power Evo ES165K2E","tier":"reference","price":1260,"m":36.2,"fs":67,"xmax":4.8,"qts":0.55,"blmms":0.326,"sd":129,"pos":[0.3124,0.2421,0.9451,0.3172]},{"name":"BLAM Signature KIT 165 S100 MG","tier":"reference","price":1500,"m":48.6,"fs":49.6,"xmax":6,"qts":0.44,"blmms":0.311,"sd":132,"pos":[0.7179,0.3684,0.5589,0.2655]},{"name":"Focal K2 Power Evo ES165K2S","tier":"reference","price":1520,"m":32,"fs":60,"xmax":3.8,"qts":0.58,"blmms":0.278,"sd":129,"pos":[0.4755,0.1368,0.991,0.1517]},{"name":"Focal ES 165 KX2E K2 EVO","tier":"reference","price":1680,"m":40,"fs":55,"xmax":5.3,"qts":0.55,"blmms":0.261,"sd":129,"pos":[0.5921,0.2947,0.9451,0.0931]},{"name":"AudioFrog GB60/GB15","tier":"reference","price":1768,"m":51.1,"fs":66,"xmax":9,"qts":0.48,"blmms":0.368,"sd":123,"pos":[0.3357,0.6842,0.7216,0.4621]},{"name":"Hertz Mille Legend MLK 1650.3 Legend","tier":"reference","price":1800,"m":39,"fs":65,"xmax":5,"qts":0.47,"blmms":0.372,"sd":136,"pos":[0.359,0.2632,0.6817,0.4759]}];
+const AX=[
+  {label:"Extension",wt:"0.35",top:"37 Hz",bot:"80 Hz"},
+  {label:"Excursion",wt:"0.30",top:"12 mm",bot:"2.5 mm"},
+  {label:"Door-fit",wt:"0.20",top:"Qts \u2248.6",bot:"Qts 1.03"},
+  {label:"Motor",wt:"0.15",top:"0.52",bot:"0.23"}
+];
+const TIER_COL={entry:"#A9C7E8",mid:"#5B97D4","upper-mid":"#2168AE",reference:"#0A3A66"};
+const NEUTRAL="#C4C8CF", MAG="#E941BC", INK="#09080E";
+let fTier='all',colorBy='neutral',pLo=160,pHi=1800,brush={},hover=-1,pin=-1;
+const c=document.getElementById('c'),x=c.getContext('2d'),dpr=devicePixelRatio||1;let W=940,H=520;
+c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.scale(dpr,dpr);
+const pad={top:50,right:30,bottom:34,left:30};let pW=W-pad.left-pad.right,pH=H-pad.top-pad.bottom;
+const N=AX.length,axX=i=>pad.left+(N>1?i*pW/(N-1):0),Y=t=>pad.top+pH-t*pH;
+const hexA=(h,a)=>{const m=parseInt(h.slice(1),16);return'rgba('+((m>>16)&255)+','+((m>>8)&255)+','+(m&255)+','+a+')';};
+const lineCol=r=>colorBy==='tier'?(TIER_COL[r.tier]||NEUTRAL):NEUTRAL;
+function vis(r){return(fTier==='all'||r.tier===fTier)&&r.price>=pLo&&r.price<=pHi;}
+function pts(r){return AX.map((a,i)=>({x:axX(i),y:Y(r.pos[i])}));}
+function poly(r){const P=pts(r);x.beginPath();P.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));return P;}
+function passB(r){for(const k in brush){const b=brush[k],y=Y(r.pos[+k]);if(y<Math.min(b[0],b[1])||y>Math.max(b[0],b[1]))return false;}return true;}
+function draw(){
+  x.clearRect(0,0,W,H);
+  // axes
+  AX.forEach((a,i)=>{const X=axX(i);
+    x.strokeStyle='#C8C8CC';x.lineWidth=1;x.beginPath();x.moveTo(X,pad.top);x.lineTo(X,pad.top+pH);x.stroke();
+    const ta=i===0?'left':(i===N-1?'right':'center');
+    x.textAlign=ta;
+    x.fillStyle='#09080E';x.font="700 13px 'IBM Plex Mono', monospace";x.fillText(a.label,X,pad.top-28);
+    x.fillStyle='#0576CC';x.font="600 10px 'IBM Plex Mono', monospace";x.fillText('w '+a.wt,X,pad.top-14);
+    x.fillStyle='#A6A8AE';x.font="9.5px 'IBM Plex Mono', monospace";x.fillText(a.top,X,pad.top-2);x.fillText(a.bot,X,pad.top+pH+14);
+    if(brush[i]){x.fillStyle='rgba(233,65,188,.10)';x.fillRect(X-7,Math.min(brush[i][0],brush[i][1]),14,Math.abs(brush[i][1]-brush[i][0]));
+      x.strokeStyle=hexA(MAG,.5);x.lineWidth=1;x.strokeRect(X-7,Math.min(brush[i][0],brush[i][1]),14,Math.abs(brush[i][1]-brush[i][0]));}});
+  const focus = pin>=0?pin:hover;
+  const anyFocus = focus>=0;
+  // context lines
+  R.forEach((r,i)=>{if(i===focus)return;const ok=vis(r)&&passB(r);
+    if(!ok){poly(r);x.strokeStyle=hexA(INK,.04);x.lineWidth=1;x.stroke();return;}
+    poly(r);x.strokeStyle=hexA(lineCol(r),anyFocus?.22:(colorBy==='tier'?.62:.5));x.lineWidth=1.1;x.stroke();});
+  // focus line in magenta
+  if(focus>=0){const r=R[focus],P=poly(r);x.strokeStyle=MAG;x.lineWidth=2.6;x.stroke();
+    P.forEach(p=>{x.beginPath();x.arc(p.x,p.y,3.6,0,7);x.fillStyle=MAG;x.fill();x.strokeStyle='#fff';x.lineWidth=1.4;x.stroke();});}
+  const shown=R.filter(r=>vis(r)&&passB(r)).length;
+  document.getElementById('cnt').textContent=(pin>=0?'PINNED · ':'')+'SHOWING '+shown+' OF '+R.length+' SETS'+(Object.keys(brush).length?' · BRUSHED':'');
+}
+// readout
+const bEl=[0,1,2,3].map(i=>document.getElementById('b'+i)), vEl=[0,1,2,3].map(i=>document.getElementById('v'+i));
+function readout(i){
+  const rn=document.getElementById('rn'),rm=document.getElementById('rmeta'),rb=document.getElementById('rbars'),rh=document.getElementById('rhint');
+  if(i<0){rn.textContent='Hover a line';rm.innerHTML='Its four axes and impact score appear here.';rb.style.display='none';rh.style.display='';return;}
+  const r=R[i];rn.textContent=r.name;
+  rm.innerHTML=r.tier+' &middot; <b>$'+r.price+'</b> &middot; Fs '+r.fs+'Hz &middot; Xmax '+r.xmax+'mm &middot; Qts '+r.qts+' &middot; BL/Mms '+r.blmms;
+  rb.style.display='';rh.style.display='none';
+  r.pos.forEach((p,k)=>{bEl[k].style.width=Math.round(p*100)+'%';vEl[k].textContent=Math.round(p*100);});
+  document.getElementById('sv').textContent=r.m;
+}
+function setFocus(i){const f=pin>=0?pin:i;readout(f);}
+function dSeg(px,py,ax_,ay,bx,by){const dx=bx-ax_,dy=by-ay,l2=dx*dx+dy*dy;let t=l2?((px-ax_)*dx+(py-ay)*dy)/l2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(ax_+t*dx),py-(ay+t*dy));}
+const tt=document.getElementById('tt');let drag=null;
+function nearest(mx,my){let best=-1,bd=9;R.forEach((r,i)=>{if(!vis(r)||!passB(r)){if(i!==pin)return;}const P=pts(r);for(let j=0;j<P.length-1;j++){const d=dSeg(mx,my,P[j].x,P[j].y,P[j+1].x,P[j+1].y);if(d<bd){bd=d;best=i;}}});return best;}
+c.addEventListener('mousedown',e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(let i=0;i<N;i++){if(Math.abs(mx-axX(i))<10&&my>pad.top&&my<pad.top+pH){drag={i,y0:my};brush[i]=[my,my];return;}}
+  // click on a line toggles pin
+  const hit=nearest(mx,my);if(hit>=0){pin=(pin===hit)?-1:hit;hover=hit;setFocus(hit);draw();}else if(pin>=0){pin=-1;setFocus(-1);draw();}});
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(drag){brush[drag.i]=[drag.y0,Math.max(pad.top,Math.min(pad.top+pH,my))];hover=-1;draw();return;}
+  const best=nearest(mx,my);
+  if(best!==hover){hover=best;if(pin<0){setFocus(best);}draw();}
+  if(best>=0){const d=R[best];
+    let tip='<div class="dn">'+d.name+'</div>';
+    tip+='<div class="dd">'+d.tier+' &middot; <span>$'+d.price+'</span> &middot; impact <span>'+d.m+'</span></div>';
+    tip+='<div class="dd">Ext <span>'+Math.round(d.pos[0]*100)+'</span> &middot; Exc <span>'+Math.round(d.pos[1]*100)+'</span> &middot; Fit <span>'+Math.round(d.pos[2]*100)+'</span> &middot; Mot <span>'+Math.round(d.pos[3]*100)+'</span></div>';
+    tt.innerHTML=tip;tt.classList.add('on');let tx=mx+16;if(tx+250>W)tx=mx-260;let ty=my+12;tt.style.left=tx+'px';tt.style.top=ty+'px';
+  }else tt.classList.remove('on');});
+window.addEventListener('mouseup',()=>{if(drag){if(Math.abs(brush[drag.i][1]-brush[drag.i][0])<4)delete brush[drag.i];drag=null;draw();}});
+c.addEventListener('mouseleave',()=>{if(!drag){hover=-1;tt.classList.remove('on');if(pin<0)setFocus(-1);draw();}});
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  const f=ch.dataset.f,v=ch.dataset.v;document.querySelectorAll('.chip[data-f="'+f+'"]').forEach(o=>o.classList.remove('on'));ch.classList.add('on');
+  if(f==='tier')fTier=v;else colorBy=v;hover=-1;draw();}));
+const pm=document.getElementById('pmin'),pmx=document.getElementById('pmax'),pv=document.getElementById('pv');
+function pu(){pLo=Math.min(+pm.value,+pmx.value);pHi=Math.max(+pm.value,+pmx.value);pv.textContent='$'+pLo+'\u2013$'+pHi;hover=-1;if(pin>=0&&!(vis(R[pin]))){pin=-1;setFocus(-1);}draw();}
+pm.addEventListener('input',pu);pmx.addEventListener('input',pu);
+function fit(){const cw=c.parentElement,cs=getComputedStyle(cw);const a=cw.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);W=Math.max(360,Math.floor(a));c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.scale(dpr,dpr);pW=W-pad.left-pad.right;draw();}
+pu();fit();addEventListener('resize',fit);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(draw);}
+</script></body></html>

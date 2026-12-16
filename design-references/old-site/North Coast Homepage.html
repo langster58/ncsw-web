@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Coast Soundworks — Cleveland Car-Audio Installation</title>
+<meta name="ext-resource-dependency" content="assets/NCSW-wordmark.svg" data-resource-id="wordmark" />
+<meta name="ext-resource-dependency" content="assets/NCSW-wordmark-full.svg" data-resource-id="heroWordmark" />
+<meta name="ext-resource-dependency" content="assets/icon-location.svg" data-resource-id="iconLoc" />
+<meta name="ext-resource-dependency" content="assets/icon-call.svg" data-resource-id="iconCall" />
+<meta name="ext-resource-dependency" content="assets/product-sub.png" data-resource-id="productSub" />
+<meta name="ext-resource-dependency" content="media/pattern-reference.png" data-resource-id="patRef" />
+<meta name="ext-resource-dependency" content="media/pattern-floor.png" data-resource-id="patFloor" />
+<meta name="ext-resource-dependency" content="media/pattern-frontstage.png" data-resource-id="patFront" />
+<meta name="ext-resource-dependency" content="media/build-golf-alltrack.jpg" data-resource-id="golf" />
+<meta name="ext-resource-dependency" content="media/chart-intro-road.jpg" data-resource-id="introRoad" />
+<meta name="ext-resource-dependency" content="media/chart-value-frontier.png" data-resource-id="chartVF" /><meta name="ext-resource-dependency" content="media/poster-audison.jpg" data-resource-id="posAudison" />
+<meta name="ext-resource-dependency" content="media/poster-bmw.jpg" data-resource-id="posBmw" />
+<meta name="ext-resource-dependency" content="media/poster-alfa.jpg" data-resource-id="posAlfa" />
+<meta name="ext-resource-dependency" content="media/poster-kia.jpg" data-resource-id="posKia" />
+<meta name="ext-resource-dependency" content="cars/Lexus_RX.jpg" data-resource-id="carRx" />
+<meta name="ext-resource-dependency" content="cars/Lincoln_Nautilus.jpg" data-resource-id="carNautilus" />
+<meta name="ext-resource-dependency" content="cars/Lincoln_Aviator.jpg" data-resource-id="carAviator" />
+<meta name="ext-resource-dependency" content="cars/Lexus_ES.jpg" data-resource-id="carEs" />
+<meta name="ext-resource-dependency" content="cars/Audi_RS_6.jpg" data-resource-id="carRs6" />
+<meta name="ext-resource-dependency" content="cars/Audi_TT_RS.jpg" data-resource-id="carTtrs" />
+<meta name="ext-resource-dependency" content="cars/Ford_Explorer_EV.jpg" data-resource-id="carExplorer" />
+<meta name="ext-resource-dependency" content="cars/Land_Rover_Freelander.jpg" data-resource-id="carFreelander" />
+<link rel="stylesheet" href="css/tokens.css?v=290">
+<link rel="stylesheet" href="css/home.css?v=307">
+<script>
+/* Page transitions: cross-document View Transitions (tokens.css) drive the fade
+   on EVERY navigation, including Back/Forward. This only handles the FIRST direct
+   load (no inbound transition): play the same enter via .first-load, unless the
+   activation is itself a view transition. Skips hidden/prerender + reduced-motion
+   so content is never stuck invisible. */
+(function(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function arm(){ if (document.visibilityState !== 'hidden') document.documentElement.classList.add('first-load'); }
+  if ('onpagereveal' in window) {
+    window.addEventListener('pagereveal', function(e){ if (!e.viewTransition) arm(); });
+  } else { arm(); }
+})();
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  /* Tailwind for the packages table only — preflight OFF so the rest of the page keeps home.css. */
+  tailwind.config = {
+    corePlugins: { preflight: false },
+    theme: { extend: {
+      colors: {
+        ink:'#16181d', ink2:'#5b6270', ink3:'#8b92a1',
+        line:'#e7e9ee', lineS:'#d3d7e0',
+        accent:'#0576cc', accentSoft:'#e6f1fb',
+        zebra:'#fafbfc', hov:'#f3f6fb', page:'#f4f5f7'
+      },
+      fontFamily: {
+        display: ['Creato Display','Arial','sans-serif'],
+        text: ['SF Pro Text','Inter','-apple-system','sans-serif'],
+        mono: ['SF Mono','IBM Plex Mono','ui-monospace','monospace'],
+      }
+    }}
+  };
+</script>
+<style>
+  /* Packages-table fonts + helpers — SF Pro Text (21MB, Apple-licensed) is dropped for
+     the standalone and falls back to the system sans; the small SF Mono chrome face is kept. */
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+  .pkgtable{ --gx:0px; --mx:24px; }
+  @media (min-width:760px){ .pkgtable{ --mx:96px; } }
+  .pkgtable .mono{font-family:'SF Mono','IBM Plex Mono',ui-monospace,monospace;font-size-adjust:0.526;}
+  .pkgtable .tnum{font-variant-numeric:tabular-nums;}
+  /* preflight is off here, so replicate its border reset: zero all borders, then
+     Tailwind's border-b/border-t/border width utilities (loaded after) re-add only
+     the intended sides. Without this, cells show the UA default 1.5px side borders. */
+  .pkgtable *,.pkgtable ::before,.pkgtable ::after{border-width:0;border-style:solid;}
+  .pkgtable .xscroll{scrollbar-width:thin;scrollbar-color:#cdd2da #f2f3f5;}
+  .pkgtable .xscroll::-webkit-scrollbar{height:10px;width:10px;}
+  .pkgtable .xscroll::-webkit-scrollbar-track{background:#f2f3f5;}
+  .pkgtable .xscroll::-webkit-scrollbar-thumb{background:#cdd2da;border-radius:999px;border:2px solid #f2f3f5;background-clip:padding-box;}
+  .pkgtable .xscroll.noxbar::-webkit-scrollbar{height:0;width:10px;}
+  .sheet-scrim-in{animation:scrimIn .25s ease both;}
+  @keyframes scrimIn{from{opacity:0;}to{opacity:1;}}
+  .sheet-tx{animation:sheetUp .46s cubic-bezier(.32,.72,0,1) both;}
+  @keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  @keyframes sheetDown{from{transform:translateY(0);}to{transform:translateY(100%);}}
+  @keyframes scrimOut{from{opacity:1;}to{opacity:0;}}
+  .sheet-tx.closing{animation:sheetDown .34s cubic-bezier(.4,0,1,1) forwards;}
+  .sheet-scrim-in.closing{animation:scrimOut .32s ease forwards;}
+  @media (prefers-reduced-motion:reduce){.sheet-tx,.sheet-scrim-in,.sheet-tx.closing,.sheet-scrim-in.closing{animation:none;}}
+  .rng{-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;height:16px;margin:0;}
+  .rng:focus{outline:none;}
+  .rng::-webkit-slider-runnable-track{background:transparent;height:16px;border:none;}
+  .rng::-moz-range-track{background:transparent;height:16px;border:none;}
+  .rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #0576cc;box-shadow:0 1px 2px rgba(16,24,40,.22);cursor:grab;}
+  .rng::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #0576cc;box-shadow:0 1px 2px rgba(16,24,40,.22);cursor:grab;}
+</style>
+</head>
+<body>
+<script>window.R=function(id,p){return (window.__resources&&window.__resources[id])||p;};
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}</script>
+<template id="__bundler_thumbnail" data-bg-color="#ffffff">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#ffffff"/>
+    <g fill="none" stroke="#09080e" stroke-width="14">
+      <circle cx="520" cy="400" r="150"/>
+      <circle cx="600" cy="400" r="100"/>
+      <circle cx="680" cy="400" r="55"/>
+    </g>
+    <text x="600" y="640" font-family="Arial, sans-serif" font-weight="800" font-size="64" fill="#09080e" text-anchor="middle" letter-spacing="6">NCSW</text>
+  </svg>
+</template>
+<div id="root"></div>
+
+<script src="jsx/data.js?v=285"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="jsx/Chrome.jsx?v=288"></script>
+<script type="text/babel" src="jsx/Hero.jsx?v=285"></script>
+<script src="jsx/subwoofer-frontier-data.js?v=1"></script>
+<script type="text/babel" src="jsx/SubwooferFrontierChart.jsx?v=1"></script>
+<script type="text/babel" src="jsx/HowItWorks.jsx?v=297"></script>
+<script type="text/babel" src="jsx/ChainGraphic.jsx?v=285"></script>
+<script type="text/babel" src="jsx/PackagesTable.jsx?v=287"></script>
+<script type="text/babel" src="jsx/Packages.jsx?v=287"></script>
+<script type="text/babel" src="jsx/Collections.jsx?v=286"></script>
+<script type="text/babel" src="jsx/Editorial.jsx?v=286"></script>
+
+<script type="text/babel">
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "Signal blue",
+  "heroLayout": "Stacked"
+} /*EDITMODE-END*/;
+
+const ACCENT_MAP = {
+  "Signal blue": { accent: "var(--ncsw-primary)", accent2: "var(--ncsw-ink)", data: "var(--ncsw-primary)" },
+  "Pure mono": { accent: "var(--ncsw-ink)", accent2: "var(--ncsw-ink)", data: "var(--ncsw-ink)" },
+  "Blue data": { accent: "var(--ncsw-ink)", accent2: "var(--ncsw-ink)", data: "var(--ncsw-primary)" }
+};
+const HERO_MAP = { "Stacked": "stacked", "Statement": "statement", "Overlay": "overlay" };
+
+function useReveal(dep) {
+  React.useEffect(() => {
+    // Every eyebrow-marked section reveals its content on scroll-in: tag any
+    // content block under the opener that isn't already a reveal target (and
+    // doesn't contain one), so coverage is automatic, not hand-placed.
+    document.querySelectorAll(".section, section.featured").forEach((sec) => {
+      const opener = sec.querySelector(":scope > .opener");
+      if (!opener) return;
+      for (let el = opener.nextElementSibling; el; el = el.nextElementSibling) {
+        if (!el.classList.contains("fade") && !el.querySelector(".fade")) el.classList.add("fade");
+      }
+    });
+    const els = document.querySelectorAll(".fade:not(.in)");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {if (e.isIntersecting) {e.target.classList.add("in");io.unobserve(e.target);}});
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [dep]);
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [vehicle, setVehicle] = React.useState(window.NCSW_VEHICLES[0]); // Lexus RX F Sport
+
+  // restore scroll position when returning from a methodology modal-page
+  React.useEffect(() => {
+    let y;try {y = sessionStorage.getItem("ncsw_return_scroll");} catch (e) {}
+    if (y == null) return;
+    const top = parseInt(y, 10) || 0;
+    const restore = () => window.scrollTo(0, top);
+    requestAnimationFrame(() => requestAnimationFrame(restore));
+    [60, 180, 360, 600].forEach((ms) => setTimeout(restore, ms));
+    try {sessionStorage.removeItem("ncsw_return_scroll");} catch (e) {}
+  }, []);
+
+  // apply accent theme to :root
+  React.useEffect(() => {
+    const a = ACCENT_MAP[t.accent] || ACCENT_MAP["Signal blue"];
+    const r = document.documentElement.style;
+    r.setProperty("--accent", a.accent);
+    r.setProperty("--accent-2", a.accent2);
+    r.setProperty("--data", a.data);
+  }, [t.accent]);
+
+  const heroVar = HERO_MAP[t.heroLayout] || "stacked";
+  useReveal(heroVar);
+
+  return (
+    <div className="app" data-hero={heroVar}>
+      <Navbar />
+      <Hero />
+      <Packages vehicle={vehicle} onPick={setVehicle} />
+      <SectionFrame id="methodology-intro" screenLabel="Methodology intro" index="02" label="Our Methodology">
+        <HowItWorksIntro withChain={false} />
+        <MethodologyHub />
+      </SectionFrame>
+      <McepSection />
+      <Collections />
+      <Featured />
+      <Editorial />
+      <SourceEditorial />
+      <Credentials />
+      <Footer />
+
+      <TweaksPanel>
+        <TweakSection label="Identity" />
+        <TweakRadio label="Accent" value={t.accent}
+        options={["Signal blue", "Pure mono", "Blue data"]}
+        onChange={(v) => setTweak("accent", v)} />
+        <TweakSection label="Hero" />
+        <TweakRadio label="Layout" value={t.heroLayout}
+        options={["Stacked", "Statement", "Overlay"]}
+        onChange={(v) => setTweak("heroLayout", v)} />
+      </TweaksPanel>
+    </div>);
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

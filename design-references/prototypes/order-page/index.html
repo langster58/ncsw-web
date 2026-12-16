@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Order page prototype</title>
+<meta name="claude:search" content="Clickable prototype of a car audio order page with two sides, customer and shop. The customer reserves a system with a VIN, photos and a pretend deposit, then approves a final quote and pays from a pretend bank account or with pretend PayPal financing; the shop checks the car, sends the quote, orders parts and books the install. White page, black headings, blue buttons. Also known as an order tracker or client portal mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Creato Display';font-weight:700;font-display:swap;src:url('fonts/CreatoDisplay-Bold.woff2') format('woff2')}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url('fonts/Inter-Variable.woff2') format('woff2')}
+:root{color-scheme:light;--ink:#09080e;--body:#333;--gray:#656565;--accent:#0576cc;--soft:#e6f1fb;--line:#d3d7e0;--sky:#3ba8e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--body);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
+#bar{background:var(--ink);color:#d9dbe1;position:sticky;top:0;z-index:4}
+#bar .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:10px;font-size:14px}
+#bar .seg{display:flex;border:1px solid #4a4953;border-radius:10px;overflow:hidden}
+#bar button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;background:none;color:#fff;border:0;cursor:pointer}
+#bar [aria-pressed=true]{background:#fff;color:var(--ink)}
+#bar .turn{flex:1 1 200px}#bar .again{color:#d9dbe1;font-weight:500;text-decoration:underline;padding:0 4px}
+h1,h2{font-family:'Creato Display',Inter,sans-serif;color:var(--ink);letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:16px;color:var(--ink);margin:0 0 6px}
+p{margin:0 0 14px;max-width:62ch}.q{color:var(--gray);font-size:14px}
+header{padding:clamp(28px,5vw,52px) 0 22px}header p{margin:10px 0 0}
+.steps{display:flex;gap:6px;list-style:none;margin:0 0 34px;padding:0}
+.steps li{flex:1;border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--gray)}
+.steps .done{border-color:var(--ink);color:var(--ink)}.steps .now{border-color:var(--accent);color:var(--accent);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;padding-bottom:90px;align-items:start}
+section{margin-bottom:38px}.act{background:var(--soft);border-radius:12px;padding:24px}
+label,.lab{display:block;font-weight:600;color:var(--ink);margin:18px 0 6px}
+input[type=text],input[type=email],input[type=date],input[type=number],select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid #9aa0ad;border-radius:8px;min-height:46px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent)}.btn.sm{min-height:44px;font-size:14px;padding:8px 14px}.btn:disabled{background:#e3e5ea;border-color:#e3e5ea;color:#5c5f68;cursor:not-allowed}
+.txt{background:none;border:0;color:var(--accent);font:500 15px Inter,sans-serif;text-decoration:underline;min-height:44px;padding:0;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.slot{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;background:#fff}
+.slot.need{border:1.5px dashed #8d94a3}.slot img,.slot .no{display:grid;place-items:center;width:100%;height:112px;object-fit:contain;background:#f1f2f5;color:var(--gray);text-align:center;padding:0}
+.slot div.b{padding:8px 10px}.slot label{margin:0;font-weight:600;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.slot input{position:absolute;width:1px;height:1px;opacity:0}.slot label:focus-within{outline:3px solid var(--sky)}
+dl{margin:0;border-top:1px solid var(--ink)}dl div[hidden]{display:none}dl div:not([hidden]){display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #e7e9ee;padding:9px 0}
+dt{color:var(--gray)}dd{margin:0;text-align:right;color:var(--ink);font-weight:500;overflow-wrap:anywhere}.sum dt,.sum dd{color:var(--ink);font-weight:700}
+dd,.n{font-variant-numeric:tabular-nums}
+.msg{max-width:88%;width:fit-content;background:#f1f2f5;border-radius:12px;padding:10px 14px;margin-bottom:10px;overflow-wrap:anywhere}.msg b{display:block;font-size:13px;color:var(--gray)}.msg.me{margin-left:auto;background:var(--soft)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--body);margin:4px 0;min-height:44px;padding:9px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin:1px 0;accent-color:var(--accent)}
+.warn{border:1px solid #b4541a;background:#fff6ef;color:#7a3509;border-radius:8px;padding:10px 12px;margin-top:10px}
+details{border-bottom:1px solid #e7e9ee}summary{cursor:pointer;padding:12px 0;color:var(--accent);font-weight:600}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);gap:0}.steps{gap:4px}.steps li{font-size:0;padding-top:6px}.steps li.now{font-size:14px;flex:3.2}.act{padding:18px}#bar .turn{order:3;flex-basis:100%}}
+.term{font:500 15px Inter,sans-serif;color:var(--accent);background:none;border:0;min-height:44px;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+#tip{background:var(--ink);color:#d9dbe1;border-radius:12px;padding:13px 17px 10px;margin:-6px 0 18px;font-size:15px;line-height:1.5;max-width:380px}#tip .cat{display:block;color:var(--sky);font-size:13px;font-weight:600;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid #4a4953}#tip b{display:block;color:#fff;font-size:17px}#tip a{display:flex;align-items:center;min-height:44px;color:#fff;font-weight:600}
+</style></head><body>
+<div id="bar"><div class="wrap"><div class="seg" role="group" aria-label="Whose side to see"><button id="b-customer" data-a="side" data-v="customer">Customer</button><button id="b-shop" data-a="side" data-v="shop">Shop</button></div><span class="turn" id="turn" role="status"></span><button class="again" data-a="reset">Start over</button></div></div>
+<main class="wrap" id="app"></main>
+<script>
+{
+// Prices and parts: northcoastsoundworks.com, SKU 102101, 2014 Camaro LT coupe, read 2026-12-12.
+const PARTS=[['Silver Flute W17RC38 door woofers',78.6],['Eminence SD28 tweeters',49.98],['2 × Dayton Audio Ultimax II UMII8-22 front subs',204],['Sky High Car Audio FXB 15 inch subwoofer',304.95],['Recoil RED1800.5 amplifier',189.99],['Vevor BP-1500.1D amplifier',115],['Helix DSP.3S',600],['Helix Conductor remote',150]];
+const INSTALL=1800,DEP=100,VIN='2G1FB1E35E9000000';
+const STEPS=['Reserved','Quote ready','Approved','Parts ordered','Parts in','Install booked','Finished'];
+const $=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);while(d.getDay()%6==0)d.setDate(d.getDate()+1);return d};
+const bday=n=>{const d=new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d};
+const BANK='Sample Bank, account ending 6789';
+const show=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const local=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+const fresh=()=>({side:'customer',step:-1,off:false,d:{name:'Sam Rivera',email:'sam@example.com',vin:'',changed:'',what:'',msg:'',audio:'',ok:false,eta:iso(bday(11)),chT:'',chN:''},by:'card',bank:false,cleared:false,done:false,last:'',how:'bank',tip:false,
+ ph:[{n:'Head unit, switched on'},{n:'Front door panel'}],msgs:[],got:PARTS.map(()=>false),change:null,pick:'',err:''});
+let S=fresh();
+const parts=()=>PARTS.reduce((a,p)=>a+p[1],0)+(S.change?S.change.n:0),total=()=>parts()+INSTALL;
+const vinOk=()=>S.d.vin.toUpperCase()===VIN;
+const missing=()=>S.ph.filter(p=>!p.src);
+const sys=t=>S.msgs.push({f:'NCSW',t,auto:true});
+
+// ---- shared pieces
+const steps=()=>S.step<0||S.off?'':`<ol class="steps" aria-label="Order status">${STEPS.map((x,i)=>`<li class="${i<S.step||S.step==6?'done':i==S.step?'now':''}"${i==S.step?' aria-current="step"':''}>${x}</li>`).join('')}</ol>`;
+const slots=can=>`<div class="ph">${S.ph.map((p,i)=>`<div class="slot${p.src?'':' need'}">${p.src?`<img src="${esc(p.src)}" alt="${esc(p.n)}">`:`<div class="no">Not added yet</div>`}<div class="b">${esc(p.n)}${can?`<label>${p.src?'Replace':'Add photo'}<input type="file" accept="image/*" data-ph="${i}" aria-label="${esc((p.src?'Replace ':'Add ')+p.n)}"></label>`:''}</div></div>`).join('')}${can?`<div class="slot need"><div class="no">Anything else</div><div class="b">Another photo<label>Add photo<input type="file" accept="image/*" data-ph="new" aria-label="Add another photo"></label></div></div>`:''}</div>`;
+const car=()=>`<section><h2>The car</h2><dl>${[['Car','2014 Chevrolet Camaro LT'],['Body','Coupe, 2 doors'],['Engine','3.6 L V6'],['VIN',S.d.vin.toUpperCase()||'Not given yet'],['Factory audio',S.step>=1?S.d.audio+', confirmed':'Base, as picked on the site'],['Added or changed',S.d.changed=='yes'?S.d.what||'Yes':S.d.changed=='no'?'Nothing':'Not answered yet']].map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></section>`;
+const price=()=>`<section><h2>The system</h2><p>Two-way with two front subs</p><dl><div><dt>Parts</dt><dd>${$(parts()-(S.change?S.change.n:0))}</dd></div>${S.change?`<div><dt>${esc(S.change.t)}</dt><dd>${S.change.n<0?'−':'+'}${$(Math.abs(S.change.n))}</dd></div>`:''}<div><dt>Installed and tuned</dt><dd>${$(INSTALL)}</dd></div><div class="sum"><dt>Total</dt><dd>${$(total())}</dd></div>${S.step>=0&&!S.off?`<div><dt>Deposit paid</dt><dd>${$(DEP)}</dd></div>`:''}${S.step>=2&&!S.off?`<div><dt>${pp()?'Paid with PayPal financing':S.cleared?'Paid for parts':'Parts payment, clearing'}</dt><dd>${$(pp()?rest():parts()-DEP)}</dd></div>`:''}${S.step>=0&&S.step<6&&!S.off?`<div class="sum"><dt>Left to pay</dt><dd>${$(S.step>=2?(pp()?0:INSTALL):total()-DEP)}</dd></div>`:''}${S.step==6?`${pp()?'<div hidden>':'<div>'}<dt>Installation${S.last=='bank'?' payment, clearing':' paid'}</dt><dd>${$(INSTALL)}</dd></div><div class="sum"><dt>Left to pay</dt><dd>$0</dd></div>`:''}</dl><details><summary>See the parts</summary><dl style="border:0">${PARTS.map(p=>`<div><dt>${p[0]}</dt><dd>${$(p[1])}</dd></div>`).join('')}</dl></details><p class="q" style="margin-top:12px">Sales tax isn’t worked out in this prototype.</p></section>`;
+const talk=()=>`<section><h2>Messages</h2>${S.msgs.map(m=>`<div class="msg${(m.f=='NCSW')==(S.side=='shop')?' me':''}"><b>${esc(m.f)}</b>${esc(m.t)}</div>`).join('')||'<p class="q">No messages yet.</p>'}<label for="msg">${S.side=='shop'?'Write to the customer':'Write to NCSW'}</label><textarea id="msg" data-m="msg">${esc(S.d.msg)}</textarea><div class="row"><button class="btn alt" data-a="send">Send message</button></div></section>`;
+const err=()=>S.err?`<p class="warn" role="alert">${esc(S.err)}</p>`:'';
+const cancel=()=>S.step<3?`<p style="margin:12px 0 0"><button class="txt" data-a="cancel">Cancel this order and refund ${$(refund())}</button></p>`:'';
+
+// ---- customer
+const pp=()=>S.how=='paypal',rest=()=>total()-DEP,ppFee=()=>Math.round((rest()*.0349+.49)*100)/100,refund=()=>S.step>=2?(pp()?total():parts()):DEP;
+// Copy facts from PayPal's own pages, read 2026-12-12: Pay Monthly, $49 to $10,000, 3 to 24 months, lender WebBank.
+const choose=()=>`<p class="lab" style="margin-top:6px">How would you like to pay?</p><label class="chk"><input type="radio" name="how" data-how="bank" ${pp()?'':'checked'}>From my bank account</label><label class="chk"><input type="radio" name="how" data-how="paypal" ${pp()?'checked':''}>Over time with PayPal financing</label><p style="margin:0 0 14px"><button class="term" data-a="tip" aria-expanded="${S.tip}" aria-controls="tip">What is PayPal financing?</button></p>${S.tip?`<div id="tip"><span class="cat">Payment</span><b>PayPal financing</b>A loan through PayPal, made by WebBank. If you’re approved, you pay it back monthly over 3 to 24 months. PayPal sets your rate from your credit and shows it before you agree.<a href="https://www.paypal.com/us/digital-wallet/ways-to-pay/buy-now-pay-later" target="_blank" rel="noopener">See PayPal’s financing terms</a></div>`:''}`;
+const pay=()=>S.bank?`<p><b>Paying from:</b> ${BANK}</p>`:`<p>This payment comes straight from your bank account. Signing in to your bank confirms the account is yours.</p><div class="row" style="margin:0 0 14px"><button class="btn alt" data-a="bank">Connect a sample bank account</button></div>`;
+const reserve=()=>`<header><h1>Reserve your system</h1><p>2014 Chevrolet Camaro LT, two-way with two front subs, ${$(total())} installed</p></header><div class="cols"><div>
+<section><h2>Your car</h2><label for="vin" style="margin-top:0">VIN</label><input id="vin" type="text" data-m="vin" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.d.vin)}" aria-describedby="vh"><p class="q" id="vh" style="margin:8px 0 0">17 characters. It’s on the dash by the windshield, and on your registration and insurance card.</p>
+${vinOk()?`<p style="margin-top:12px;color:var(--ink);font-weight:600">Matches your car: 2014 Chevrolet Camaro LT coupe, 3.6 L V6</p>`:`<button class="txt" data-a="vin">Use a sample VIN</button>`}</section>
+<section><h2>Photos</h2><p>These two tell us which factory audio system you have. You can also add them after you reserve.</p>${slots(true)}<button class="txt" data-a="sample">Use sample photos</button></section>
+<section><h2>Anything added or changed?</h2><p>Such as a stereo, amplifier, alarm or remote start.</p><label class="chk"><input type="radio" name="ch" data-r="no" ${S.d.changed=='no'?'checked':''}>No, it’s how it left the factory</label><label class="chk"><input type="radio" name="ch" data-r="yes" ${S.d.changed=='yes'?'checked':''}>Yes</label>${S.d.changed=='yes'?`<label for="what">What was added or changed?</label><textarea id="what" data-m="what">${esc(S.d.what)}</textarea>`:''}</section>
+<section><h2>Where to reach you</h2><label for="name">Name</label><input id="name" type="text" data-m="name" autocomplete="name" value="${esc(S.d.name)}"><label for="email">Email</label><input id="email" type="email" data-m="email" autocomplete="email" value="${esc(S.d.email)}"></section>
+</div><div><section class="act"><h2>Pay ${$(DEP)} to reserve</h2><p>This is a reservation, not a finished order. We check your car and send a final quote within one business day.</p><p>The ${$(DEP)} comes off your total. It’s fully refundable until we order your parts.</p><label class="chk"><input type="radio" name="by" data-by="card" ${S.by=='card'?'checked':''}>Pay by card</label><label class="chk"><input type="radio" name="by" data-by="bank" ${S.by=='bank'?'checked':''}>Pay from my bank account</label>${err()}<button class="btn" style="margin-top:8px" data-a="reserve">Reserve for ${$(DEP)}</button><p class="q" style="margin:12px 0 0">Prototype: no card or bank details are asked for and nothing is charged.</p></section>${price()}</div></div>`;
+const cAct=()=>{
+ if(S.off)return`<h2>Order cancelled</h2><p>Your money goes back to the account you paid from. Nothing was ordered.</p>`;
+ const need=missing();
+ return[
+ `<h2>${need.length?'Add your photos':'We’re checking your car'}</h2><p>${need.length?`We still need: ${esc(need.map(p=>p.n.toLowerCase()).join(', '))}. Your quote comes within one business day of the last one.`:'Your final quote comes within one business day. There’s nothing you need to do now.'}</p>${need.length?`<button class="btn alt" data-a="sample">Use sample photos</button>`:''}${cancel()}`,
+ `<h2>Your final quote is ${$(total())}</h2><p>${S.change?`This changed by ${$(Math.abs(S.change.n))}: ${esc(S.change.t)}.`:'The price is the same as on the site.'} We expect the parts by ${show(local(S.d.eta))}.</p>${choose()}${pp()?`<p>PayPal pays us the whole ${$(rest())} now, after your ${$(DEP)} deposit. You pay PayPal back, and there’s nothing left to pay when the car is done.</p><button class="btn" data-a="approve">Approve and continue to PayPal</button>`:`<p>Approving pays for the parts: ${$(parts())}, less your ${$(DEP)} deposit. The other ${$(INSTALL)} is due when the car is done.</p>${pay()}<button class="btn" data-a="approve" ${S.bank?'':'disabled'}>Approve and pay ${$(parts()-DEP)}</button>`}${cancel()}`,
+ S.cleared?`<h2>${pp()?'Your order is paid in full':'Your payment cleared'}</h2><p>We’re placing the order for your parts. You can still cancel for a full refund until it’s placed.</p>${cancel()}`:`<h2>Thanks, your payment is on its way</h2><p>Bank payments take about 4 business days to clear, so we expect yours by ${show(bday(4))}. We order your parts as soon as it does.</p><p>We still expect the parts by ${show(local(S.d.eta))}. You can cancel for a full refund until we order them.</p>${cancel()}`,
+ `<h2>Your parts are on the way</h2><p>${S.got.filter(Boolean).length} of ${PARTS.length} are here. We expect the rest by ${show(local(S.d.eta))}. You’ll pick an install date when they’re all in.</p>`,
+ `<h2>Pick your install date</h2><p>All your parts are here. Drop the car off by 9 am.</p>${[1,3,6].map(n=>{const d=local(S.d.eta);d.setDate(d.getDate()+n);while(d.getDay()%6==0)d.setDate(d.getDate()+1);return d}).map(d=>iso(d)).filter((x,i,a)=>a.indexOf(x)==i).map(x=>`<label class="chk"><input type="radio" name="date" data-date="${x}" ${S.pick==x?'checked':''}>${show(local(x))}</label>`).join('')}${err()}<div class="row"><button class="btn" data-a="book">Book this date</button></div>`,
+ S.done?`<h2>Your car is done</h2><p>The last payment is ${$(INSTALL)} for the installation. Pay from your bank account here, or bring a check or cash.</p>${pay()}<button class="btn" data-a="payLast" ${S.bank?'':'disabled'}>Pay ${$(INSTALL)}</button>`:`<h2>See you ${S.pick?show(local(S.pick)):''}</h2><p>Drop the car off by 9 am. ${pp()?'There’s nothing left to pay.':`The remaining ${$(INSTALL)} is due when it’s done.`}</p>`,
+ `<h2>All finished</h2><p>${S.last=='bank'?'Your last payment is on its way from your bank. ':'It’s paid in full. '}This page stays here with your parts list, photos and messages.</p>`][S.step]};
+const customer=()=>S.step<0?reserve():`<header><h1>Your Camaro’s order</h1><p>Order 1001 for ${esc(S.d.name)}. We emailed you the private link to this page.</p></header>${steps()}<div class="cols"><div><section class="act">${cAct()}</section>${S.off?'':`<section><h2>Photos</h2><p class="q">Only you and NCSW can see these.</p>${slots(S.step<5)}</section>`}${talk()}</div><div>${price()}${car()}</div></div>`;
+
+// ---- shop
+const sAct=()=>{
+ if(S.off)return`<h2>Cancelled</h2><p>The customer cancelled before parts were ordered. Refund ${$(refund())}.</p>`;
+ const need=missing();
+ return[
+ `<h2>Check the car, then send the quote</h2><p><b>VIN:</b> ${vinOk()?'matches the car the customer picked.':'not checked.'}</p>${need.length?`<p class="warn">Waiting for: ${esc(need.map(p=>p.n.toLowerCase()).join(', '))}</p>`:''}
+ <label for="audio">Factory audio system in the photos</label><select id="audio" data-m="audio" data-re><option value="">Choose</option>${['Base','Boston Acoustics'].map(x=>`<option${S.d.audio==x?' selected':''}>${x}</option>`).join('')}</select>${S.d.audio=='Boston Acoustics'?'<p class="warn">The customer picked Base. Check that this system still fits before you send the quote.</p>':''}
+ <label class="chk" style="margin-top:14px"><input type="checkbox" data-c="ok" ${S.d.ok?'checked':''}>Every part can be ordered</label>
+ <label for="eta">Parts expected by</label><input id="eta" type="date" data-m="eta" value="${S.d.eta}"><p class="q" style="margin:8px 0 0">Allow about 4 business days for the customer’s payment to clear before parts are ordered.</p>
+ <details style="margin-top:14px"${S.d.chT||S.d.chN?' open':''}><summary>The price needs to change</summary><label for="chT">What changed, in the customer’s words</label><input id="chT" type="text" data-m="chT" value="${esc(S.d.chT)}"><label for="chN">Amount to add (use a minus to take off)</label><input id="chN" type="number" step="0.01" data-m="chN" value="${esc(S.d.chN)}"><p></p></details>${err()}<div class="row"><button class="btn" data-a="quote">Send final quote</button></div>`,
+ `<h2>Waiting for the customer</h2><p>The quote for ${$(total())} is sent. Don’t order anything yet.</p>`,
+ `<h2>Order the parts</h2>${pp()?`<p>The customer paid the whole ${$(total())} with PayPal financing. PayPal’s fee is ${$(ppFee())}.</p>`:S.cleared?`<p>The ${$(parts())} for parts is in our bank, including the deposit. Cancelling is free until you order.</p>`:`<p class="warn" style="margin:0 0 14px">Don’t order yet. The ${$(parts()-DEP)} bank payment is still clearing, expected by ${show(bday(4))}.</p>`}<button class="btn" data-a="order" ${S.cleared?'':'disabled'}>Mark parts as ordered</button>${S.cleared?'':'<p style="margin:8px 0 0"><button class="txt" data-a="clear">Prototype: skip ahead to the payment clearing</button></p>'}`,
+ `<h2>Check parts in</h2><p>When the last one is in, the customer is asked to pick a date.</p>${PARTS.map((p,i)=>`<label class="chk"><input type="checkbox" data-got="${i}" ${S.got[i]?'checked':''}>${p[0]}</label>`).join('')}<button class="txt" data-a="allin">Check them all in</button>`,
+ `<h2>Waiting for the customer</h2><p>All parts are in. They’re picking an install date.</p>`,
+ `<h2>Install: ${S.pick?show(local(S.pick)):''}</h2>${S.done?`<p>The customer has been asked for the last ${$(INSTALL)}.</p><button class="btn alt" data-a="finish">They paid by check or cash</button>`:pp()?`<p>Already paid in full with PayPal financing.</p><button class="btn" data-a="finish">Car is done</button>`:`<p>${$(INSTALL)} is due when the car is done.</p><button class="btn" data-a="ready">Car is done, ask for payment</button>`}`,
+ `<h2>Finished</h2><p>${S.last=='bank'?`The last ${$(INSTALL)} is clearing from the customer’s bank, which takes about 4 business days.`:`Paid in full: ${$(total())}.`}</p>`][S.step]};
+const asks=()=>S.off||S.step>2?'':`<p class="lab">Ask for another photo</p><div class="row" style="margin-top:0">${['Trunk, seat folded down','Under the front seats','Battery'].filter(n=>!S.ph.some(p=>p.n==n)).map(n=>`<button class="btn alt sm" data-a="ask" data-v="${n}">${n}</button>`).join('')||'<span class="q">All asked for.</span>'}</div>`;
+const shop=()=>S.step<0?`<header><h1>No orders yet</h1><p>Orders show up here when a customer pays the deposit. Switch to Customer and reserve the Camaro’s system.</p></header><button class="btn" data-a="side" data-v="customer">Go to the customer side</button>`:`<header><h1>Order 1001, ${esc(S.d.name)}</h1><p>2014 Chevrolet Camaro LT. ${esc(S.d.email)}</p></header>${steps()}<div class="cols"><div><section class="act">${sAct()}</section><section><h2>Photos</h2>${slots(false)}${asks()}</section>${talk()}</div><div>${car()}${price()}</div></div>`;
+
+// ---- whose turn it is
+const turn=()=>S.off?'Order cancelled':S.step<0?'Start here: reserve the system':S.step==6?'The order is finished':[missing().length?'Customer’s turn: add photos':'Shop’s turn: check the car','Customer’s turn: approve the quote',S.cleared?'Shop’s turn: order the parts':'Waiting for the bank payment to clear','Shop’s turn: check parts in','Customer’s turn: pick a date',S.done?'Customer’s turn: pay for the installation':'Shop’s turn: finish the car'][S.step];
+const render=top=>{document.getElementById('app').innerHTML=S.side=='shop'?shop():customer();document.getElementById('turn').textContent=turn();for(const x of['customer','shop'])document.getElementById('b-'+x).setAttribute('aria-pressed',S.side==x);if(top)scrollTo(0,0)};
+
+const pic=n=>{const door=/door/i.test(n),b=/Head/.test(n);return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><rect width="300" height="220" fill="#2b2d33"/>${b?'<rect x="50" y="34" width="200" height="118" rx="8" fill="#0d1420" stroke="#666"/><rect x="66" y="50" width="168" height="52" fill="#1b5c94"/><circle cx="150" cy="180" r="22" fill="#111" stroke="#888" stroke-width="3"/><rect x="66" y="114" width="100" height="8" fill="#9fb3c8"/>':door?'<path d="M20 20H280L262 200H36Z" fill="#45484f"/><circle cx="92" cy="146" r="38" fill="#17181b" stroke="#8a8d94" stroke-width="4"/><rect x="130" y="72" width="120" height="20" rx="10" fill="#1b1c20"/>':'<rect x="40" y="60" width="220" height="110" rx="10" fill="#45484f"/>'}<text x="150" y="212" fill="#cfd3da" font-family="sans-serif" font-size="13" text-anchor="middle">Sample drawing</text></svg>`)};
+const go=n=>{S.step=n;S.err='';render(true)};
+const A={
+ side(v){S.side=v;S.err='';render(true)},
+ reset(){S=fresh();render(true)},
+ vin(){S.d.vin=VIN;S.err='';render()},
+ sample(){S.ph.forEach(p=>p.src=p.src||pic(p.n));S.err='';render()},
+ reserve(){const d=S.d;S.err=!vinOk()?(d.vin.length==17?'This prototype only knows the sample VIN. Tap “Use a sample VIN”.':'Enter the 17-character VIN, or use the sample.'):!d.changed?'Tell us whether anything was added or changed.':d.changed=='yes'&&!d.what.trim()?'Tell us what was added or changed.':!d.name.trim()||!/.+@.+/.test(d.email)?'Enter your name and email.':'';if(S.err)return render();sys('Your reservation is in. We’ll check your car and send a final quote within one business day.');go(0)},
+ cancel(){S.off=true;sys('This order is cancelled and your money is being refunded.');render(true)},
+ ask(v){S.ph.push({n:v});sys('Could you add a photo of this? '+v+'.');render()},
+ send(){const t=S.d.msg.trim();if(!t)return;S.msgs.push({f:S.side=='shop'?'NCSW':S.d.name,t});S.d.msg='';render()},
+ quote(){const d=S.d,n=Number(d.chN||0);S.err=missing().length?'Wait for the photos before sending the quote.':!d.audio?'Choose the factory audio system.':!d.ok?'Confirm that every part can be ordered.':!d.eta?'Enter the date the parts are expected.':!!n!=!!d.chT.trim()?'A price change needs both the reason and the amount.':parts()+n<DEP?'That takes off more than the parts cost.':'';if(S.err)return render();S.change=n?{t:d.chT.trim(),n}:null;sys('Your final quote is ready: '+$(total())+'.');go(1)},
+ bank(){S.bank=true;render()},
+ tip(){S.tip=!S.tip;render();document.querySelector('.term').focus()},
+ approve(){if(pp()){S.cleared=true;sys('Thanks. Your order is paid in full through PayPal, and we’re placing the order for your parts.');return go(2)}sys('Thanks. We’ll order your parts as soon as your bank payment clears, usually in about 4 business days.');go(2)},
+ clear(){S.cleared=true;sys('Your payment cleared. We’re placing the order for your parts.');render()},
+ order(){sys('Your parts are ordered. We expect them by '+show(local(S.d.eta))+'.');go(3)},
+ allin(){S.got=S.got.map(()=>true);A.in()},
+ in(){sys('All your parts are here. Pick your install date.');go(4)},
+ book(){if(!S.pick){S.err='Pick a date first.';return render()}S.msgs.push({f:S.d.name,t:'Booked: '+show(local(S.pick))+'.'});go(5)},
+ ready(){S.done=true;sys('Your car is done. The last payment is '+$(INSTALL)+'.');render(true)},
+ payLast(){S.last='bank';sys('Thank you. Your last payment is on its way from your bank.');go(6)},
+ finish(){S.last='hand';sys('Thank you. You’re paid in full.');go(6)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{const m=e.target.dataset.m;if(m){S.d[m]=e.target.value;if(m=='vin'&&vinOk())render()}});
+document.addEventListener('change',e=>{const t=e.target,x=t.dataset;
+ if(x.ph!==undefined&&t.files[0]){const src=URL.createObjectURL(t.files[0]);if(x.ph=='new')S.ph.push({n:'Extra photo',src});else S.ph[x.ph].src=src;render()}
+ else if(x.r){S.d.changed=x.r;render();document.querySelector(`[data-r=${x.r}]`).focus()}
+ else if(x.by)S.by=x.by;
+ else if(x.how){S.how=x.how;render();document.querySelector(`[data-how=${x.how}]`).focus()}
+ else if(x.c)S.d[x.c]=t.checked;
+ else if(x.date)S.pick=x.date;
+ else if(x.got!==undefined){S.got[x.got]=t.checked;if(S.got.every(Boolean))A.in()}
+ else if('re' in x){render();document.getElementById(t.id).focus()}});
+render();
+}
+</script></body></html>

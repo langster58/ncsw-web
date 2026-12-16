@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value Frontier — NCSW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#09080E;--blue:#0576CC;--sky:#3BA8E2;--mag:#E941BC;--hairline:#ECECEC;--smoke:#F5F5F5;--muted:#6B6B70;--tick:#8A8A8E;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:var(--ink);font-family:'Inter',-apple-system,sans-serif;display:flex;justify-content:center;padding:28px;}
+.wrap{width:980px;background:#fff;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h1{font-family:'Creato Display','Inter',sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px;line-height:1}
+.sub{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.5;max-width:680px}
+.ctrl{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-bottom:16px}
+.grp{display:flex;gap:6px;align-items:center}
+.lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.chip{font-size:13px;font-weight:500;color:var(--muted);background:#fff;border:1px solid #DDD;border-radius:6px;padding:5px 12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pr{display:flex;align-items:center;gap:8px}.pr input{width:104px;accent-color:var(--blue)}.pr .v{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);min-width:120px}
+.cw{position:relative;background:#fff;border:1px solid var(--hairline);border-radius:10px;padding:20px}
+canvas{display:block;cursor:crosshair}
+.tt{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--hairline);border-radius:8px;padding:10px 13px;font-family:'Inter',sans-serif;font-size:12px;line-height:1.6;opacity:0;transition:opacity .1s;z-index:10;white-space:nowrap;box-shadow:0 6px 24px rgba(9,8,14,.12)}
+.tt.on{opacity:1}.dn{font-weight:600;font-size:13px;color:var(--ink);margin-bottom:3px}.dd{color:var(--muted)}.dd span{color:var(--ink);font-weight:500}
+.leg{display:flex;gap:20px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline);flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dash{width:18px;height:0;border-top:2px dashed var(--blue)}
+.note{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tick);margin-top:10px;letter-spacing:.02em}
+</style></head><body><div class="wrap">
+<div class="eyebrow">Subwoofers — Value Frontier</div>
+<h1>Performance vs. price</h1>
+<p class="sub">Performance composite (Vd · RMS · Fs · BL/Mms) plotted against price. Points on the line are efficient value picks; points below it are dominated. The bend is where added spend stops buying meaningful output.</p>
+<div class="ctrl">
+  <div class="grp"><span class="lbl">Size</span><span class="chip on" data-f="sz" data-v="all">All</span><span class="chip" data-f="sz" data-v="10">10&Prime;</span><span class="chip" data-f="sz" data-v="12">12&Prime;</span><span class="chip" data-f="sz" data-v="15">15&Prime;</span><span class="chip" data-f="sz" data-v="18">18&Prime;</span></div>
+  <div class="grp"><span class="lbl">Tier</span><span class="chip on" data-f="tier" data-v="all">All</span><span class="chip" data-f="tier" data-v="entry">Entry</span><span class="chip" data-f="tier" data-v="mid">Mid</span><span class="chip" data-f="tier" data-v="upper-mid">Upper</span><span class="chip" data-f="tier" data-v="reference">Reference</span></div>
+  <div class="grp pr"><span class="lbl">Price</span><input id="pmin" type="range" min="150" max="1600" value="150" step="10"><input id="pmax" type="range" min="150" max="1600" value="1600" step="10"><span class="v" id="pv"></span></div>
+</div>
+<div class="cw"><canvas id="c"></canvas><div class="tt" id="tt"></div></div>
+<div class="leg">
+  <span class="li"><span class="dot" style="background:#0576CC"></span>On value frontier</span>
+  <span class="li"><span class="dot" style="background:rgba(9,8,14,.22)"></span>Dominated</span>
+  <span class="li"><span class="dash"></span>Efficient frontier</span>
+</div>
+<p class="note" id="note"></p></div><script>
+const R=[{"name": "Adire Audio Brahma-12", "sz": "12", "tier": "upper-mid", "price": 450, "m": 33.6, "color": "#4AADAB", "vd": 1.358, "rms": 1000.0, "fs": 24.8, "blmms": 0.075, "qts": 0.354, "vas": 52}, {"name": "Adire Audio Brahma-15", "sz": "15", "tier": "upper-mid", "price": 500, "m": 39.2, "color": "#D4A647", "vd": 2.268, "rms": 1000.0, "fs": 23.3, "blmms": 0.079, "qts": 0.519, "vas": 134}, {"name": "Adire Audio Brahma-Mk-V-10", "sz": "10", "tier": "upper-mid", "price": 600, "m": 30.0, "color": "#3B7DD8", "vd": 0.937, "rms": 1000.0, "fs": 28.95, "blmms": 0.081, "qts": 0.4, "vas": 21}, {"name": "Adire Audio Kali-15", "sz": "15", "tier": "reference", "price": 1500, "m": 44.8, "color": "#D4A647", "vd": 2.613, "rms": 3000.0, "fs": 31.51, "blmms": 0.053, "qts": 0.51, "vas": 59}, {"name": "Adire Audio Kali-18", "sz": "18", "tier": "reference", "price": 1600, "m": 55.5, "color": "#C96B30", "vd": 4.84, "rms": 3000.0, "fs": 22.87, "blmms": 0.048, "qts": 0.425, "vas": 218}, {"name": "Crescendo Audio Cartel 10\"", "sz": "10", "tier": "mid", "price": 390, "m": 34.9, "color": "#3B7DD8", "vd": 0.9, "rms": 2000.0, "fs": 32.315, "blmms": 0.087, "qts": 0.342, "vas": 14}, {"name": "Crescendo Audio Cartel 15\"", "sz": "15", "tier": "mid", "price": 440, "m": 40.2, "color": "#D4A647", "vd": 2.109, "rms": 2000.0, "fs": 30.433, "blmms": 0.061, "qts": 0.446, "vas": 63}, {"name": "Crescendo Audio Cartel 18\"", "sz": "18", "tier": "mid", "price": 460, "m": 43.1, "color": "#C96B30", "vd": 3.136, "rms": 2000.0, "fs": 27.292, "blmms": 0.049, "qts": 0.538, "vas": 158}, {"name": "Crescendo Audio Forte v2 10\"", "sz": "10", "tier": "entry", "price": 180, "m": 28.0, "color": "#3B7DD8", "vd": 0.727, "rms": 1000.0, "fs": 34.72, "blmms": 0.096, "qts": 0.387, "vas": 15}, {"name": "Crescendo Audio Forte v2 12\"", "sz": "12", "tier": "entry", "price": 189, "m": 29.8, "color": "#4AADAB", "vd": 1.115, "rms": 1000.0, "fs": 35.94, "blmms": 0.082, "qts": 0.462, "vas": 31}, {"name": "Crescendo Audio Nendo 18\"", "sz": "18", "tier": "mid", "price": 700, "m": 48.4, "color": "#C96B30", "vd": 3.497, "rms": 3000.0, "fs": 26.458, "blmms": 0.045, "qts": 0.465, "vas": 134}, {"name": "Dayton Audio HTS545HE-4", "sz": "?", "tier": "?", "price": 700, "m": 39.3, "color": "#888", "vd": 3.203, "rms": 2000.0, "fs": 26.3, "blmms": 0.057, "qts": 0.28, "vas": 179}, {"name": "Fi Car Audio HC-12", "sz": "12", "tier": "upper-mid", "price": 650, "m": 43.9, "color": "#4AADAB", "vd": 1.632, "rms": 2500.0, "fs": 33.9, "blmms": 0.1, "qts": 0.26, "vas": 25}, {"name": "Fi Car Audio HC-15", "sz": "15", "tier": "upper-mid", "price": 675, "m": 48.5, "color": "#D4A647", "vd": 2.754, "rms": 2500.0, "fs": 32.7, "blmms": 0.085, "qts": 0.3, "vas": 28}, {"name": "Fi Car Audio HC-18", "sz": "18", "tier": "upper-mid", "price": 700, "m": 51.3, "color": "#C96B30", "vd": 4.114, "rms": 2500.0, "fs": 32.3, "blmms": 0.071, "qts": 0.35, "vas": 125}, {"name": "Fi Car Audio Neo-3.5-15", "sz": "15", "tier": "reference", "price": 775, "m": 43.1, "color": "#D4A647", "vd": 2.754, "rms": 2000.0, "fs": 30.4, "blmms": 0.062, "qts": 0.43, "vas": 75}, {"name": "Fi Car Audio Neo-3.7-15", "sz": "15", "tier": "reference", "price": 875, "m": 43.8, "color": "#D4A647", "vd": 2.754, "rms": 2500.0, "fs": 33.3, "blmms": 0.058, "qts": 0.38, "vas": 61}, {"name": "Fi Car Audio Neo-3.9-12", "sz": "12", "tier": "reference", "price": 950, "m": 42.5, "color": "#4AADAB", "vd": 1.632, "rms": 2500.0, "fs": 39.5, "blmms": 0.102, "qts": 0.28, "vas": 18}, {"name": "Fi Car Audio Neo-3.9-18", "sz": "18", "tier": "upper-mid", "price": 1000, "m": 51.8, "color": "#C96B30", "vd": 4.114, "rms": 2500.0, "fs": 32.0, "blmms": 0.073, "qts": 0.33, "vas": 119}, {"name": "Fi Car Audio Neo-4.11-12", "sz": "12", "tier": "reference", "price": 1250, "m": 46.6, "color": "#4AADAB", "vd": 1.632, "rms": 4500.0, "fs": 36.1, "blmms": 0.075, "qts": 0.27, "vas": 17}, {"name": "Fi Car Audio Neo-4.11-15", "sz": "15", "tier": "reference", "price": 1275, "m": 52.8, "color": "#D4A647", "vd": 2.754, "rms": 4500.0, "fs": 33.6, "blmms": 0.068, "qts": 0.29, "vas": 49}, {"name": "Fi Car Audio Neo-4.11-18", "sz": "18", "tier": "reference", "price": 1300, "m": 56.3, "color": "#C96B30", "vd": 4.114, "rms": 4500.0, "fs": 33.4, "blmms": 0.059, "qts": 0.33, "vas": 95}, {"name": "Hybrid Audio L10SW", "sz": "10", "tier": "upper-mid", "price": 470, "m": 20.6, "color": "#3B7DD8", "vd": 0.561, "rms": 250.0, "fs": 34.0, "blmms": 0.141, "qts": 0.321, "vas": 38}, {"name": "Hybrid Audio L12SW", "sz": "12", "tier": "upper-mid", "price": 700, "m": 29.0, "color": "#4AADAB", "vd": 0.982, "rms": 500.0, "fs": 26.0, "blmms": 0.122, "qts": 0.211, "vas": 95}, {"name": "Hybrid Audio L15SW", "sz": "15", "tier": "upper-mid", "price": 900, "m": 33.9, "color": "#D4A647", "vd": 1.607, "rms": 900.0, "fs": 28.0, "blmms": 0.083, "qts": 0.301, "vas": 87}, {"name": "Pierce Audio WMD 4K 12\"", "sz": "12", "tier": "reference", "price": 900, "m": 49.7, "color": "#4AADAB", "vd": 1.817, "rms": 4000.0, "fs": 28.3, "blmms": 0.077, "qts": 0.34, "vas": 25}, {"name": "Pierce Audio Series 8K MOAB Neo 15\"", "sz": "15", "tier": "reference", "price": 1438, "m": 56.2, "color": "#D4A647", "vd": 2.34, "rms": 8000.0, "fs": 29.0, "blmms": 0.05, "qts": 0.35, "vas": 25}, {"name": "Skar Audio DDX-10", "sz": "10", "tier": "entry", "price": 178, "m": 26.5, "color": "#3B7DD8", "vd": 0.51, "rms": 1000.0, "fs": 35.8, "blmms": 0.113, "qts": 0.38, "vas": 9}, {"name": "Skar Audio EVL-10", "sz": "10", "tier": "mid", "price": 195, "m": 25.4, "color": "#3B7DD8", "vd": 0.738, "rms": 1000.0, "fs": 44.0, "blmms": 0.081, "qts": 0.59, "vas": 7}, {"name": "Skar Audio EVL-12", "sz": "12", "tier": "mid", "price": 221, "m": 34.2, "color": "#4AADAB", "vd": 1.108, "rms": 1250.0, "fs": 32.2, "blmms": 0.104, "qts": 0.42, "vas": 19}, {"name": "Skar Audio EVL-18", "sz": "18", "tier": "entry", "price": 323, "m": 35.5, "color": "#C96B30", "vd": 2.736, "rms": 1250.0, "fs": 31.2, "blmms": 0.047, "qts": 0.42, "vas": 81}, {"name": "Skar Audio SVR-15", "sz": "15", "tier": "entry", "price": 161, "m": 27.9, "color": "#D4A647", "vd": 1.283, "rms": 800.0, "fs": 33.0, "blmms": 0.063, "qts": 0.57, "vas": 75}, {"name": "Skar Audio VXF-12", "sz": "12", "tier": "mid", "price": 297, "m": 36.1, "color": "#4AADAB", "vd": 1.179, "rms": 1500.0, "fs": 32.1, "blmms": 0.1, "qts": 0.32, "vas": 35}, {"name": "Skar Audio VXF-15", "sz": "15", "tier": "mid", "price": 331, "m": 41.0, "color": "#D4A647", "vd": 2.338, "rms": 1500.0, "fs": 31.4, "blmms": 0.082, "qts": 0.36, "vas": 77}, {"name": "Sound Solutions Audio ZCON 18\"", "sz": "18", "tier": "upper-mid", "price": 550, "m": 50.9, "color": "#C96B30", "vd": 3.509, "rms": 2500.0, "fs": 31.4, "blmms": 0.074, "qts": 0.35, "vas": 139}, {"name": "Stereo Integrity HST-15", "sz": "15", "tier": "reference", "price": 1200, "m": 46.3, "color": "#D4A647", "vd": 3.24, "rms": 2000.0, "fs": 20.9, "blmms": 0.048, "qts": 0.35, "vas": 73}, {"name": "Stereo Integrity HST-18", "sz": "18", "tier": "reference", "price": 1400, "m": 45.1, "color": "#C96B30", "vd": 4.712, "rms": 2000.0, "fs": 20.49, "blmms": 0.029, "qts": 0.37, "vas": 210}, {"name": "Sundown Audio E-15 v4", "sz": "15", "tier": "entry", "price": 290, "m": 27.4, "color": "#D4A647", "vd": 1.134, "rms": 750.0, "fs": 32.2, "blmms": 0.07, "qts": 0.48, "vas": 75}, {"name": "Sundown Audio HZS-10", "sz": "10", "tier": "mid", "price": 245, "m": 23.7, "color": "#3B7DD8", "vd": 0.462, "rms": 600.0, "fs": 44.557, "blmms": 0.164, "qts": 0.492, "vas": 19}, {"name": "Sundown Audio HZS-12", "sz": "12", "tier": "mid", "price": 260, "m": 25.6, "color": "#4AADAB", "vd": 0.679, "rms": 600.0, "fs": 31.696, "blmms": 0.109, "qts": 0.516, "vas": 54}, {"name": "Sundown Audio LCS-10", "sz": "10", "tier": "entry", "price": 150, "m": 23.3, "color": "#3B7DD8", "vd": 0.462, "rms": 500.0, "fs": 34.642, "blmms": 0.144, "qts": 0.5124, "vas": 46}, {"name": "Sundown Audio LCS-12", "sz": "12", "tier": "entry", "price": 175, "m": 25.0, "color": "#4AADAB", "vd": 0.679, "rms": 500.0, "fs": 33.442, "blmms": 0.126, "qts": 0.5183, "vas": 49}, {"name": "Sundown Audio NS-10", "sz": "10", "tier": "reference", "price": 1000, "m": 38.8, "color": "#3B7DD8", "vd": 1.155, "rms": 3500.0, "fs": 43.7789, "blmms": 0.08, "qts": 0.3626, "vas": 6}, {"name": "Sundown Audio NS-15", "sz": "15", "tier": "reference", "price": 1050, "m": 47.7, "color": "#D4A647", "vd": 2.835, "rms": 3500.0, "fs": 34.7, "blmms": 0.059, "qts": 0.367, "vas": 35}, {"name": "Sundown Audio NS-18", "sz": "18", "tier": "upper-mid", "price": 1100, "m": 52.5, "color": "#C96B30", "vd": 4.235, "rms": 3000.0, "fs": 28.3677, "blmms": 0.055, "qts": 0.3841, "vas": 36}, {"name": "Sundown Audio SA-18", "sz": "18", "tier": "entry", "price": 500, "m": 36.7, "color": "#C96B30", "vd": 2.299, "rms": 1250.0, "fs": 29.051, "blmms": 0.059, "qts": 0.372, "vas": 114}, {"name": "Sundown Audio SA Classic 10", "sz": "10", "tier": "mid", "price": 330, "m": 24.5, "color": "#3B7DD8", "vd": 0.627, "rms": 750.0, "fs": 35.4, "blmms": 0.089, "qts": 0.49, "vas": 10}, {"name": "Sundown Audio SA Classic 12", "sz": "12", "tier": "mid", "price": 340, "m": 28.4, "color": "#4AADAB", "vd": 0.921, "rms": 1000.0, "fs": 33.71, "blmms": 0.077, "qts": 0.52, "vas": 21}, {"name": "Sundown Audio SA Classic 15", "sz": "15", "tier": "mid", "price": 350, "m": 31.0, "color": "#D4A647", "vd": 1.539, "rms": 1000.0, "fs": 37.8, "blmms": 0.073, "qts": 0.46, "vas": 67}, {"name": "Sundown Audio SDv4 12", "sz": "12", "tier": "?", "price": 330, "m": 24.3, "color": "#4AADAB", "vd": 0.703, "rms": 600.0, "fs": 26.0429, "blmms": 0.07, "qts": 0.5554, "vas": 64}, {"name": "Sundown Audio U-10", "sz": "10", "tier": "upper-mid", "price": 530, "m": 32.4, "color": "#3B7DD8", "vd": 0.99, "rms": 2000.0, "fs": 48.5, "blmms": 0.087, "qts": 0.47, "vas": 6}, {"name": "Sundown Audio U-12 v.1", "sz": "12", "tier": "upper-mid", "price": 550, "m": 36.2, "color": "#4AADAB", "vd": 1.455, "rms": 1500.0, "fs": 42.2, "blmms": 0.108, "qts": 0.27, "vas": 18}, {"name": "Sundown Audio U-15", "sz": "15", "tier": "upper-mid", "price": 670, "m": 43.0, "color": "#D4A647", "vd": 2.43, "rms": 2000.0, "fs": 37.9, "blmms": 0.086, "qts": 0.31, "vas": 54}, {"name": "Sundown Audio U-18", "sz": "18", "tier": "upper-mid", "price": 720, "m": 43.1, "color": "#C96B30", "vd": 3.63, "rms": 2000.0, "fs": 31.3, "blmms": 0.048, "qts": 0.51, "vas": 112}, {"name": "Sundown Audio ZV6-10", "sz": "10", "tier": "reference", "price": 960, "m": 38.0, "color": "#3B7DD8", "vd": 1.155, "rms": 3250.0, "fs": 40.46, "blmms": 0.073, "qts": 0.4187, "vas": 7}, {"name": "Sundown Audio ZV6-12", "sz": "12", "tier": "reference", "price": 980, "m": 43.5, "color": "#4AADAB", "vd": 1.698, "rms": 3250.0, "fs": 32.8874, "blmms": 0.069, "qts": 0.358, "vas": 16}, {"name": "Sundown Audio ZV6-15", "sz": "15", "tier": "reference", "price": 1050, "m": 49.4, "color": "#D4A647", "vd": 2.835, "rms": 3250.0, "fs": 28.8429, "blmms": 0.06, "qts": 0.4489, "vas": 47}, {"name": "Sundown Audio ZV6-18", "sz": "18", "tier": "reference", "price": 1150, "m": 53.3, "color": "#C96B30", "vd": 4.235, "rms": 3250.0, "fs": 24.123, "blmms": 0.046, "qts": 0.397, "vas": 116}],YLAB="Impact score",YUNIT="";
+const INK='#09080E',BLUE='#0576CC',MAG='#E941BC',GRID='#ECECEC',TICK='#8A8A8E',AXIS='#6B6B70';
+let fSz='all',fTier='all',pLo=150,pHi=1600,hover=-1;
+const c=document.getElementById('c'),x=c.getContext('2d'),dpr=devicePixelRatio||1,W=940,H=540;
+c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.scale(dpr,dpr);
+const pad={top:20,right:30,bottom:50,left:60},pW=W-pad.left-pad.right,pH=H-pad.top-pad.bottom;
+const hexA=(h,a)=>{const m=parseInt(h.slice(1),16);return'rgba('+((m>>16)&255)+','+((m>>8)&255)+','+(m&255)+','+a+')';};
+let V=[],fr=[],X,Y;
+function vis(r){return(fSz==='all'||r.sz===fSz)&&(fTier==='all'||r.tier===fTier)&&r.price>=pLo&&r.price<=pHi&&r.m!=null;}
+function recompute(){
+  V=R.filter(vis);if(!V.length)return;
+  const ps=V.map(r=>r.price),ms=V.map(r=>r.m);
+  const pMn=Math.max(0,Math.min(...ps)-60),pMx=Math.max(...ps)+100;
+  const mMn=Math.floor(Math.min(...ms)-2),mMx=Math.ceil(Math.max(...ms)+2);
+  X=p=>pad.left+((p-pMn)/(pMx-pMn))*pW;Y=v=>pad.top+pH-((v-mMn)/(mMx-mMn))*pH;
+  window._r={pMn,pMx,mMn,mMx};
+  fr=V.filter(r=>!V.some(q=>q!==r&&q.price<=r.price&&q.m>=r.m&&(q.price<r.price||q.m>r.m))).sort((a,b)=>a.price-b.price);
+  V.forEach(r=>r.on=fr.includes(r));
+}
+function draw(){
+  x.clearRect(0,0,W,H);if(!window._r||!V.length)return;
+  const{pMn,pMx,mMn,mMx}=window._r;
+  x.strokeStyle=GRID;x.lineWidth=1;x.font="11px 'IBM Plex Mono', monospace";
+  const ps=pMx-pMn,pst=ps>1200?200:ps>600?100:50;
+  for(let p=Math.ceil(pMn/pst)*pst;p<=pMx;p+=pst){const px=X(p);x.beginPath();x.moveTo(px,pad.top);x.lineTo(px,pad.top+pH);x.stroke();x.fillStyle=TICK;x.textAlign='center';x.fillText('$'+p,px,pad.top+pH+18);}
+  const ms=mMx-mMn,mst=Math.max(2,Math.round(ms/8));
+  for(let v=Math.ceil(mMn/mst)*mst;v<=mMx;v+=mst){const py=Y(v);x.beginPath();x.moveTo(pad.left,py);x.lineTo(pad.left+pW,py);x.stroke();x.fillStyle=TICK;x.textAlign='right';x.fillText(v,pad.left-8,py+4);}
+  x.fillStyle=AXIS;x.font="11px 'IBM Plex Mono', monospace";x.textAlign='center';
+  x.fillText('PRICE',pad.left+pW/2,H-8);
+  x.save();x.translate(15,pad.top+pH/2);x.rotate(-Math.PI/2);x.fillText('IMPACT SCORE',0,0);x.restore();
+  if(fr.length){x.beginPath();fr.forEach((r,i)=>i?x.lineTo(X(r.price),Y(r.m)):x.moveTo(X(r.price),Y(r.m)));x.strokeStyle=BLUE;x.lineWidth=1.5;x.setLineDash([4,4]);x.stroke();x.setLineDash([]);}
+  V.forEach((r,i)=>{if(i===hover)return;const px=X(r.price),py=Y(r.m);x.beginPath();x.arc(px,py,r.on?5.5:4,0,7);x.fillStyle=r.on?BLUE:hexA(INK,.22);x.fill();if(r.on){x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();}});
+  if(hover>=0){const r=V[hover];x.beginPath();x.arc(X(r.price),Y(r.m),7,0,7);x.fillStyle=MAG;x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();}
+  document.getElementById('note').textContent=V.length+' DRIVERS · '+fr.length+' ON THE EFFICIENT FRONTIER';
+}
+function redraw(){recompute();hover=-1;draw();}
+const tt=document.getElementById('tt');
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=-1,bd=20;
+  V.forEach((row,i)=>{const d=Math.hypot(mx-X(row.price),my-Y(row.m));if(d<bd){bd=d;best=i;}});
+  if(best!==hover){hover=best;draw();}
+  if(best>=0){const d=V[best];
+    let tip='<div class="dn">'+d.name+(d.sz&&d.sz!='?'?' ('+d.sz+'")':'')+' · '+d.tier+'</div>';
+    tip+='<div class="dd">'+YLAB+' <span>'+d.m+YUNIT+'</span> · $'+d.price+' · '+(d.on?'<span>on frontier</span>':'dominated')+'</div>';
+    tip+='<div class="dd">Vd <span>'+(d.vd||'-')+'L</span>';
+    if(d.rms)tip+=' · RMS <span>'+d.rms+'W</span>';
+    tip+=' · Fs <span>'+(d.fs||'-')+'Hz</span> · BL/Mms <span>'+(d.blmms||'-')+'</span></div>';
+    if(d.qts)tip+='<div class="dd">Qts <span>'+d.qts+'</span>'+(d.vas?' · Vas <span>'+d.vas+'L</span>':'')+'</div>';
+    tt.innerHTML=tip;tt.classList.add('on');
+    let tx=mx+16;if(tx+320>W)tx=mx-330;let ty=my-44;if(ty<0)ty=my+16;
+    tt.style.left=tx+'px';tt.style.top=ty+'px';
+  }else tt.classList.remove('on');
+});
+c.addEventListener('mouseleave',()=>{hover=-1;tt.classList.remove('on');draw();});
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  const f=ch.dataset.f,v=ch.dataset.v;document.querySelectorAll('.chip[data-f="'+f+'"]').forEach(o=>o.classList.remove('on'));ch.classList.add('on');
+  if(f==='sz')fSz=v;else fTier=v;redraw();
+}));
+const pm=document.getElementById('pmin'),pmx=document.getElementById('pmax'),pv=document.getElementById('pv');
+function pu(){pLo=Math.min(+pm.value,+pmx.value);pHi=Math.max(+pm.value,+pmx.value);pv.textContent='$'+pLo+'–$'+pHi;redraw();}
+pm.addEventListener('input',pu);pmx.addEventListener('input',pu);pu();
+window.addEventListener('load',redraw);if(document.fonts&&document.fonts.ready){document.fonts.ready.then(redraw);}
+</script></body></html>

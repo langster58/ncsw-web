@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NCSW — Packages PLP (sidebar filters)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* ---- Local brand fonts. SF Pro/SF Mono are Apple-licensed — mockup use only ---- */
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;font-style:normal;font-display:swap;}
+
+  :root{
+    --font-display:'Creato Display',sans-serif;
+    --font-text:'SF Pro Text','Inter',-apple-system,sans-serif;
+    --font-mono:'SF Mono','IBM Plex Mono',ui-monospace,monospace;
+    --ink:#16181d; --ink-2:#5b6270; --ink-3:#8b92a1;
+    --line:#e7e9ee; --line-strong:#d3d7e0;
+    --bg:#fff; --bg-zebra:#fafbfc; --bg-hover:#f3f6fb;
+    --accent:#2563eb; --accent-soft:#eaf1ff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{font-family:var(--font-text);color:var(--ink);background:#f4f5f7;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45;}
+  .page{max-width:1380px;margin:0 auto;padding:28px 28px 60px;}
+
+  .crumb{font-family:var(--font-mono);font-size-adjust:0.526;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;}
+  h1{font-family:var(--font-display);font-weight:700;font-size:30px;letter-spacing:-.01em;margin:0 0 4px;}
+  .sub{color:var(--ink-2);font-size:15px;margin:0 0 22px;}
+  .sub b{color:var(--ink);font-weight:600;}
+
+  /* ---- two-column shell ---- */
+  .shell{display:grid;grid-template-columns:264px 1fr;gap:20px;align-items:start;}
+
+  /* ---- filter rail ---- */
+  .rail{
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    position:sticky;top:20px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.04);overflow:hidden;
+  }
+  .rail-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .rail-head .t{font-size:11px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--ink);}
+  .rail-head .reset{font-size:11.5px;font-weight:600;color:var(--accent);background:none;border:none;cursor:pointer;padding:2px;}
+  .rail-body{overflow-y:auto;padding:4px 0 8px;}
+
+  .group{border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:none;}
+  .group-head{
+    padding:13px 16px 9px;
+    font-family:var(--font-mono);font-size-adjust:0.526;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  }
+  .opts{padding:0 8px 10px;}
+
+  .opt{
+    display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;
+    font-size:13.5px;color:var(--ink-2);position:relative;
+  }
+  .opt:hover{background:var(--bg-hover);}
+  .opt input{position:absolute;opacity:0;pointer-events:none;}
+  .opt .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line-strong);flex:0 0 auto;transition:.12s;}
+  .opt .lbl{flex:1;}
+  .opt .cnt{font-family:var(--font-mono);font-size-adjust:0.526;font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink-3);}
+  .opt.pick .lbl{color:var(--accent);font-weight:600;}      /* NCSW pick option styling */
+  .opt input:checked ~ .dot{border-color:var(--accent);box-shadow:inset 0 0 0 4px var(--accent);}
+  .opt:has(input:checked) .lbl{color:var(--ink);font-weight:600;}
+  .opt.pick:has(input:checked) .lbl{color:var(--accent);}
+
+  /* search + scroll for big lists */
+  .search{margin:0 8px 8px;position:relative;}
+  .search input{width:100%;font-family:var(--font-text);font-size:13px;padding:7px 10px 7px 28px;border:1px solid var(--line-strong);border-radius:8px;outline:none;}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .search .mag{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:12px;}
+  .scrolllist{max-height:200px;overflow-y:auto;}
+
+  /* ---- unified scrollbars: light-grey track, darker-grey thumb ---- */
+  .rail-body,.scrolllist,.scroll{scrollbar-width:thin;scrollbar-color:#aeb4c0 #eef0f3;scrollbar-gutter:stable;}
+  .rail-body::-webkit-scrollbar,.scrolllist::-webkit-scrollbar,.scroll::-webkit-scrollbar{width:12px;height:12px;}
+  .rail-body::-webkit-scrollbar-track,.scrolllist::-webkit-scrollbar-track,.scroll::-webkit-scrollbar-track{background:#eef0f3;}
+  .rail-body::-webkit-scrollbar-thumb,.scrolllist::-webkit-scrollbar-thumb,.scroll::-webkit-scrollbar-thumb{
+    background:#aeb4c0;border-radius:999px;border:3px solid #eef0f3;background-clip:padding-box;}
+  .rail-body::-webkit-scrollbar-thumb:hover,.scrolllist::-webkit-scrollbar-thumb:hover,.scroll::-webkit-scrollbar-thumb:hover{background:#969db0;background-clip:padding-box;}
+
+  /* ---- table panel (same as desktop table mockup) ---- */
+  .panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.04);}
+  table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;}
+
+  /* header lives OUTSIDE the scroll area; it reserves a matching (invisible)
+     gutter so its columns align with the scrolled body */
+  .thead{overflow-y:scroll;scrollbar-gutter:stable;background:#fff;border-bottom:1px solid var(--line-strong);
+    scrollbar-width:thin;scrollbar-color:transparent transparent;}
+  .thead::-webkit-scrollbar{width:11px;height:0;}
+  .thead::-webkit-scrollbar-thumb,.thead::-webkit-scrollbar-track{background:transparent;}
+
+  .scroll{max-height:calc(100vh - 150px);overflow-y:auto;}
+
+  thead th{background:#fff;font-family:var(--font-mono);font-size-adjust:0.526;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:left;white-space:nowrap;padding:13px 18px;border-bottom:none;user-select:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;}
+  thead th.num{text-align:right;} thead th.plain{cursor:default;}
+  thead th .arrow{display:inline-block;margin-left:5px;color:var(--accent);opacity:0;vertical-align:middle;transition:opacity .12s,transform .12s;}
+  thead th[aria-sort] .arrow,thead th:hover .arrow{opacity:.4;}
+  thead th[aria-sort="ascending"] .arrow,thead th[aria-sort="descending"] .arrow{opacity:1;}
+  thead th[aria-sort="ascending"] .arrow{transform:rotate(180deg);}
+  tbody td{padding:13px 18px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px;}
+  tbody tr:nth-child(even) td{background:var(--bg-zebra);}
+  tbody tr:hover td{background:var(--bg-hover);}
+  tbody tr:last-child td{border-bottom:none;}
+  .pri{font-weight:600;color:var(--ink);line-height:1.25;}
+  .meta{color:var(--ink-2);font-size:12.5px;margin-top:2px;}
+  .tier{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);}
+  .tier .topo{display:block;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-3);font-size:12px;margin-top:3px;}
+  .size{font-family:var(--font-text);font-size:12px;color:var(--ink-3);margin-left:6px;font-variant-numeric:tabular-nums;}
+  .adder{font-family:var(--font-text);font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:12px;}
+  .price{font-family:var(--font-text);font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;white-space:nowrap;}
+  td.num{text-align:right;}
+  .go{text-align:right;width:44px;}
+  .go a{display:inline-flex;text-decoration:none;color:var(--accent);font-size:16px;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="crumb">NCSW Packages</div>
+  <h1>2023 Lexus RX <span style="color:var(--ink-3);font-weight:500;">· F Sport</span></h1>
+  <p class="sub">Every system below is engineered and priced for this exact car. <b>Choose your bass tier — the rest is already decided.</b></p>
+
+  <div class="shell">
+
+    <!-- ============ FILTER RAIL ============ -->
+    <aside class="rail">
+      <div class="rail-head"><span class="t">Filters</span><button class="reset" id="reset">Reset</button></div>
+      <div class="rail-body" id="rail"></div>
+    </aside>
+
+    <!-- ============ TABLE ============ -->
+    <div class="panel">
+      <div class="thead">
+        <table>
+          <colgroup>
+            <col style="width:128px"><col><col style="width:188px"><col style="width:188px"><col style="width:132px"><col style="width:56px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th data-key="tier">Tier <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></th>
+              <th data-key="sub">Subwoofer <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></th>
+              <th class="plain">Front stage</th>
+              <th class="plain">Signal proc.</th>
+              <th class="num" data-key="price" aria-sort="ascending">Installed <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></th>
+              <th class="plain"></th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+      <div class="scroll">
+        <table id="plp">
+          <colgroup>
+            <col style="width:128px"><col><col style="width:188px"><col style="width:188px"><col style="width:132px"><col style="width:56px">
+          </colgroup>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ---------------- FILTER MODEL ----------------
+   Each group is single-select (matches the parametric "one pick per config" model).
+   `pick:true` marks NCSW's curated default (rendered in accent + selected).         */
+const groups = [
+  {key:"tier", label:"Tier", opts:[
+    {v:"All",cnt:42,sel:true},{v:"Entry",cnt:18},{v:"Mid",cnt:11},{v:"Upper",cnt:8},{v:"Reference",cnt:5}]},
+  {key:"topology", label:"Topology", opts:[
+    {v:"Both",cnt:42,sel:true},{v:"2-way",cnt:19},{v:"2-way + front sub",cnt:23}]},
+  {key:"signal", label:"Input Signal", opts:[
+    {v:"NCSW Pick",pick:true,sel:true},{v:"High-level (factory)",cnt:42},{v:"Optical (phone)",cnt:31},{v:"USB (phone)",cnt:31},{v:"Coaxial / SPDIF",cnt:22}]},
+  {key:"set", label:"Component Set", opts:[
+    {v:"NCSW Pick",pick:true,sel:true},{v:"SEAS + MB6",cnt:42},{v:"Hybrid Audio Mirus",cnt:28},{v:"Crescendo PWX",cnt:24},{v:"Audiofrog GB",cnt:14}]},
+  {key:"camp", label:"Component Amp", opts:[
+    {v:"NCSW Pick",pick:true,sel:true},{v:"Helix MINI",cnt:24},{v:"Helix DSP.3",cnt:18},{v:"Helix Amplify 206",cnt:21},{v:"Zapco ST-4X",cnt:12}]},
+  {key:"sub", label:"Subwoofer", search:true, opts:[
+    {v:"NCSW Pick",pick:true,sel:true},
+    {v:"Crescendo Forte v2 10",cnt:6},{v:"Crescendo Forte v2 12",cnt:7},{v:"Crescendo Forte v2 15",cnt:4},
+    {v:"Sundown SA Classic 10",cnt:5},{v:"Sundown SA Classic 12",cnt:6},{v:"Sundown SA Classic 15",cnt:4},
+    {v:"Sundown ZV6-12",cnt:5},{v:"Sundown ZV6-15",cnt:3},{v:"Sundown ZV6-18",cnt:2},
+    {v:"Fi Car Audio HC 10",cnt:4},{v:"Fi Car Audio HC 12",cnt:6},{v:"Fi Car Audio HC-12",cnt:5},{v:"Fi Car Audio HC-15",cnt:3},
+    {v:"NVX VCW102v3",cnt:3},{v:"NVX VCW122v3",cnt:4},{v:"NVX VCW152v3",cnt:2},
+    {v:"Adire Kali 15",cnt:2},{v:"Adire Kali 18",cnt:1},
+    {v:"JL Audio 12W7AE",cnt:3},{v:"DD Audio 712",cnt:3},{v:"Skar EVL-12",cnt:4}]},
+  {key:"samp", label:"Sub Amp", opts:[
+    {v:"NCSW Pick",pick:true,sel:true},{v:"Helix Amplify 206",cnt:21},{v:"Helix DSP Ultra",cnt:9},{v:"Sundown SAE-1000",cnt:14},{v:"Crescendo BC2000",cnt:11},{v:"Zapco Z-150.4",cnt:8}]},
+  {key:"subcount", label:"Sub Count", opts:[
+    {v:"All",cnt:42,sel:true},{v:"Single",cnt:33},{v:"Dual",cnt:9}]},
+  {key:"subsize", label:"Sub Size", opts:[
+    {v:"All",cnt:42,sel:true},{v:'10"',cnt:11},{v:'12"',cnt:21},{v:'15"',cnt:8},{v:'18"',cnt:2}]},
+  {key:"price", label:"Price Range", opts:[
+    {v:"All",cnt:42,sel:true},{v:"Under $2,000",cnt:14},{v:"$2,000–$3,000",cnt:16},{v:"$3,000–$4,000",cnt:7},{v:"$4,000+",cnt:5}]},
+];
+
+function optRow(g,o){
+  const id = g.key+"-"+o.v.replace(/\W+/g,"");
+  return `<label class="opt ${o.pick?'pick':''}" data-name="${o.v.toLowerCase()}">
+      <input type="radio" name="${g.key}" ${o.sel?'checked':''}>
+      <span class="dot"></span>
+      <span class="lbl">${o.v}</span>
+      ${o.cnt!=null?`<span class="cnt">${o.cnt}</span>`:``}
+    </label>`;
+}
+function groupBlock(g){
+  const list = g.opts.map(o=>optRow(g,o)).join("");
+  const inner = g.search
+    ? `<div class="search"><span class="mag">⌕</span><input placeholder="Search subwoofers…" data-search="${g.key}"></div>
+       <div class="scrolllist" data-list="${g.key}">${list}</div>`
+    : list;
+  return `<div class="group" data-group="${g.key}">
+      <div class="group-head">${g.label}</div>
+      <div class="opts">${inner}</div>
+    </div>`;
+}
+document.getElementById("rail").innerHTML = groups.map(groupBlock).join("");
+
+/* live search within the subwoofer list */
+document.querySelectorAll("[data-search]").forEach(inp=>{
+  inp.addEventListener("input",e=>{
+    const q=e.target.value.toLowerCase();
+    document.querySelectorAll(`[data-list="${e.target.dataset.search}"] .opt`).forEach(opt=>{
+      const keep = opt.classList.contains("pick") || opt.dataset.name.includes(q);
+      opt.style.display = keep?"":"none";
+    });
+  });
+});
+/* reset */
+document.getElementById("reset").addEventListener("click",()=>{
+  groups.forEach(g=>{
+    const def = g.opts.find(o=>o.sel);
+    const r=document.querySelector(`input[name="${g.key}"]`);
+    document.querySelectorAll(`input[name="${g.key}"]`).forEach((el,i)=>{el.checked = g.opts[i].sel===true;});
+  });
+});
+
+/* ---------------- TABLE (sortable, same data as table mockup) ---------------- */
+const TIER_ORDER={Entry:0,Mid:1,Upper:2,Reference:3};
+const rows=[
+  {tier:"Entry",topo:"2-way + front sub",sub:"Crescendo Forte v2 12",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix MINI",procnote:"Auto-EQ",procprice:"$599",price:1690},
+  {tier:"Mid",topo:"2-way + front sub",sub:"Sundown SA Classic 12",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix MINI",procnote:"Auto-EQ",procprice:"$599",price:1990},
+  {tier:"Upper",topo:"2-way + front sub",sub:"Fi Car Audio HC-12",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix MINI",procnote:"Auto-EQ",procprice:"$599",price:2790},
+  {tier:"Reference",topo:"2-way + front sub",sub:"Sundown ZV6-12",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:4490},
+  {tier:"Entry",topo:"2-way",sub:"Crescendo Forte v2 10",size:'10"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix MINI",procnote:"Auto-EQ",procprice:"$599",price:1819},
+  {tier:"Entry",topo:"2-way",sub:"Fi Car Audio HC 12",size:'12"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix DSP.3",procnote:"Auto-EQ",procprice:"$749",price:1840},
+  {tier:"Entry",topo:"2-way",sub:"Crescendo Forte v2 10",size:'10"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:1860},
+  {tier:"Entry",topo:"2-way + front sub",sub:"Crescendo Forte v2 12",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix MINI",procnote:"Auto-EQ",procprice:"$599",price:2000},
+  {tier:"Mid",topo:"2-way",sub:"Sundown SA Classic 10",size:'10"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix DSP.3",procnote:"Auto-EQ",procprice:"$749",price:2120},
+  {tier:"Upper",topo:"2-way",sub:"Fi Car Audio HC 12",size:'12"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:2640},
+  {tier:"Mid",topo:"2-way + front sub",sub:"Sundown SA Classic 12 D2",size:'12"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:2510},
+  {tier:"Reference",topo:"2-way",sub:"Sundown ZV6-12",size:'12"',subnote:"",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:3990},
+  {tier:"Upper",topo:"2-way + front sub",sub:"Fi Car Audio HC-15",size:'15"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix Amplify 206",procnote:"DSP amp",procprice:"$899",price:3180},
+  {tier:"Reference",topo:"2-way + front sub",sub:"Sundown ZV6-15",size:'15"',subnote:"+ Stevens MB-8 front sub",front:"Stevens + SEAS MB6",proc:"Helix DSP Ultra",procnote:"DSP amp",procprice:"$1,099",price:5290},
+];
+const fmt=n=>"$"+n.toLocaleString("en-US");
+let sortKey="price",sortDir=1;
+function render(){
+  rows.sort((a,b)=>{let av,bv;
+    if(sortKey==="tier"){av=TIER_ORDER[a.tier];bv=TIER_ORDER[b.tier];if(av===bv){av=a.price;bv=b.price;}}
+    else if(sortKey==="price"){av=a.price;bv=b.price;}
+    else{av=a[sortKey].toLowerCase();bv=b[sortKey].toLowerCase();}
+    return av<bv?-sortDir:av>bv?sortDir:0;});
+  document.querySelector("#plp tbody").innerHTML=rows.map(r=>`
+    <tr>
+      <td><span class="tier">${r.tier}<span class="topo">${r.topo}</span></span></td>
+      <td><div class="pri">${r.sub}<span class="size">${r.size}</span></div>${r.subnote?`<div class="meta">${r.subnote}</div>`:``}</td>
+      <td><div class="pri" style="font-weight:500">${r.front}</div></td>
+      <td><div class="pri" style="font-weight:500">${r.proc}</div><div class="meta">${r.procnote} · <span class="adder">${r.procprice}</span></div></td>
+      <td class="num"><span class="price">${fmt(r.price)}</span></td>
+      <td class="go"><a href="#" title="View package">→</a></td>
+    </tr>`).join("");
+  document.querySelectorAll("thead th[data-key]").forEach(th=>{
+    th.removeAttribute("aria-sort");
+    if(th.dataset.key===sortKey)th.setAttribute("aria-sort",sortDir===1?"ascending":"descending");
+  });
+}
+document.querySelectorAll("thead th[data-key]").forEach(th=>{
+  th.addEventListener("click",()=>{const k=th.dataset.key;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1;}render();});
+});
+render();
+</script>
+</body>
+</html>

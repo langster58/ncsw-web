@@ -1,0 +1,130 @@
+/* ============================================================
+   NorthCoast SoundWorks — Foundations (trimmed for homepage)
+   Tokens + @font-face, derived from the published design system.
+   Only the weights actually used here are self-hosted.
+   ============================================================ */
+
+/* ---------- Creato Display (display / headlines) ---------- */
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-Light_300.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-Regular_400.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-Medium_500.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-Bold_700.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-ExtraBold_800.otf") format("opentype"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Creato Display"; src: url("../fonts/CreatoDisplay-Black_900.otf") format("opentype"); font-weight: 900; font-style: normal; font-display: swap; }
+
+/* ---------- Inter (body / UI) ---------- */
+@font-face { font-family: "Inter"; src: url("../fonts/Inter_18pt-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter_18pt-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter_18pt-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter_18pt-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+
+/* ---------- IBM Plex Mono (eyebrows / instrument labels) ---------- */
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/IBMPlexMono-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+
+:root {
+  /* ---------- Brand color (raw) ---------- */
+  --ncsw-ink:        #09080e;
+  --ncsw-black:      #000000;
+  --ncsw-graphite:   #131212;
+  --ncsw-gray:       #656565;
+  --ncsw-gray-soft:  #6e6e6e;
+  --ncsw-line:       #ececec;
+  --ncsw-shape:      #f5f5f5;
+  --ncsw-white:      #ffffff;
+
+  --ncsw-primary:      #0576cc;
+  --ncsw-sky:          #3ba8e2;
+  --ncsw-primary-tint: #e941bc;
+
+  /* ---------- Semantic color ---------- */
+  --fg-1: var(--ncsw-ink);
+  --fg-2: var(--ncsw-gray);
+  --fg-on-dark: var(--ncsw-white);
+  --bg-1: var(--ncsw-white);
+  --bg-2: var(--ncsw-shape);
+  --bg-dark: var(--ncsw-black);
+  --border: var(--ncsw-line);
+
+  /* Accent — themable. Default homepage stance: restrained monochrome with
+     signal-blue reserved for data + primary action. The Tweaks panel can
+     flip --accent to ink for a pure-monochrome read. --data stays blue so
+     the value-frontier viz never goes colorless. */
+  --accent:     var(--ncsw-primary);
+  --accent-2:   var(--ncsw-ink);
+  --accent-sky: var(--ncsw-sky);
+  --data:       var(--ncsw-primary);
+  --focus-ring: #0576cc;
+
+  /* ---------- Type families (three roles) ----------
+     display = Creato Display — hero + largest section headings ONLY.
+     body    = Inter — text + all UI, smaller headings, technical labels.
+     mono    = IBM Plex Mono — measured data only (prices, counts, specs, coords). */
+  --font-display: "Creato Display", Arial, sans-serif;
+  --font-body:    "Inter", -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+
+  /* ---------- Weights ---------- */
+  --w-light: 300; --w-regular: 400; --w-medium: 500; --w-semibold: 600;
+  --w-bold: 700; --w-extrabold: 800; --w-black: 900;
+
+  /* ---------- Type scale ----------
+     Display tier (Creato): h1 hero, h2 section. Text tier (Inter): h3–h6. */
+  --fs-h1: 116px;  --ls-h1: -3.5px;   --lh-h1: 98%;
+  --fs-h2: 56px;   --ls-h2: -1.6px;   --lh-h2: 104%;
+  --fs-h3: 30px;   --ls-h3: -.6px;    --lh-h3: 112%;
+  --fs-h4: 22px;   --ls-h4: -.3px;    --lh-h4: 120%;
+  --fs-h5: 18px;   --ls-h5: -.2px;    --lh-h5: 130%;
+  --fs-h6: 15px;   --ls-h6: 0px;      --lh-h6: 140%;
+  --fs-body: 16px; --lh-body: 160%;
+  --fs-small: 14px;
+
+  /* ---------- Spacing scale ---------- */
+  --space-none: 0px; --space-xxs: 10px; --space-xs: 16px; --space-s: 20px;
+  --space-m: 24px; --space-l: 36px; --space-xl: 40px; --space-xxl: 50px;
+  --space-section: 60px; --section-top: 140px; --section-bottom: 65px;
+
+  /* ---------- Radii ---------- */
+  --radius-none: 0px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+  --radius-xl: 20px; --radius-pill: 100px;
+
+  --hairline: 1px solid var(--border);
+
+  /* ---------- Motion ---------- */
+  --ease: ease-in-out; --dur-fast: .3s; --dur-med: .4s;
+
+  --shadow-none: none;
+  --shadow-soft: 0 2.6px 6.5px rgba(0,40,54,.05), 0 3.9px 6.1px rgba(0,0,0,.06);
+}
+
+/* ============================================================
+   Page transitions — native cross-document View Transitions.
+   The browser animates the OLD page out and the NEW page in on EVERY
+   navigation, INCLUDING the Back/Forward buttons. A JS click-intercept
+   cannot animate the outgoing page on Back (there is no click and the
+   browser owns the traversal), which is why the fade-out never played
+   there. Handing the animation to the browser fixes that.
+
+   Exact Webflow values (page-fade scale-in) — move + scale + fade:
+     enter: translateY 150px -> 0, scale Y 1.004 -> 1, opacity 0 -> 1;
+            0.3s delay, 0.7s, In Out Quint.
+     exit : the same values animating OUT (enter reversed), so the two match.
+   First DIRECT load has no inbound transition, so it plays the same enter
+   via .first-load (set by the small inline script in each page's <head>).
+   Unsupported browsers (e.g. Firefox) just navigate; nothing breaks.
+   ============================================================ */
+@view-transition { navigation: auto; }
+
+@keyframes pt-in  { from { opacity: 0; transform: translateY(150px) scale(1, 1.004); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes pt-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(150px) scale(1, 1.004); } }
+
+/* Exit = the enter, reversed (animate OUT): same move 150px, scale Y 1.004,
+   opacity, 0.7s, In Out Quint, 0.3s delay — so the two match exactly. */
+::view-transition-old(root)            { animation: pt-out .7s cubic-bezier(.83, 0, .17, 1) .3s both; }
+::view-transition-new(root),
+html.first-load body                   { animation: pt-in  .7s cubic-bezier(.83, 0, .17, 1) .3s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root), html.first-load body { animation: none; }
+}

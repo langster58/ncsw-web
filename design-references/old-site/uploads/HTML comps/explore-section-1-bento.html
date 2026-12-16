@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCSW — Section Exploration 1: Editorial Bento</title>
+<style>
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;}
+
+  :root{
+    --ink:#09080E; --body:#46484f; --muted:#8a8d96;
+    --accent:#0576CC; --line:#ECECEC; --smoke:#F7F7F8;
+    --display:'Creato Display',sans-serif; --text:'SF Pro Text',-apple-system,sans-serif; --mono:'SF Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#dedfe1;font-family:var(--text);color:var(--body);-webkit-font-smoothing:antialiased;padding:48px 24px;}
+  .page{max-width:1120px;margin:0 auto;background:#fff;padding:80px 48px 88px;border-radius:18px;}
+
+  .eyebrow{font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:22px;height:1.5px;background:var(--accent);}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;margin:22px 0 40px;}
+  h2{font-family:var(--display);font-weight:800;font-size:clamp(2.3rem,4.6vw,3.3rem);line-height:1.03;letter-spacing:-.02em;color:var(--ink);max-width:13ch;}
+  .head .lead{font-size:1.0rem;line-height:1.6;color:var(--body);max-width:44ch;}
+  .head .all{font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);white-space:nowrap;text-decoration:none;}
+
+  .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:198px;gap:14px;
+    grid-template-areas:
+      "ov ov sub cs"
+      "ov ov sub sig"
+      "fs mca mca mono"
+      "fs enc enc mono";}
+  .card{grid-area:auto;position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:box-shadow .18s ease-out,border-color .18s,transform .18s;}
+  .card:hover{border-color:#d6d7da;box-shadow:0 14px 34px rgba(9,8,14,0.10);transform:translateY(-2px);}
+  .ph{flex:1;min-height:0;background:radial-gradient(120% 90% at 70% 20%, #2a2d34 0%, #14161b 55%, #0a0b0f 100%);position:relative;}
+  .ph span{position:absolute;left:16px;bottom:13px;font-family:var(--mono);font-size-adjust:0.526;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7a8088;}
+  .meta{padding:15px 18px 18px;}
+  .num{font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:600;color:var(--accent);}
+  .ttl{font-family:var(--text);font-weight:600;font-size:17px;line-height:1.1;color:var(--ink);margin:8px 0 6px;}
+  .desc{font-size:13px;line-height:1.5;color:var(--body);}
+  .go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--mono);font-size-adjust:0.526;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);}
+  .card:hover .go{color:var(--accent);}
+  .go svg{transition:transform .2s;}
+  .card:hover .go svg{transform:translateX(4px);}
+  .go.prog{color:var(--muted);}
+
+  .ov{grid-area:ov;}
+  .ov .meta{padding:24px 26px 26px;}
+  .ov .ttl{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.0;letter-spacing:-.015em;margin:10px 0 8px;}
+  .ov .desc{font-size:14.5px;max-width:42ch;}
+  .ov .num{font-size:12px;}
+  .sub{grid-area:sub;} .cs{grid-area:cs;} .sig{grid-area:sig;}
+  .fs{grid-area:fs;} .mca{grid-area:mca;} .mono-c{grid-area:mono;} .enc{grid-area:enc;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="eyebrow">03 / Our Methodology</div>
+  <div class="head">
+    <h2>Good sound is measurable.</h2>
+    <p class="lead">We did the math on every automotive component worth installing. Each card opens the analysis behind one link in the chain.</p>
+    <a class="all" href="#">All charts →</a>
+  </div>
+
+  <div class="bento">
+    <a class="card ov" href="#">
+      <div class="ph"><span>Install gallery</span></div>
+      <div class="meta"><div class="num">OVERVIEW</div><div class="ttl">What every package contains</div>
+        <div class="desc">Six links from phone to enclosure. One is ranked across the whole market; the rest are matched to the tier it sets.</div>
+        <span class="go">Explore the chain <svg width="16" height="10"><path d="M0 5h13M9 1l4 4-4 4" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span></div>
+    </a>
+    <a class="card sub" href="#"><div class="ph"><span>Subwoofer</span></div>
+      <div class="meta"><div class="num">03</div><div class="ttl">Subwoofers</div><div class="desc">Every subwoofer ranked on output per dollar: sealed, ported, and infinite-baffle.</div>
+      <span class="go">View charts <svg width="16" height="10"><path d="M0 5h13M9 1l4 4-4 4" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span></div></a>
+    <a class="card cs" href="#"><div class="ph"><span>Component sets</span></div>
+      <div class="meta"><div class="num">02</div><div class="ttl">Component Sets</div><div class="desc">Front-stage driver sets scored on measured performance against price.</div></div></a>
+    <a class="card sig" href="#"><div class="ph"><span>Signal</span></div>
+      <div class="meta"><div class="num">01</div><div class="ttl">Signal Processors</div><div class="desc">How a DSP corrects the cabin to a target curve.</div></div></a>
+    <a class="card fs" href="#"><div class="ph"><span>Front sub</span></div>
+      <div class="meta"><div class="num">04</div><div class="ttl">Front Subs</div><div class="desc">The midbass driver that lets a three-way front stage keep up with the sub.</div>
+      <span class="go prog">In progress <svg width="16" height="10"><path d="M0 5h13M9 1l4 4-4 4" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span></div></a>
+    <a class="card mca" href="#"><div class="ph"><span>Multi-channel amp</span></div>
+      <div class="meta"><div class="num">05</div><div class="ttl">Multi Channel Amplifiers</div><div class="desc">Channel amps for the front stage, on price per clean watt.</div></div></a>
+    <a class="card mono-c" href="#"><div class="ph"><span>Mono amp</span></div>
+      <div class="meta"><div class="num">06</div><div class="ttl">Mono Amplifiers</div><div class="desc">Mono sub amplifiers matched to the tier the subwoofer sets.</div></div></a>
+    <a class="card enc" href="#"><div class="ph"><span>Enclosure</span></div>
+      <div class="meta"><div class="num">07</div><div class="ttl">Sub Enclosures</div><div class="desc">Enclosure volume and alignment computed for the driver and the cabin.</div></div></a>
+  </div>
+</div>
+</body>
+</html>

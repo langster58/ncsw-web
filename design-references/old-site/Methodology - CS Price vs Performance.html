@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Component Sets / Price vs. Performance — NCSW</title>
+<meta name="description" content="Every component set we could fully spec, plotted by what it delivers against what it costs. The value frontier, the scoring math, and where the curve bends.">
+<!--
+  METHODOLOGY — Component Sets / Price vs. Performance
+  Parent: Methodology - Component Sets.html
+  Siblings: Methodology - Component Set Axes.html, Subwoofers Price vs Performance (TBD)
+  The centerpiece is the interactive value frontier chart (charts/chart-value-cs.html),
+  shown twice: once as the all-sets raw scatter, once as the curated 17-pick roster.
+  Type: Creato Display 800 = brand voice · SF Pro Text = body · SF Mono = chrome/labels
+-->
+<style>
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+
+  :root{
+    --ink: #09080E;
+    --body: #33353c;
+    --muted: #8a8d96;
+    --accent: #0576CC;
+    --halo: #D7E7F6;
+    --mag: #E941BC;
+    --line: #ECECEC;
+    --smoke: #F7F7F8;
+    --display: 'Creato Display', sans-serif;
+    --text: 'SF Pro Text', -apple-system, sans-serif;
+    --mono: 'SF Mono', ui-monospace, monospace;
+    --maxw: 1120px;
+    --pad: 40px;
+    --measure: 82ch;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--text);
+    color: var(--body);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.65;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* ── Modal sheet ─────────────────────────────────────────────────────── */
+  .scrim {
+    position: fixed; inset: 0; z-index: 1;
+    background: rgba(9,8,14,.58); opacity: 1;
+  }
+  .sheet {
+    position: fixed; inset: 0; z-index: 2;
+    background: #fff;
+    overflow-y: auto; overflow-x: hidden;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scrim.enter  { animation: scrimIn  .42s ease; }
+    .sheet.enter  { animation: sheetUp  .5s  cubic-bezier(.32,.72,0,1); }
+  }
+  .scrim.leaving { animation: scrimOut  .42s ease                         forwards; }
+  .sheet.leaving { animation: sheetDown .44s cubic-bezier(.4,0,1,1)       forwards; }
+  @keyframes sheetUp   { from { transform: translateY(101%); } to { transform: translateY(0); } }
+  @keyframes sheetDown { from { transform: translateY(0); }    to { transform: translateY(101%); } }
+  @keyframes scrimIn   { from { opacity: 0; }  to { opacity: 1; } }
+  @keyframes scrimOut  { from { opacity: 1; }  to { opacity: 0; } }
+  .sheet::-webkit-scrollbar { width: 11px; }
+  .sheet::-webkit-scrollbar-thumb {
+    background: #d7d9de; border-radius: 99px;
+    border: 3px solid #fff; background-clip: padding-box;
+  }
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  .wrap    { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad); }
+  .measure { max-width: var(--measure); }
+
+  /* ── Top chrome ──────────────────────────────────────────────────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 6;
+    background: rgba(255,255,255,.9);
+    -webkit-backdrop-filter: saturate(1.5) blur(12px);
+    backdrop-filter: saturate(1.5) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad);
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 1px solid var(--line); background: #fff; border-radius: 10px;
+    padding: 9px 14px 9px 11px; cursor: pointer; text-decoration: none;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--ink);
+    transition: border-color .15s, box-shadow .15s, transform .12s;
+  }
+  .back svg { width: 16px; height: 16px; }
+  .back:hover { border-color: var(--accent); box-shadow: 0 0 0 4px var(--halo); }
+  .back:active { transform: translateY(1px); }
+  .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── Hero ────────────────────────────────────────────────────────────── */
+  .hero { padding: 60px 0 0; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    line-height: 1.02; letter-spacing: -.025em; color: var(--ink);
+    margin: 22px 0 0; max-width: 17ch; text-wrap: balance;
+  }
+  .deck {
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    line-height: 1.52; color: var(--body);
+    max-width: 56ch; margin: 24px 0 0; text-wrap: pretty;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center;
+    margin: 30px 0 0; padding: 18px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .meta .dot { width: 4px; height: 4px; border-radius: 50%; background: #c9ccd2; }
+
+  /* ── Article body ────────────────────────────────────────────────────── */
+  article { padding: 8px 0 40px; }
+
+  .kicker {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin-top: 56px;
+  }
+  h2.sub {
+    font-family: var(--display); font-weight: 800;
+    font-size: 1.9rem; line-height: 1.12;
+    letter-spacing: -.015em; color: var(--ink); margin-top: 12px;
+  }
+  h2.sub.solo { margin-top: 56px; }
+  h2.sub + p  { margin-top: 16px; }
+
+  article p {
+    font-size: 1.1rem; line-height: 1.72; margin-top: 22px;
+  }
+  article p b { color: var(--ink); font-weight: 600; }
+
+  /* ── Chart embed ─────────────────────────────────────────────────────── */
+  figure { margin: 48px 0 0; }
+  figure.chart-fig { margin-top: 28px; }
+
+  .figbox {
+    border: 0; border-radius: 14px;
+    background: var(--smoke); overflow: hidden;
+  }
+  .figlabel {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px; padding: 14px 18px; background: #fff;
+  }
+  .figlabel h3 {
+    font-family: var(--display); font-weight: 700;
+    font-size: 1.05rem; letter-spacing: -.01em;
+    color: var(--ink); line-height: 1.2;
+    text-transform: none;
+  }
+  .figlabel .live {
+    color: var(--accent);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .figlabel .live::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 3px var(--halo);
+  }
+  .frame {
+    display: block; width: 100%; border: 0;
+    height: 680px; background: #fff;
+  }
+  figcaption {
+    font-size: .95rem; line-height: 1.52;
+    color: var(--muted); margin-top: 13px;
+    max-width: var(--measure);
+  }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  /* ── Axis list ───────────────────────────────────────────────────────── */
+  .axes { list-style: none; margin: 30px 0 0; border-top: 1px solid var(--line); }
+  .axes li {
+    padding: 22px 0; border-bottom: 1px solid var(--line);
+    font-size: 1.08rem; line-height: 1.65; color: var(--body);
+  }
+  .axes .axhead {
+    display: flex; align-items: baseline; gap: 13px;
+    flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .axes .term {
+    font-family: var(--display); font-weight: 800;
+    font-size: 1.12rem; letter-spacing: -.01em; color: var(--ink);
+  }
+  .axes .wt {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .05em; color: var(--accent);
+    background: var(--halo); padding: 3px 9px; border-radius: 6px;
+  }
+
+  /* ── Composite diagram (IMAGE 1) ─────────────────────────────────────── */
+  .composite-diag {
+    border-radius: 14px; background: var(--smoke);
+    padding: 36px 36px 32px;
+  }
+  .diag-label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 28px;
+  }
+  .axbars { list-style: none; display: grid; gap: 15px; }
+  .axbars li {
+    display: grid;
+    grid-template-columns: 220px 1fr 48px;
+    align-items: center; gap: 16px;
+  }
+  .axbars .an { font-size: .98rem; color: var(--ink); font-weight: 500; }
+  .axbars .track {
+    height: 10px; background: #fff;
+    border: 1px solid var(--line); border-radius: 100px; overflow: hidden;
+  }
+  .axbars .track i {
+    display: block; height: 100%;
+    background: var(--accent); border-radius: 100px;
+  }
+  .axbars .aw {
+    font-family: var(--mono); font-size: 13px;
+    color: var(--accent); text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .geomean-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 24px; padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .geomean-row .gm-label {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .geomean-row .score {
+    font-family: var(--display); font-weight: 800;
+    font-size: 1.1rem; letter-spacing: -.01em; color: var(--ink);
+  }
+  .geomean-row .score span {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    letter-spacing: .04em; color: var(--accent); margin-left: 8px;
+  }
+
+  /* ── Reading steps ───────────────────────────────────────────────────── */
+  .steps { list-style: none; margin: 24px 0 0; border-top: 1px solid var(--line); }
+  .steps li {
+    display: grid; grid-template-columns: 40px 1fr;
+    gap: 16px; padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.08rem; line-height: 1.65; color: var(--body);
+  }
+  .steps .n {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--accent); padding-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps li b { color: var(--ink); font-weight: 600; }
+
+  /* ── Knee diagram (IMAGE 2) ──────────────────────────────────────────── */
+  .knee-fig {
+    border-radius: 14px; background: var(--smoke);
+    padding: 28px 20px 20px;
+  }
+
+  /* ── Two-panel conceptual mini charts ────────────────────────────────── */
+  .twocharts {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 32px; margin-top: 40px;
+  }
+  .cp-viz {
+    position: relative; height: 148px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; overflow: hidden;
+  }
+  .cp-dot {
+    position: absolute; border-radius: 50%;
+    width: 7px; height: 7px; background: #cdd0d6;
+    transform: translate(-50%, 50%);
+  }
+  .cp-dot.on { background: var(--accent); width: 8.5px; height: 8.5px; }
+  .cp-tline {
+    position: absolute; top: 0; bottom: 0;
+    width: 1px; background: #e2e4e8;
+  }
+  .cp-tlab {
+    position: absolute; top: 8px;
+    font-family: var(--mono); font-size: 8px;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: #c3c5cb; padding-left: 5px;
+  }
+  .cp-label {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); margin-top: 14px;
+  }
+  .cp-desc {
+    font-size: .97rem; line-height: 1.52;
+    color: var(--body); margin-top: 7px;
+  }
+
+  /* ── "What is behind the dots" list ─────────────────────────────────── */
+  .behind-list { list-style: none; margin: 28px 0 0; border-top: 1px solid var(--line); }
+  .behind-list li {
+    padding: 20px 0; border-bottom: 1px solid var(--line);
+    font-size: 1.06rem; line-height: 1.65; color: var(--body);
+  }
+  .behind-list .bh {
+    font-family: var(--display); font-weight: 700;
+    font-size: 1.05rem; color: var(--ink); margin-bottom: 6px;
+  }
+
+  /* ── Pull quote ──────────────────────────────────────────────────────── */
+  blockquote {
+    margin: 60px 0 0; padding-left: 26px;
+    border-left: 3px solid var(--accent); max-width: 46ch;
+  }
+  blockquote p {
+    font-family: var(--display); font-weight: 700;
+    font-size: 1.65rem; line-height: 1.3;
+    letter-spacing: -.015em; color: var(--ink); margin: 0;
+  }
+  blockquote cite {
+    display: block; margin-top: 14px;
+    font-family: var(--mono); font-size: 11px;
+    font-style: normal; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── Keep reading nav ────────────────────────────────────────────────── */
+  .keepreading { margin: 18px 0 0; border-top: 1px solid var(--line); }
+  .keepreading a {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 14px 18px; align-items: baseline; padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none; color: var(--ink);
+    transition: color .15s;
+  }
+  .keepreading a[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .keepreading a:hover { color: var(--accent); }
+  .keepreading .kr-t {
+    font-family: var(--display); font-weight: 800;
+    font-size: 1.12rem; letter-spacing: -.01em;
+  }
+  .keepreading .kr-d {
+    grid-column: 1; font-size: .97rem; line-height: 1.5;
+    color: var(--muted); max-width: 60ch;
+  }
+  .keepreading .kr-x { align-self: center; color: var(--accent); }
+
+  /* ── Hero image ────────────────────────────────────────────────────── */
+  .heroimg {
+    margin: 34px 0 0;
+    aspect-ratio: 21 / 9;
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(120% 130% at 60% 20%, #2b2f37 0%, #16181d 52%, #0a0b0f 100%);
+  }
+  .heroimg img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 42%;
+    display: block;
+  }
+  .heroimg span {
+    position: absolute; left: 18px; bottom: 14px; z-index: 1;
+    font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: #e8eaed; text-shadow: 0 1px 12px rgba(0,0,0,.6);
+  }
+
+  .backlink { margin: 30px 0 96px; }
+  .backlink a {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+
+  /* ── Responsive ──────────────────────────────────────────────────────── */
+  @media (max-width: 760px) {
+    :root { --pad: 22px; }
+    .topbar .bar { padding: 0 var(--pad); }
+    .hero { padding-top: 40px; }
+    .frame { height: 820px; }
+    .axbars li { grid-template-columns: 1fr; gap: 6px; }
+    .axbars .aw { text-align: left; }
+    .twocharts { grid-template-columns: 1fr; }
+    .composite-diag { padding: 24px 18px; }
+    article p { font-size: 1.05rem; }
+    .steps li { grid-template-columns: 32px 1fr; gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .scrim { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="scrim" id="scrim"></div>
+
+  <main class="sheet" id="sheet" data-screen-label="Methodology — CS Price vs Performance">
+
+    <!-- ░░ TOP CHROME ░░ -->
+    <header class="topbar">
+      <div class="bar">
+        <a class="back" id="backBtn" href="Methodology - Component Sets.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          Component Sets
+        </a>
+      </div>
+    </header>
+
+    <!-- ░░ HERO ░░ -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Methodology / Component Sets</div>
+        <h1>What another dollar actually buys.</h1>
+        <p class="deck">The full front-stage value frontier. 66 sets reduced to honest physics, plotted against real installed price. The bend in the curve is the whole point.</p>
+        <div class="meta" style="margin-bottom: 0;">
+          <span>By <b>NCSW Engineering</b></span>
+          <span class="dot"></span>
+          <span>10 min read</span>
+          <span class="dot"></span>
+          <span><b>66 sets</b> plotted</span>
+          <span class="dot"></span>
+          <span>Updated <b>Jun 2026</b></span>
+        </div>
+        <div class="heroimg">
+          <img src="uploads/orkun-azap-_c7haaSAcIg-unsplash.jpg" alt="Two people in a car, hands on the head unit — the front stage at work" style="object-position: center 40%;" />
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ ARTICLE ░░ -->
+    <article>
+      <div class="wrap">
+
+        <!-- The one question -->
+        <h2 class="sub solo">The one question this page answers.</h2>
+        <p class="measure">Stand in front of a wall of component sets and the prices run from under two hundred dollars to nearly two thousand. The obvious question is the one the spec sheets refuse to answer honestly: does paying more actually buy more, and if so, where does it stop?</p>
+        <p class="measure">This chart answers it directly. Every set is reduced to a single measure of capability, plotted against its real installed price, and the result shows you three things at a glance: which sets are efficient — you are not overpaying for what you get — which are dominated — something cheaper does more — and where the curve bends, the point past which spending more stops buying meaningful output and starts buying refinement, brand, and diminishing returns.</p>
+        <p class="measure">It is one chart doing the work of an afternoon of forum reading, and it is built so you can interrogate it rather than trust it.</p>
+
+        <!-- ░░ CHART 1 — CENTERPIECE: ALL 66 SETS ░░ -->
+        <figure class="chart-fig" style="margin-top: 40px;">
+          <div class="figbox">
+            <div class="figlabel">
+              <h3>All 66 sets — value frontier</h3>
+              <span class="live">Interactive Chart</span>
+            </div>
+            <iframe class="frame" id="chartAll"
+              src="charts/chart-value-cs.html"
+              title="Component sets — all 66 sets, value frontier"
+              scrolling="no"></iframe>
+          </div>
+          <figcaption><b>Every component set we could fully spec, plotted by what it delivers against what it costs.</b> Grey dots are dominated — something cheaper does more. Blue dots on the dashed frontier are efficient. Drag the price range. Hover any dot for the full scorecard.</figcaption>
+        </figure>
+
+        <!-- The currency -->
+        <div class="kicker">What the vertical axis measures</div>
+        <h2 class="sub">The currency is output, not loudness.</h2>
+        <p class="measure">Before the chart makes sense, one thing has to be settled: what is on the vertical axis. It is not sensitivity, not watts, not a magazine star rating. It is <b>impact</b> — our term for the honest, physical output a set can hand the processor, the capability that survives a tune.</p>
+        <p class="measure">That distinction is the whole reason this works. Every package is corrected by a DSP to a target curve, which means a set's factory voicing is overwritten in your car. What cannot be overwritten is the physics: how low it reaches, how far the cone can travel before it distorts, how well it loads in a door, how firmly the motor controls it. Those are what we score, because those are what you are actually buying. The full argument for why the tune changes the question is on the methodology page; here we take it as given and build the number.</p>
+
+        <!-- Building the score -->
+        <div class="kicker">How the number is built</div>
+        <h2 class="sub">Building the score.</h2>
+        <p class="measure">The impact number is a single 0-to-100 value, built to be honest in two specific ways: it rewards only things an install actually uses, and it cannot be inflated by one flashy spec. It is a geometric mean of four min-max-normalized axes, weighted as follows.</p>
+
+        <ul class="axes">
+          <li>
+            <div class="axhead">
+              <span class="term">Low-frequency extension</span>
+              <span class="wt">0.35</span>
+            </div>
+            Derived from the driver's resonance — a lower Fs scores higher. Weighted heaviest because reaching low cleanly is the hardest thing a door speaker does, and the thing that decides how seamlessly the front stage meets the bass. Extension is foundation, and nothing downstream can add it back.
+          </li>
+          <li>
+            <div class="axhead">
+              <span class="term">Excursion</span>
+              <span class="wt">0.30</span>
+            </div>
+            Maximum linear travel, Xmax: the ceiling on how loud the set plays its lower range before distorting. We score Xmax rather than full displacement on purpose, because across 6.5 inch drivers the cone area barely moves (around 130&thinsp;cm²), so displacement and excursion track each other almost exactly. Xmax is the cleaner, more comparable number, so it is the one we use.
+          </li>
+          <li>
+            <div class="axhead">
+              <span class="term">Qts door-fit</span>
+              <span class="wt">0.20</span>
+            </div>
+            Scored as a fit, not a maximum. A door is acoustically a leaky sealed box, and a driver's total Q decides how well it loads in one. The axis is a Gaussian centered on a Qts of about 0.6 — the value that loads cleanly in a typical door. Drivers far below that resonate thin and over-damped; far above, loose and boomy. Both directions lose points, because both are wrong for where the driver lives.
+          </li>
+          <li>
+            <div class="axhead">
+              <span class="term">Motor strength</span>
+              <span class="wt">0.15</span>
+            </div>
+            Force factor over moving mass, BL/Mms: how firmly the motor controls the cone. The lightest weight, because in a tuned system it is the most subtle of the four — but it is real on transients, so it is in the number.
+          </li>
+        </ul>
+
+        <p class="measure" style="margin-top: 30px;"><b>Why geometric, not additive.</b> We multiply the four normalized axes and take the root instead of averaging them, and that choice matters more than the weights. An average lets a set buy a high score on one spectacular axis while quietly failing another. A geometric mean refuses to: one weak axis pulls the entire score down toward it. To rank high, a set must be strong everywhere — which is exactly how a real install behaves, because the tune always finds the weakest link, never rewards the strongest in isolation.</p>
+        <p class="measure"><b>Why sensitivity is not in it.</b> It is the spec buyers fixate on most, and we exclude it on purpose. Power is cheap; the amplifier is matched to the tier regardless, so a less sensitive set just receives more watts and lands in the same place. Excursion, not sensitivity, is the ceiling on output, so excursion is what the number defends. Including sensitivity would reward efficiency nobody needs and punish high-headroom drivers for wanting power that costs almost nothing.</p>
+
+        <!-- ░░ IMAGE 1 — COMPOSITE DIAGRAM ░░ -->
+        <figure style="margin-top: 44px;">
+          <div class="composite-diag">
+            <div class="diag-label">Impact score &mdash; four weighted axes &rarr; geometric mean &rarr; 0–100</div>
+            <ul class="axbars">
+              <li>
+                <span class="an">Low-frequency extension</span>
+                <span class="track"><i style="width: 100%;"></i></span>
+                <span class="aw">0.35</span>
+              </li>
+              <li>
+                <span class="an">Excursion (Xmax)</span>
+                <span class="track"><i style="width: 86%;"></i></span>
+                <span class="aw">0.30</span>
+              </li>
+              <li>
+                <span class="an">Qts door-fit</span>
+                <span class="track"><i style="width: 57%;"></i></span>
+                <span class="aw">0.20</span>
+              </li>
+              <li>
+                <span class="an">Motor strength (BL/Mms)</span>
+                <span class="track"><i style="width: 43%;"></i></span>
+                <span class="aw">0.15</span>
+              </li>
+            </ul>
+            <div class="geomean-row">
+              <span class="gm-label">Geometric mean &rarr;</span>
+              <span class="score">Impact score <span>0–100</span></span>
+            </div>
+          </div>
+          <figcaption><b>Four axes an install rewards, combined so no single spec can carry a weak set.</b> A geometric mean refuses to let a spectacular excursion number paper over a weak resonance frequency.</figcaption>
+        </figure>
+
+        <!-- Drawing the frontier -->
+        <div class="kicker">The value skyline</div>
+        <h2 class="sub">Drawing the frontier.</h2>
+        <p class="measure">The dashed line is not a trend line or a best-fit. It is a <b>Pareto frontier</b> — the value skyline. A set sits on it only if no other set has both a higher impact score and a lower price. That is the entire rule. If a set is on the line, nothing in the field beats it on both counts at once; it is an efficient choice by definition.</p>
+        <p class="measure">Everything below the line is dominated: for any dominated set, there is another set that costs less and delivers more, so there is no rational case for buying it on the merits. Seeing a set fall below the frontier is not an insult to the driver. It just means the market has a better answer at that price, and the chart will not pretend otherwise.</p>
+        <p class="measure">This is also why the frontier is the honest shape to draw and a simple ranking is not. A ranked list implies a single best. The frontier shows that "best" depends entirely on your budget, and it shows you the specific set that is best at each one.</p>
+
+        <!-- Reading the chart -->
+        <div class="kicker">How to use it</div>
+        <h2 class="sub">Reading the chart.</h2>
+
+        <ol class="steps">
+          <li>
+            <span class="n">01</span>
+            <span><b>Find your price on the x-axis, then read up to the frontier.</b> The set on the line above your number is the efficient pick at that budget. That is the chart's main job.</span>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <span><b>Watch the bend.</b> The frontier climbs steeply at first — small amounts of money buy large jumps in capability — then flattens. That flattening is the knee: the point where additional spend stops buying meaningful output and starts buying refinement, fit, and brand. Where the knee sits is the single most useful thing on the page, and it moves with your budget.</span>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <span><b>Drag the price slider.</b> Narrowing the range re-centers the chart on the decision you are actually making and shows where the frontier bends inside your window — often a different place than where it bends across the whole market.</span>
+          </li>
+          <li>
+            <span class="n">04</span>
+            <span><b>Hover any point for the full scorecard.</b> Name, price, impact score, and the four axis values underneath — so you can see not just that a set scored well but how.</span>
+          </li>
+        </ol>
+
+        <!-- ░░ IMAGE 2 — THE KNEE ░░ -->
+        <figure style="margin-top: 44px;">
+          <div class="knee-fig">
+            <svg viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg"
+                 style="width: 100%; height: auto; display: block;" aria-label="The value frontier curve showing a steep rise that flattens at the knee">
+
+              <!-- Grid lines -->
+              <line x1="80" y1="250" x2="900" y2="250" stroke="#ECECEC" stroke-width="1.5"/>
+              <line x1="80" y1="30"  x2="80"  y2="250" stroke="#ECECEC" stroke-width="1.5"/>
+
+              <!-- Axis labels -->
+              <text x="490" y="284" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="11" fill="#8a8d96" text-anchor="middle" letter-spacing="1.4">PRICE</text>
+              <text x="34" y="143" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="11" fill="#8a8d96" text-anchor="middle" letter-spacing="1.2"
+                    transform="rotate(-90, 34, 143)">IMPACT</text>
+
+              <!-- Steep section fill -->
+              <path d="M80,250 L80,200 Q140,165 220,115 Q290,76 360,56 L360,250 Z"
+                    fill="#EBF3FB" opacity="0.65"/>
+
+              <!-- Flat section fill -->
+              <path d="M360,56 Q500,42 650,34 Q780,28 890,26 L890,250 L360,250 Z"
+                    fill="#F7F7F8" opacity="0.8"/>
+
+              <!-- Frontier curve — dashed blue -->
+              <path d="M80,250 Q140,200 220,120 Q290,76 360,56 Q500,40 650,31 Q780,24 890,22"
+                    fill="none" stroke="#0576CC" stroke-width="2.2" stroke-dasharray="5,4"/>
+
+              <!-- Dominated scatter -->
+              <circle cx="110" cy="228" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="150" cy="208" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="188" cy="182" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="240" cy="153" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="286" cy="125" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="330" cy="102" r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="390" cy="88"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="450" cy="74"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="520" cy="64"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="600" cy="72"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="680" cy="60"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="770" cy="62"  r="4" fill="rgba(9,8,14,0.18)"/>
+              <circle cx="860" cy="55"  r="4" fill="rgba(9,8,14,0.18)"/>
+
+              <!-- Frontier dots -->
+              <circle cx="80"  cy="250" r="5" fill="#0576CC" stroke="white" stroke-width="1.5"/>
+              <circle cx="220" cy="120" r="5" fill="#0576CC" stroke="white" stroke-width="1.5"/>
+              <circle cx="360" cy="56"  r="5" fill="#0576CC" stroke="white" stroke-width="1.5"/>
+              <circle cx="650" cy="31"  r="5" fill="#0576CC" stroke="white" stroke-width="1.5"/>
+              <circle cx="890" cy="22"  r="5" fill="#0576CC" stroke="white" stroke-width="1.5"/>
+
+              <!-- Knee marker: vertical dashed magenta line -->
+              <line x1="360" y1="44" x2="360" y2="250"
+                    stroke="#E941BC" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>
+              <!-- Knee ring -->
+              <circle cx="360" cy="56" r="9" fill="none" stroke="#E941BC" stroke-width="1.8"/>
+
+              <!-- Knee label callout -->
+              <rect x="372" y="52" width="238" height="40" rx="7"
+                    fill="white" stroke="#ECECEC" stroke-width="1"/>
+              <text x="491" y="68" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="10.5" fill="#09080E" text-anchor="middle" font-weight="600"
+                    letter-spacing=".5">ADDED SPEND STOPS BUYING</text>
+              <text x="491" y="84" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="10.5" fill="#09080E" text-anchor="middle" font-weight="600"
+                    letter-spacing=".5">OUTPUT HERE</text>
+
+              <!-- Steep zone label -->
+              <text x="220" y="164" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="9.5" fill="#0576CC" text-anchor="middle" letter-spacing=".5">MONEY BUYS</text>
+              <text x="220" y="177" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="9.5" fill="#0576CC" text-anchor="middle" letter-spacing=".5">CAPABILITY</text>
+
+              <!-- Flat zone label -->
+              <text x="650" y="52" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="9.5" fill="#8a8d96" text-anchor="middle" letter-spacing=".5">MONEY BUYS</text>
+              <text x="650" y="65" font-family="'SF Mono', ui-monospace, monospace"
+                    font-size="9.5" fill="#8a8d96" text-anchor="middle" letter-spacing=".5">REFINEMENT</text>
+            </svg>
+          </div>
+          <figcaption><b>The bend is the whole point.</b> Below it, money buys capability. Above it, money buys everything else — refinement, fit, and brand at diminishing physical returns.</figcaption>
+        </figure>
+
+        <!-- Two charts, one rule -->
+        <div class="kicker">Two views, one engine</div>
+        <h2 class="sub">Two charts, one rule.</h2>
+        <p class="measure">There are two versions of this chart, and the difference between them is a principle, not a convenience.</p>
+        <p class="measure">The <b>all-sets chart</b> — above — plots all 66 evaluated sets with no tier filter. That absence is deliberate: until a human makes an in-or-out decision, tiers do not exist. There is only the cloud and the frontier. Adding a tier UI to raw data would claim a curatorial decision that had not been made.</p>
+        <p class="measure">The <b>picks chart</b> — below — plots only the 17 sets we chose to carry, and it does carry a tier ladder: Entry, Mid, Upper-Mid, Reference, drawn by installed price. The tier UI is legitimate there because those categories are real: we created them by deciding what to offer. Same chart engine, same scoring, but the filter only claims what the data actually earned.</p>
+
+        <!-- Mini conceptual diagrams -->
+        <div class="twocharts">
+          <div class="chartpanel">
+            <div class="cp-viz">
+              <span class="cp-dot" style="left:10%; bottom:20%;"></span>
+              <span class="cp-dot" style="left:16%; bottom:35%;"></span>
+              <span class="cp-dot" style="left:23%; bottom:28%;"></span>
+              <span class="cp-dot" style="left:30%; bottom:46%;"></span>
+              <span class="cp-dot" style="left:36%; bottom:38%;"></span>
+              <span class="cp-dot" style="left:42%; bottom:56%;"></span>
+              <span class="cp-dot" style="left:48%; bottom:48%;"></span>
+              <span class="cp-dot" style="left:54%; bottom:63%;"></span>
+              <span class="cp-dot" style="left:61%; bottom:55%;"></span>
+              <span class="cp-dot" style="left:68%; bottom:69%;"></span>
+              <span class="cp-dot" style="left:75%; bottom:61%;"></span>
+              <span class="cp-dot" style="left:83%; bottom:72%;"></span>
+              <span class="cp-dot" style="left:90%; bottom:66%;"></span>
+              <span class="cp-dot" style="left:44%; bottom:36%;"></span>
+              <span class="cp-dot" style="left:57%; bottom:44%;"></span>
+              <span class="cp-dot" style="left:71%; bottom:51%;"></span>
+              <span class="cp-dot" style="left:28%; bottom:60%;"></span>
+            </div>
+            <div class="cp-label">All 66 sets &middot; no tiers</div>
+            <div class="cp-desc">The raw scatter. No curatorial decision has been made — no tier filter exists. Just the cloud and the frontier running through it.</div>
+          </div>
+          <div class="chartpanel">
+            <div class="cp-viz">
+              <span class="cp-tline" style="left: 30%;"></span>
+              <span class="cp-tline" style="left: 57%;"></span>
+              <span class="cp-tline" style="left: 78%;"></span>
+              <span class="cp-tlab" style="left: 30%;">Mid</span>
+              <span class="cp-tlab" style="left: 57%;">Upper</span>
+              <span class="cp-tlab" style="left: 78%;">Ref</span>
+              <span class="cp-dot on" style="left:9%;  bottom:28%;"></span>
+              <span class="cp-dot on" style="left:17%; bottom:47%;"></span>
+              <span class="cp-dot on" style="left:26%; bottom:62%;"></span>
+              <span class="cp-dot on" style="left:40%; bottom:71%;"></span>
+              <span class="cp-dot on" style="left:52%; bottom:79%;"></span>
+              <span class="cp-dot on" style="left:66%; bottom:85%;"></span>
+              <span class="cp-dot on" style="left:82%; bottom:89%;"></span>
+            </div>
+            <div class="cp-label">17 picks &middot; tier ladder</div>
+            <div class="cp-desc">The curated roster, where tiers are real because we drew them. The UI only claims what the data earned.</div>
+          </div>
+        </div>
+        <figcaption style="margin-top: 13px;">Left, all 66 sets with no tier filter — because none exist yet. Right, the curated roster where tiers are real. <b>The UI only claims what the data actually earned.</b></figcaption>
+
+        <!-- ░░ CHART 2 — THE PICKS ░░ -->
+        <figure class="chart-fig" style="margin-top: 44px;">
+          <div class="figbox">
+            <div class="figlabel">
+              <h3>17 curated picks — tier ladder</h3>
+              <span class="live">Interactive Chart</span>
+            </div>
+            <iframe class="frame" id="chartPicks"
+              src="charts/chart-value-cs.html"
+              title="Component sets — 17 curated picks with tier ladder"
+              scrolling="no"></iframe>
+          </div>
+          <figcaption><b>The curated roster, with tiers — because here the tiers are real.</b> Filter by tier and watch the frontier within your bracket. The scoring and frontier math are identical to the all-sets chart above.</figcaption>
+        </figure>
+
+        <!-- What this chart decides -->
+        <div class="kicker">Scope</div>
+        <h2 class="sub">What this chart decides, and what it does not.</h2>
+        <p class="measure">The frontier finds the efficient sets. It does not, by itself, build the roster. A set can also earn a package slot by completing a brand-matched system — an all-Morel or all-Hertz build worth offering even when the set is somewhat dominated — and that decision lives in the methodology, not on this chart. So a few sets in our packages sit just below the line on purpose, and a few efficient sets are not carried because nothing else in that brand is.</p>
+        <p class="measure">This page tells you which sets are efficient. It is one input to the roster, and an important one, but not the whole of it.</p>
+
+        <!-- What is behind the dots -->
+        <div class="kicker">Data quality</div>
+        <h2 class="sub">What is behind the dots.</h2>
+        <p class="measure">A chart is only as honest as its inputs.</p>
+
+        <ul class="behind-list">
+          <li>
+            <div class="bh">66 sets</div>
+            Every two-way set we could pull a complete Thiele-Small spec and a real price for. Sets with missing Xmax or unverifiable pricing were left out rather than guessed.
+          </li>
+          <li>
+            <div class="bh">Real installed price</div>
+            Not street-converted or foreign-listed numbers. Where a vendor's published figures were known to be unreliable, we used the manufacturer's own pricing and excluded sets we could not price with confidence.
+          </li>
+          <li>
+            <div class="bh">Min-max normalized scores</div>
+            The axes are normalized across the field, so a score is always relative to the actual market, not an absolute. Add a new set with more extreme specs and the scores re-scale — which is correct, because "efficient" only means anything relative to the alternatives that exist.
+          </li>
+        </ul>
+
+        <!-- Pull quote -->
+        <blockquote>
+          <p>"A ranking pretends there is one best set. A frontier admits the truth: the best set is a function of your budget, and here is exactly which one it is at each price."</p>
+          <cite>NCSW design principle</cite>
+        </blockquote>
+
+        <!-- Keep reading -->
+        <div class="kicker" style="margin-top: 64px;">Keep reading</div>
+        <nav class="keepreading">
+          <a href="Methodology - Component Sets.html">
+            <span class="kr-t">Component Sets methodology</span>
+            <span class="kr-x">
+              <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+            </span>
+            <span class="kr-d">How the roster is built — the frontier plus brand-matching, the paths in and out, and the sets we cut and why.</span>
+          </a>
+          <a href="Methodology - Component Set Axes.html">
+            <span class="kr-t">The axes behind the score</span>
+            <span class="kr-x">
+              <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+            </span>
+            <span class="kr-d">A parallel-coordinates view of the four-axis tradeoffs inside the composite score.</span>
+          </a>
+          <a href="Methodology - Front Subs.html">
+            <span class="kr-t">Front Subs methodology</span>
+            <span class="kr-x">
+              <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+            </span>
+            <span class="kr-d">The one driver where spending more buys peace of mind, not performance.</span>
+          </a>
+          <a href="#" aria-disabled="true">
+            <span class="kr-t">Subwoofers / Price vs. Performance</span>
+            <span class="kr-x">
+              <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+            </span>
+            <span class="kr-d">The sibling page for the bottom octave — same chart engine, same principle.</span>
+          </a>
+        </nav>
+
+        <div class="backlink">
+          <a id="backBottom">
+            <svg width="15" height="9" viewBox="0 0 15 9" style="transform: scaleX(-1);"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+            Back to Component Sets
+          </a>
+        </div>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- Bundler thumbnail -->
+  <template id="__bundler_thumbnail" data-bg-color="#0a0b0f">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="800" fill="#0a0b0f"/>
+      <path d="M100,720 Q300,540 520,380 Q720,250 1100,180"
+            fill="none" stroke="#0576CC" stroke-width="18" stroke-dasharray="28,18"/>
+      <circle cx="520" cy="380" r="32" fill="none" stroke="#E941BC" stroke-width="12"/>
+      <line x1="520" y1="380" x2="520" y2="720" stroke="#E941BC" stroke-width="4" stroke-dasharray="12,10" opacity="0.6"/>
+    </svg>
+  </template>
+
+  <script>
+    (function () {
+      var sheet = document.getElementById('sheet');
+      var scrim = document.getElementById('scrim');
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ── entrance animation ── */
+      if (!reduce) {
+        sheet.classList.add('enter');
+        scrim.classList.add('enter');
+        var cleanEntrance = function () {
+          sheet.classList.remove('enter');
+          scrim.classList.remove('enter');
+        };
+        sheet.addEventListener('animationend', cleanEntrance, { once: true });
+        setTimeout(cleanEntrance, 700);
+      }
+
+      /* ── back / dismiss ── */
+      function leave() {
+        function go() {
+          if (document.referrer && history.length > 1) {
+            history.back();
+          } else {
+            location.href = 'Methodology - Component Sets.html';
+          }
+        }
+        if (reduce) { go(); return; }
+        sheet.classList.add('leaving');
+        scrim.classList.add('leaving');
+        setTimeout(go, 430);
+      }
+      document.getElementById('backBtn').addEventListener('click',    function (e) { e.preventDefault(); leave(); });
+      document.getElementById('backBottom').addEventListener('click', function (e) { e.preventDefault(); leave(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') leave(); });
+
+      /* ── iframe setup: auto-height + post-load DOM tweaks ── */
+      function setupFrame(id, opts) {
+        var f = document.getElementById(id);
+        if (!f) return;
+
+        function fit() {
+          try {
+            var d = f.contentDocument;
+            if (!d || !d.body) return;
+            var h = Math.ceil(d.body.scrollHeight) + 2;
+            if (h > 300) f.style.height = h + 'px';
+          } catch (e) { /* cross-origin guard */ }
+        }
+
+        f.addEventListener('load', function () {
+          try {
+            var d = f.contentDocument;
+
+            /* Hide the chart's own title + subtitle — they live in the page copy above */
+            ['h1', '.sub'].forEach(function (sel) {
+              var el = d.querySelector(sel);
+              if (el) el.style.display = 'none';
+            });
+
+            /* For the all-sets chart: hide tier filter chips, keep price slider */
+            if (opts && opts.hideTier) {
+              var grps = d.querySelectorAll('.grp');
+              /* First .grp is the Tier group; second is the Price group */
+              if (grps && grps[0]) grps[0].style.display = 'none';
+            }
+
+          } catch (e) { /* cross-origin guard */ }
+
+          fit();
+          setTimeout(fit, 300);
+          setTimeout(fit, 900);
+
+          try {
+            if (f.contentDocument.fonts && f.contentDocument.fonts.ready) {
+              f.contentDocument.fonts.ready.then(fit);
+            }
+          } catch (e) {}
+
+          try {
+            if (window.ResizeObserver) {
+              new ResizeObserver(fit).observe(f.contentDocument.body);
+            }
+          } catch (e) {}
+        });
+
+        window.addEventListener('resize', fit);
+      }
+
+      setupFrame('chartAll',   { hideTier: true  });
+      setupFrame('chartPicks', { hideTier: false });
+    })();
+  </script>
+
+</body>
+</html>

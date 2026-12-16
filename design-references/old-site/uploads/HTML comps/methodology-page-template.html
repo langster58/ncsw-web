@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCSW — Editorial content page (template)</title>
+<!--
+  ============================================================================
+  EDITORIAL CONTENT PAGE — TEMPLATE
+  ----------------------------------------------------------------------------
+  The full-page article a methodology card opens. Long-form / "blog" rhythm:
+      hero  →  title + deck  →  lead copy  →  chart  →  copy  →  pull quote
+      →  image  →  copy  →  callout  →  images  →  closer
+
+  CONTAINER DISCIPLINE — matches the landing page exactly:
+    ONE container. max-width 1120px, 40px side padding, margin auto.
+    Everything (hero, headings, body, figures) sits in that container and
+    shares the same left edge. Body copy is held to a readable measure but
+    is LEFT-ALIGNED to the container edge, never a narrow centered column.
+    No full-bleed, no second/third width. Same as section-02-intro.html.
+
+  NAVIGATION: one affordance, "Back to packages" top-left, inside the same
+  container. Opened from a card it is router.back(); visited by direct URL it
+  is a link to the landing. Same shell either way.
+
+  TYPE SYSTEM (locked):
+    Creato Display 800  = brand voice  → hero headline + section subheads
+    SF Pro Text         = content       → deck, body, captions, numbers
+    SF Mono             = chrome        → eyebrow, kicker, figure labels, byline
+  ============================================================================
+-->
+<style>
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;}
+
+  :root{
+    --ink:#09080E; --body:#33353c; --muted:#8a8d96;
+    --accent:#0576CC; --halo:#D7E7F6; --line:#ECECEC; --smoke:#F7F7F8;
+    --display:'Creato Display',sans-serif;
+    --text:'SF Pro Text',-apple-system,sans-serif;
+    --mono:'SF Mono',ui-monospace,monospace;
+    --maxw:1120px;      /* same container as the landing page */
+    --pad:40px;
+    --measure:64ch;     /* reading width, LEFT-aligned inside the container */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#fff;font-family:var(--text);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.65;}
+
+  /* THE container. Everything lives in here. */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
+
+  /* readable measure, anchored to the container's left edge (not centered) */
+  .measure{max-width:var(--measure);}
+
+  /* ── top bar: the page's only navigation, inside the container ─────────── */
+  .topbar{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);}
+  .topbar .wrap{display:flex;align-items:center;height:64px;}
+  .back{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:10px;
+        padding:9px 14px 9px 11px;cursor:pointer;text-decoration:none;
+        font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:600;
+        letter-spacing:.04em;text-transform:uppercase;color:var(--ink);
+        transition:border-color .15s,box-shadow .15s,transform .15s;}
+  .back svg{width:16px;height:16px;}
+  .back:hover{border-color:var(--accent);box-shadow:0 0 0 4px var(--halo);}
+  .back:active{transform:translateY(1px);}
+  .back:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* ── HERO: text-first, like the landing. Then a contained hero image. ──── */
+  .hero{padding:64px 0 0;}
+  .eyebrow{font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:22px;height:1.5px;background:var(--accent);display:inline-block;}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,5vw,3.8rem);line-height:1.02;letter-spacing:-.025em;color:var(--ink);margin:22px 0 0;max-width:17ch;}
+  .deck{font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.5;color:var(--body);max-width:56ch;margin:24px 0 0;}
+
+  /* meta strip */
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin:30px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+        font-family:var(--mono);font-size-adjust:0.526;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .meta b{color:var(--ink);font-weight:600;}
+  .meta .dot{width:4px;height:4px;border-radius:50%;background:#c9ccd2;}
+
+  /* hero image — contained, full container width, same radius as cards */
+  .heroimg{margin:34px 0 0;aspect-ratio:21/9;border-radius:14px;position:relative;overflow:hidden;
+           background:radial-gradient(120% 130% at 72% 18%,#2b2f37 0%,#16181d 52%,#0a0b0f 100%);}
+  .heroimg span{position:absolute;left:18px;bottom:14px;font-family:var(--mono);font-size-adjust:0.526;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7a818b;}
+
+  /* ── BODY ──────────────────────────────────────────────────────────────── */
+  article{padding:8px 0 40px;}
+  .lead-para{font-size:1.34rem;line-height:1.5;color:var(--ink);font-weight:400;letter-spacing:-.005em;margin-top:48px;}
+  article p{font-size:1.12rem;line-height:1.72;margin-top:22px;}
+  article p b{color:var(--ink);font-weight:600;}
+
+  .kicker{font-family:var(--mono);font-size-adjust:0.526;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:56px;}
+  h2.sub{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.12;letter-spacing:-.015em;color:var(--ink);margin-top:12px;}
+  h2.sub.solo{margin-top:56px;}
+  h2.sub + p{margin-top:16px;}
+
+  /* ── FIGURES: full container width (same left edge as text) ────────────── */
+  figure{margin:48px 0 0;}
+  .figbox{border:1px solid var(--line);border-radius:14px;background:var(--smoke);overflow:hidden;}
+  .figbox .figlabel{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 18px;background:#fff;border-bottom:1px solid var(--line);
+                    font-family:var(--mono);font-size-adjust:0.526;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .figbox .figlabel .live{color:var(--accent);}
+  .figbox .frame{display:block;width:100%;border:0;height:580px;background:#fff;}
+  figcaption{font-size:.95rem;line-height:1.5;color:var(--muted);margin-top:13px;max-width:var(--measure);}
+  figcaption b{color:var(--ink);font-weight:600;}
+
+  .imgph{aspect-ratio:16/9;border-radius:14px;position:relative;overflow:hidden;
+         background:radial-gradient(120% 100% at 30% 20%,#30343c 0%,#181a20 60%,#0c0d11 100%);}
+  .imgph span{position:absolute;left:16px;bottom:13px;font-family:var(--mono);font-size-adjust:0.526;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7a818b;}
+  .img-2up{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:48px 0 0;}
+  .img-2up .imgph{aspect-ratio:4/3;}
+
+  /* ── PULL QUOTE ────────────────────────────────────────────────────────── */
+  blockquote{margin:56px 0 0;padding-left:26px;border-left:3px solid var(--accent);max-width:46ch;}
+  blockquote p{font-family:var(--display);font-weight:700;font-size:1.7rem;line-height:1.28;letter-spacing:-.015em;color:var(--ink);margin:0;}
+  blockquote cite{display:block;margin-top:14px;font-family:var(--mono);font-size-adjust:0.526;font-size:11px;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+
+  /* ── KEY-POINTS CALLOUT (full container width) ─────────────────────────── */
+  .callout{margin:54px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--smoke);padding:30px 30px 26px;}
+  .callout .kicker{margin:0 0 18px;}
+  .callout ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:18px 32px;}
+  .callout li{position:relative;padding-left:24px;font-size:1.02rem;line-height:1.5;color:var(--body);}
+  .callout li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:2px;background:var(--accent);}
+  .callout li b{color:var(--ink);font-weight:600;}
+
+  /* ── CLOSER ────────────────────────────────────────────────────────────── */
+  .closer{margin:64px 0 0;padding:44px 0 0;border-top:1px solid var(--line);}
+  .closer p{font-family:var(--display);font-weight:700;font-size:1.55rem;line-height:1.3;letter-spacing:-.01em;color:var(--ink);max-width:30ch;}
+  .closer .q{color:var(--accent);}
+  .backlink{margin:30px 0 96px;}
+  .backlink a{font-family:var(--mono);font-size-adjust:0.526;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+
+  @media(max-width:760px){
+    :root{--pad:22px;}
+    .hero{padding-top:44px;}
+    .heroimg{aspect-ratio:3/2;}
+    .lead-para{font-size:1.18rem;}
+    article p{font-size:1.06rem;}
+    .callout ul,.img-2up{grid-template-columns:1fr;}
+    .figbox .frame{height:440px;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ░░ NAVIGATION ░░ -->
+  <header class="topbar">
+    <div class="wrap">
+      <a class="back" href="#" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Back to packages
+      </a>
+    </div>
+  </header>
+
+  <!-- ░░ HERO ░░ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Methodology / Component Sets</div>
+      <h1>The front stage is the part you actually live in.</h1>
+      <p class="deck">It is the set of speakers in your doors, and the hours of listening a system is really for. Here is how we decide which one earns the build.</p>
+
+      <div class="meta">
+        <span>By <b>NCSW Engineering</b></span><span class="dot"></span>
+        <span>8 min read</span><span class="dot"></span>
+        <span>62 sets scored</span><span class="dot"></span>
+        <span>Updated <b>Jun 2026</b></span>
+      </div>
+
+      <div class="heroimg"><span>Photo · component set on the bench, pre-install</span></div>
+    </div>
+  </section>
+
+  <!-- ░░ ARTICLE ░░ — all inside the same .wrap, same left edge ░░ -->
+  <article>
+    <div class="wrap">
+
+      <p class="lead-para measure">A processor can flatten a frequency response, time-align two drivers, and pull a stubborn cabin into line. What it cannot do is invent excursion a speaker does not have. So the front stage is not chosen by how it sounds in a showroom; it is chosen by how much honest, controlled output it gives the processor to work with.</p>
+
+      <p class="measure">That reframes the whole question. The set we want is not the one with the prettiest demo, it is the one that hands the DSP the best raw material: low reach, clean cone control, and the headroom to stay composed when the music gets loud. Those are measurable. So we measure them.</p>
+
+      <p class="measure">Every set we can pull complete data on is reduced to a single <b>impact composite</b>, then plotted against its installed price. The chart below is the result. It is interactive: drag the price range, hover any point, and watch where the value frontier bends.</p>
+
+      <!-- ░░ CHART ░░ -->
+      <figure>
+        <div class="figbox">
+          <div class="figlabel"><span>Fig. 1 · Component sets, performance vs. price</span><span class="live">Interactive</span></div>
+          <iframe class="frame" src="../charts/value-frontier-cs-all.html" title="Component sets value frontier" loading="lazy"></iframe>
+        </div>
+        <figcaption><b>Points on the line are efficient picks;</b> points below are dominated. The bend is where added spend stops buying meaningful output, and it moves with your budget, not with a badge.</figcaption>
+      </figure>
+
+      <div class="kicker">What the score protects</div>
+      <h2 class="sub">One number, weighted the way an install rewards.</h2>
+      <p class="measure">The composite is a geometric mean of low-frequency extension, excursion, motor strength, and how well a driver's Q suits a sealed door. Geometric, not additive, so a set cannot buy its way to a high score on one flashy spec while failing another. It has to be balanced everywhere to rank well.</p>
+      <p class="measure">Sensitivity is left out on purpose. Power is cheap and the amplifier is matched to the tier anyway; <b>excursion is the ceiling</b>, so excursion is what the number defends.</p>
+
+      <!-- ░░ PULL QUOTE ░░ -->
+      <blockquote>
+        <p>"The best set is not the one that impresses in a parking lot. It is the one that gives the tune the most room to be right in your car."</p>
+        <cite>NCSW design principle</cite>
+      </blockquote>
+
+      <!-- ░░ IMAGE ░░ -->
+      <figure>
+        <div class="imgph"><span>Photo · door build, baffle and damping</span></div>
+        <figcaption>A real door is the test, not an anechoic chamber: how the driver loads in this baffle, behind this trim panel, is what the score is trying to predict.</figcaption>
+      </figure>
+
+      <h2 class="sub solo">Same scoring at every tier.</h2>
+      <p class="measure">The entry set on the frontier is not a lesser choice, it is the efficient choice at its price. Nothing about the method tips the scale toward more expensive hardware; the chart rings no winner and labels no favorite. It treats every driver identically and lets the frontier say what it says.</p>
+      <p class="measure">That is the point of showing the work instead of just asserting a pick. You can see the reasoning, find your budget on the axis, and read the trade directly off the curve.</p>
+
+      <!-- ░░ CALLOUT ░░ -->
+      <div class="callout">
+        <div class="kicker">How a set earns the build</div>
+        <ul>
+          <li><b>Low reach</b> a door can actually hold, not a free-air spec sheet.</li>
+          <li><b>Excursion headroom</b> so it stays clean at volume, not just at idle.</li>
+          <li><b>Motor control</b> the processor can correct toward, not fight.</li>
+          <li><b>Q that suits a sealed door,</b> so the install does not undo the design.</li>
+        </ul>
+      </div>
+
+      <!-- ░░ TWO-UP IMAGES ░░ -->
+      <div class="img-2up">
+        <div class="imgph"><span>Photo · driver detail</span></div>
+        <div class="imgph"><span>Photo · finished panel</span></div>
+      </div>
+
+      <p class="measure">Pick any point on the chart and the rest of the package falls in behind it: the amplifier is specified to the tier the set sets, the processor is tuned to the cabin, and the price you see already includes the install. One decision, made on evidence, with everything downstream matched to it.</p>
+
+      <div class="closer">
+        <p>Good sound is measurable. <span class="q">This is the measurement.</span></p>
+      </div>
+
+      <div class="backlink">
+        <a href="#" id="backBottom">
+          <svg width="15" height="9" style="transform:scaleX(-1)"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>
+          Back to packages
+        </a>
+      </div>
+
+    </div>
+  </article>
+
+  <script>
+    function goBack(e){ e.preventDefault(); if(history.length>1) history.back(); }
+    document.getElementById('backBtn').addEventListener('click', goBack);
+    document.getElementById('backBottom').addEventListener('click', goBack);
+  </script>
+</body>
+</html>

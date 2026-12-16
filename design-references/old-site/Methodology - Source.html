@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Source | Methodology | NCSW</title>
+<meta name="description" content="How North Coast Soundworks treats a modern phone as a clean digital source while keeping the factory radio in place for vehicle functions.">
+<!--
+  METHODOLOGY CONTENT PAGE - Source
+  Standalone page reached from the homepage methodology hub.
+  Type system: Creato Display = brand voice, SF Pro Text = content, SF Mono = instrument labels.
+  Voice rules: plain complete sentences, no em dashes, no hype, define technical terms before relying on them.
+  Signal blue is reserved for active links and navigation cues.
+-->
+<link rel="stylesheet" href="css/tokens.css?v=290">
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function arm(){ if (document.visibilityState !== 'hidden') document.documentElement.classList.add('first-load'); }
+  if ('onpagereveal' in window) {
+    window.addEventListener('pagereveal', function(e){ if (!e.viewTransition) arm(); });
+  } else { arm(); }
+})();
+</script>
+<style>
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+
+  :root{
+    --ink:#09080E; --body:#33353c; --muted:#62646c; --faint:#8a8d96;
+    --accent:#0576CC; --halo:#D7E7F6; --line:#ECECEC; --smoke:#F7F7F8;
+    --display:'Creato Display',sans-serif;
+    --text:'SF Pro Text',-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:'SF Mono',ui-monospace,monospace;
+    --font-display:var(--display);
+    --font-body:var(--text);
+    --font-mono:var(--mono);
+    --maxw:1410px; --pad:40px; --measure:78ch; --hero-copy:940px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{overflow-x:hidden;}
+  body{font-family:var(--text);color:var(--body);-webkit-font-smoothing:antialiased;line-height:1.65;background:#fff;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
+  .container{max-width:var(--maxw);margin:0 auto;padding:0 40px;}
+  .nav{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #f0f0f0;}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:30px;padding-top:16px;padding-bottom:16px;}
+  .nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
+  .nav-brand img.word{height:23px;width:auto;}
+  .nav-menu{display:flex;gap:26px;align-items:center;}
+  .nav-link{font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:600;color:var(--fg-1);position:relative;padding-bottom:3px;text-decoration:none;transition:color .25s var(--ease);}
+  .nav-link::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--accent);transition:width .3s var(--ease);}
+  .nav-link:hover{color:var(--fg-2);}
+  .nav-link:hover::after,.nav-link[aria-current="page"]::after{width:100%;}
+  .nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:36px;border:1px solid #dcdcdc;color:var(--fg-1);background:#fff;border-radius:var(--radius-sm);padding:7px 14px;font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-size:10px;line-height:1;font-weight:600;text-decoration:none;transition:color .2s var(--ease),border-color .2s var(--ease),background-color .2s var(--ease),box-shadow .2s var(--ease);white-space:nowrap;}
+  .nav-cta svg{width:14px;height:14px;transition:transform .2s var(--ease);}
+  .nav-cta:hover{color:var(--fg-1);border-color:#b8b8b8;background:#fff;text-decoration:none;}
+  .nav-cta:hover svg{transform:translateX(2px);}
+  .nav-cta:active{border-color:#aeb3b8;background:#f2f3f4;}
+  .nav-cta:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);text-decoration:none;}
+  .nav-burger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+  .nav-burger span{width:24px;height:2px;background:var(--fg-1);}
+  .mobile-menu{display:none;}
+
+  .hero{padding:64px 0 0;}
+  .hero-head{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
+  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);}
+  h1{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,5.4vw,4.4rem);line-height:1.0;letter-spacing:-.028em;color:var(--ink);margin:20px 0 0;max-width:var(--hero-copy);text-wrap:balance;}
+  .deck{font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.5;color:var(--body);max-width:var(--hero-copy);margin:26px 0 0;text-wrap:pretty;}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin:30px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+        font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .meta b{color:var(--ink);font-weight:600;}
+  .meta .dot{width:4px;height:4px;border-radius:50%;background:#c9ccd2;}
+  .hero-media{max-width:var(--maxw);margin:40px auto 0;padding:0 var(--pad);}
+  .heroimg{aspect-ratio:16/9;border-radius:16px;position:relative;overflow:hidden;background:#0a0b0f;}
+  .heroimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+  .heroimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,8,14,0) 54%,rgba(9,8,14,.22) 100%);pointer-events:none;}
+
+  article{padding:8px 0 40px;}
+  .measure{max-width:var(--measure);}
+  .lead-para{font-size:1.0625rem;line-height:1.58;color:var(--body);font-weight:400;margin-top:22px;}
+  article p{font-size:1.0625rem;line-height:1.58;margin-top:10px;}
+  article p b{color:var(--ink);font-weight:600;}
+  .kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:56px;}
+  h2.sub{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,3.4vw,2.15rem);line-height:1.1;letter-spacing:-.018em;color:var(--ink);margin-top:12px;}
+  h2.sub.solo{margin-top:56px;}
+  h2.sub + p{margin-top:14px;}
+  .cols{column-count:2;column-gap:clamp(2.5rem,5vw,4.5rem);column-fill:balance;margin-top:20px;}
+  .cols > p{max-width:none;margin:0 0 .48em;break-inside:auto;orphans:3;widows:3;}
+  .cols > p:last-child{margin-bottom:0;}
+  .cols .lead-para{margin-top:0;}
+  h2.sub + .cols{margin-top:16px;}
+  figure{margin:40px 0 0;}
+  figcaption{font-size:1rem;line-height:1.55;color:var(--body);margin-top:15px;max-width:var(--measure);}
+  figcaption b{color:var(--ink);font-weight:600;}
+  .photo{margin:34px 0 0;}
+  .photo img{display:block;width:100%;height:auto;border-radius:16px;background:var(--smoke);}
+  .photo figcaption{max-width:70ch;}
+  .related-section{margin-top:10px;}
+  .related-cards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 18px 8px 0;}
+  .related-cards::-webkit-scrollbar{display:none;}
+  .related-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:inherit;text-decoration:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease);}
+  .related-card:not(a){cursor:default;}
+  .related-card{flex:0 0 clamp(260px,24vw,330px);scroll-snap-align:start;}
+  .related-card-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a0b0f;}
+  .related-card-media::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0) 60%);}
+  .related-card-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .5s cubic-bezier(.22,1,.36,1);}
+  .related-card-label{position:absolute;top:13px;left:15px;z-index:2;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);}
+  .related-card-body{display:flex;flex-direction:column;flex:1;height:236px;padding:16px 18px 18px;}
+  .related-card-copy{font-size:13.5px;line-height:1.45;color:var(--body);margin:0;text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden;}
+  .door{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-bottom:1px solid transparent;font-family:var(--text);font-size:13px;font-weight:600;color:var(--ink);transition:color .2s var(--ease),border-bottom-color .2s var(--ease);}
+  .door svg{transition:transform .2s var(--ease);}
+  .related-card:hover{border-color:rgba(5,118,204,.32);box-shadow:0 12px 30px rgba(9,8,14,.08);transform:translateY(-2px);}
+  .related-card:hover .related-card-bg{transform:scale(1.06);}
+  .related-card:hover .door{color:var(--accent);border-bottom-color:var(--accent);}
+  .related-card:hover .door svg{transform:translateX(2px);}
+  .related-card:not(a):hover{border-color:var(--line);box-shadow:none;transform:none;}
+  .related-card:not(a):hover .related-card-bg{transform:none;}
+
+  .rise{opacity:1;transform:none;}
+  .js .rise{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);}
+  .js .rise.in{opacity:1;transform:none;}
+
+  .footer{background:var(--ncsw-ink);color:#fff;margin-top:96px;}
+  .footer-inner{max-width:1410px;margin:0 auto;padding:64px 40px 40px;}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;}
+  .footer-brand img{height:26px;width:auto;filter:brightness(0) invert(1);}
+  .footer-brand p{color:rgba(255,255,255,.6);font-size:14px;line-height:1.6;margin-top:22px;max-width:320px;}
+  .footer-col .h{font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:18px;}
+  .footer-col a{display:block;color:rgba(255,255,255,.82);font-size:14px;padding:6px 0;text-decoration:none;transition:color .2s var(--ease);}
+  .footer-col a:hover{color:#fff;}
+  .footer-bot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:56px;padding-top:26px;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap;}
+  .footer-bot .cr{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.45);}
+  .footer-bot .mecp{font-family:var(--font-body);text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:11px;color:rgba(255,255,255,.6);}
+
+  @media(max-width:980px){
+    .footer-top{grid-template-columns:1fr 1fr;gap:28px;}
+  }
+  @media(max-width:900px){
+    :root{--pad:22px;}
+    .container{padding:0 22px;}
+    .nav-inner{padding-top:14px;padding-bottom:14px;}
+    .nav-menu,.nav-cta{display:none;}
+    .nav-burger{display:flex;}
+    .mobile-menu.open{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:92px 24px 40px;background:#fff;overflow-y:auto;}
+    .mobile-menu.open a{padding:4px 0;font-family:var(--font-display);font-weight:700;font-size:48px;line-height:1.04;letter-spacing:-.025em;text-transform:none;color:var(--fg-1);text-decoration:none;}
+    .hero{padding-top:40px;}
+    .heroimg{aspect-ratio:4/3;}
+    h1{font-size:clamp(1.95rem,8.2vw,2.45rem);letter-spacing:-.02em;}
+    .deck{font-size:1.06rem;}
+    .meta{gap:9px 18px;overflow-wrap:anywhere;}
+    .lead-para,article p{font-size:1.06rem;}
+    .cols{column-count:1;}
+    .related-section{max-width:none;}
+    .related-card{flex-basis:82%;}
+    .related-card-body{height:226px;}
+    .footer-top{grid-template-columns:1fr;}
+  }
+  @media (hover:none){
+    .related-card:hover{transform:none;}
+    .related-card:hover .related-card-bg{transform:none;}
+    .related-card:hover .door svg{transform:none;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+    .js .rise{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+  <header class="nav" data-screen-label="Nav">
+    <div class="nav-inner container">
+      <a class="nav-brand" href="North Coast Homepage.html" title="North Coast Soundworks">
+        <img class="word" src="assets/NCSW-wordmark.svg" alt="North Coast Soundworks">
+      </a>
+      <nav class="nav-menu">
+        <a class="nav-link" href="North Coast Homepage.html#packages">Packages</a>
+        <a class="nav-link" href="methodology-subwoofers.html">Subwoofers</a>
+        <a class="nav-link" href="North Coast Homepage.html">Install Types</a>
+        <a class="nav-link" href="North Coast Homepage.html">Editorial</a>
+        <a class="nav-link" href="North Coast Homepage.html">About</a>
+        <a class="nav-link" href="North Coast Homepage.html#location">Location</a>
+      </nav>
+      <div style="display:flex;gap:14px;align-items:center">
+        <a class="nav-cta" href="tel:+12165550114">Call now <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5 12h13M12 6l6 6-6 6"/></svg></a>
+        <div class="nav-burger" id="navBurger"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </header>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="North Coast Homepage.html#packages">Packages</a>
+    <a href="Methodology - Source.html">Source</a>
+    <a href="methodology-subwoofers.html">Subwoofers</a>
+    <a href="North Coast Homepage.html">Install Types</a>
+    <a href="North Coast Homepage.html">Editorial</a>
+    <a href="North Coast Homepage.html">About</a>
+    <a href="tel:+12165550114">Call now</a>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-head">
+        <div class="eyebrow">Methodology / Source</div>
+        <h1>A modern phone can be the cleanest head unit in the system.</h1>
+        <p class="deck">The source is the first decision in the chain. If it can feed the processor clean digital audio, route calls, and keep playback controllable without extra interface hardware, the factory radio no longer has to be the audio source.</p>
+        <div class="meta">
+          <span>By <b>NCSW Engineering</b></span><span class="dot"></span>
+          <span>6 min read</span><span class="dot"></span>
+          <span>Phone, processor, and factory radio <b>assigned separate jobs</b></span><span class="dot"></span>
+          <span>Updated <b>Jun 2026</b></span>
+        </div>
+      </div>
+      <div class="hero-media">
+        <div class="heroimg"><img src="media/methodology/source/source-2.webp" alt="A phone connected to a compact processor on a clean shop bench with tuning software open on a laptop."></div>
+      </div>
+    </section>
+
+    <article>
+      <div class="wrap">
+        <h2 class="sub solo">The source is not the radio anymore.</h2>
+        <div class="cols">
+          <p class="lead-para">For decades, the head unit was the center of the system because it had to be. It played the media, controlled volume, handled calls, and fed the rest of the car. Upgrading the system meant replacing it or buying interface hardware to keep it in charge.</p>
+          <p>A phone can now be the music library, streaming device, call device, search interface, and playback controller. When it can feed the processor directly, the factory radio can stay in the dash for vehicle functions while the upgraded audio system starts from a cleaner path.</p>
+          <p>That changes the first decision in a system design. The source is no longer chosen because it fills the hole in the dashboard. It is chosen by asking which device can deliver the cleanest controllable signal to the processor while still behaving correctly in a car.</p>
+        </div>
+
+        <h2 class="sub solo">The change is practical, not audiophile.</h2>
+        <p class="measure">A clean digital source is useful only if it also works like a car source. The driver has to be able to play music, answer calls, search by voice, skip tracks, and control volume without treating the phone like loose equipment on the console. Source quality and daily behavior are the same decision.</p>
+        <p class="measure">That is why the phone matters now. A current Samsung phone can stream lossless music from Apple Music or Tidal, route voice calls over USB, and preserve voice search and playback control. With the right account and settings, the source can start as digital data instead of Bluetooth compression or a reshaped analog signal from the factory radio.</p>
+        <p class="measure">This is not an argument that every customer should buy another source unit. In many systems, the safest and highest-fidelity source is already in the customer's pocket. The work is making that source behave predictably in the vehicle.</p>
+
+        <h2 class="sub solo">Bit-perfect is a starting condition.</h2>
+        <p class="measure">Bit-perfect is not a magic sound-quality word. It means the source is not the place where the system is being damaged. The processor should receive music as clean digital data, not as a signal that has already been compressed by Bluetooth, reshaped by the factory radio, or level-managed before we ever tune it.</p>
+        <p class="measure">It also does not improve a poor recording. If the track itself is distorted, compressed, or badly mastered, the system will reproduce that honestly. The point is narrower and more important: the source path should not add its own avoidable damage before the processor receives the music.</p>
+        <p class="measure">Once the processor receives a stable input, the rest of the work becomes measurable. We can set gain structure, crossovers, delay, equalization, and output limits from a known reference. The tune is not rescuing the source. It is shaping the system.</p>
+
+        <figure class="photo rise">
+          <img src="media/methodology/source/source-1.webp" alt="A phone used as the source in an older factory car interior.">
+          <figcaption><b>The source setup has to work in the car.</b> Music, calls, voice search, and playback control have to remain practical after the source path is moved closer to the processor.</figcaption>
+        </figure>
+
+        <h2 class="sub solo">The factory radio keeps its job.</h2>
+        <p class="measure">Phone-first does not mean the factory system is torn out or ignored. In most modern cars the factory radio still serves the screen, settings, cameras, alerts, microphones, steering-wheel controls, and other vehicle functions. Those functions matter, and the vehicle should not feel broken after the audio system is upgraded.</p>
+        <p class="measure">The change is assignment. The factory radio stays responsible for vehicle behavior. The phone becomes the music and call source when it can feed the processor directly. The processor becomes the first real audio decision. The amplifiers and speakers are then tuned from a known input instead of from whatever processing the factory radio applied upstream.</p>
+        <p class="measure">When the vehicle requires a different path, we design around that. Some cars need factory integration hardware, and some customers may prefer a different source behavior. The rule is not that every system must use the same device. The rule is that the source has to be clean, controllable, and appropriate for the vehicle before the rest of the system can be judged.</p>
+
+        <h2 class="sub solo">What NCSW configures.</h2>
+        <p class="measure">The source setup is not left loose at the end of the install. We verify the phone, streaming account, cable path, processor input, call routing, and volume behavior as one chain before the vehicle is tuned.</p>
+        <p class="measure">The streaming app has to be set to the right quality. The phone's output has to reach the processor without unwanted resampling, Bluetooth compression, or level management. The USB path has to be dressed and strain-relieved like signal wiring, not treated as a loose charging cable.</p>
+        <p class="measure">Calls have to work before the system is finished. Voice search has to work. Play, pause, track skip, and volume behavior have to be predictable. The processor input has to be assigned and measured from the same source level that the customer will actually use.</p>
+        <p class="measure">The final step is reference volume. We set the source path so the processor receives a known input, then the signal processor defines the system's maximum usable volume. Full volume should mean the designed ceiling of the system, not upstream clipping, not an app setting mistake, and not a guessing game.</p>
+
+        <h2 class="sub solo">The economic reason matters.</h2>
+        <p class="measure">A source upgrade used to consume a meaningful part of the budget before the system reached the processor. A head unit, interface module, dash kit, harness work, and retained-feature hardware could all be necessary just to get a usable signal. Sometimes that work is still required. When it is not, spending there does not improve the system.</p>
+        <p class="measure">A phone-first source can lower the cost of a custom install while improving the quality of the input. The money that would have been spent forcing the factory radio to act like the upgraded source can instead go toward the processor, tuning time, speakers, amplification, subwoofer capability, or installation details that change the result.</p>
+        <p class="measure">That is the methodology point. We do not choose the source by habit. We assign the job to the component that performs it cleanly, costs the customer the least unnecessary money, and gives the processor a stable reference for the rest of the system.</p>
+
+        <section class="related-section" aria-labelledby="relatedTitle">
+          <div class="kicker" id="relatedTitle">Keep reading</div>
+          <div class="related-cards">
+            <a class="related-card" href="Methodology - Source.html">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/signal.webp')"></div>
+                <span class="related-card-label">Source</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">In 2023, a Samsung phone became the first to deliver a full bit-perfect signal from streaming platforms like Apple Music and Tidal. The same phones also supported audio routing for voice calls over USB, and voice search and playback control. Today a Samsung phone with a paid Apple Music account is the safest and highest fidelity solution for source for no additional cost.</p>
+                <span class="door">Continue reading <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span>
+              </div>
+            </a>
+            <div class="related-card">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/dsp.webp')"></div>
+                <span class="related-card-label">Signal</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">In 2024 Zapco introduced a $299 signal processor with a full Windows tuning application, optical input, and aptX HD Bluetooth. Together with bit-perfect streaming and voice call routing over USB, the phone now feeds a modern car's system directly, which lowers the cost of a custom install while raising the quality of playback at every price point.</p>
+              </div>
+            </div>
+            <a class="related-card" href="Methodology - Component Sets.html">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/front-stage.jpeg')"></div>
+                <span class="related-card-label">Front stage</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">Every front stage is built around the mechanical limits of its speakers, so none is asked to play where it strains or distorts. The physics is public. What was never practical was running it across the whole component-set market, so we used artificial intelligence to verify each set's parameters and rank them by clean displacement, Vd = cone area × clean excursion (Sd × Xmax).</p>
+                <span class="door">Continue reading <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span>
+              </div>
+            </a>
+            <div class="related-card">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/amplifiers.jpeg')"></div>
+                <span class="related-card-label">Amplification</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">Correctly installed and matched to the system, an amplifier disappears. A modern Class D amp like the Fosi Audio CA30 is small, efficient, and clean, and the processor corrects anything you could otherwise hear, so amplification stops being about sound and becomes a matter of design, the right amplifier for its limits, sized to the driver, and fed enough current to hold its voltage under load.</p>
+              </div>
+            </div>
+            <a class="related-card" href="methodology-subwoofers.html">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/subwoofers.webp')"></div>
+                <span class="related-card-label">Subwoofers</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">Every subwoofer package is designed to a clean maximum volume. We model the driver, enclosure, amplifier, electrical demand, and DSP limit as one system, then tune the installed package so its full usable volume stays inside the driver's clean mechanical and thermal range. An entry package is not a lower standard; it has a lower clean ceiling. More expensive packages buy more displacement, stronger motors, more thermal reserve, and lower stress at the same output. The method is identical at every tier: define the target, verify the data, compute the limit, install the package, measure it in the vehicle, and set the system so it is not asked to play past what it can reproduce cleanly.</p>
+                <span class="door">Continue reading <svg width="15" height="9" viewBox="0 0 15 9"><path d="M0 4.5h12M9 1l3 3.5-3 3.5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg></span>
+              </div>
+            </a>
+            <div class="related-card">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/enclosure.webp')"></div>
+                <span class="related-card-label">Enclosure</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">The enclosure is a component, not a container, and we compute it rather than copy it from a chart. We size the box to the driver's own compliance, damping, and resonance, Qtc = Qts·√(1 + Vas/Vb), and to how your car's cabin reinforces the low end, then fabricate it to fit that one driver in that one vehicle.</p>
+              </div>
+            </div>
+            <div class="related-card">
+              <div class="related-card-media">
+                <div class="related-card-bg" style="background-image:url('media/methodology/treatment.webp')"></div>
+                <span class="related-card-label">Treatment</span>
+              </div>
+              <div class="related-card-body">
+                <p class="related-card-copy">Sound treatment exists to keep any part of the car from being excited into an instrument of its own. We damp resonant metal, decouple the plastic that would rattle, and absorb energy inside doors and cavities. Each material is chosen on its measured spec rather than its brand, and placed only where the panel needs it, so the work is exact and nothing is wasted.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer" data-screen-label="Footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/NCSW-wordmark.svg" alt="North Coast Soundworks">
+          <p>Cleveland's MECP-certified car-audio installation specialist. Factory-integrated systems, engineered for one vehicle and priced installed.</p>
+        </div>
+        <div class="footer-col">
+          <div class="h">Systems</div>
+          <a href="North Coast Homepage.html#packages">Packages</a>
+          <a href="Methodology - Source.html">Source</a>
+          <a href="methodology-subwoofers.html">Subwoofers</a>
+          <a href="Methodology - Component Sets.html">Front stages</a>
+          <a href="North Coast Homepage.html">DSP &amp; tuning</a>
+        </div>
+        <div class="footer-col">
+          <div class="h">Read</div>
+          <a href="North Coast Homepage.html">Editorial</a>
+          <a href="North Coast Homepage.html">Build logs</a>
+          <a href="North Coast Homepage.html">Reviews</a>
+          <a href="North Coast Homepage.html#methodology-intro">The value frontier</a>
+        </div>
+        <div class="footer-col">
+          <div class="h">Shop</div>
+          <a href="North Coast Homepage.html">About</a>
+          <a href="North Coast Homepage.html#location">Cleveland, OH</a>
+          <a href="North Coast Homepage.html">Schedule install</a>
+          <a href="tel:+12165550114">Call (216) 555-0114</a>
+        </div>
+      </div>
+      <div class="footer-bot">
+        <span class="cr">© 2026 North Coast Soundworks</span>
+        <span class="mecp">MECP Certified · Cleveland OH · Pre-engineered · Installed · Tuned</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      var burger = document.getElementById('navBurger'), mm = document.getElementById('mobileMenu');
+      if(burger && mm){
+        burger.addEventListener('click', function(){ mm.classList.toggle('open'); });
+        mm.addEventListener('click', function(e){ if(e.target.tagName === 'A') mm.classList.remove('open'); });
+      }
+    })();
+
+    (function(){
+      var els = document.querySelectorAll('.rise');
+      if(!document.documentElement.classList.contains('js')) return;
+      if(!('IntersectionObserver' in window)){ els.forEach(function(el){el.classList.add('in');}); return; }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+      els.forEach(function(el){ io.observe(el); });
+    })();
+  </script>
+</body>
+</html>

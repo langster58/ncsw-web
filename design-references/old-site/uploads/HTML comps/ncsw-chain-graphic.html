@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCSW — Package chain (graphical)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09080e; --gray:#656565; --line:#ececec; --shape:#f5f5f5; --white:#fff;
+  --accent:#0576cc; --soft:#8a8d96;
+  --font-body:"Inter",-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",monospace;
+  --radius-md:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);font-family:var(--font-body);color:var(--ink);
+  -webkit-font-smoothing:antialiased;padding:60px 28px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:1280px}
+
+/* the band ------------------------------------------------------------- */
+.chainband{
+  border:1px solid var(--line);border-radius:var(--radius-md);background:var(--shape);
+  padding:24px 30px 26px;position:relative;
+}
+.cb-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.cb-head .tag{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.13em;
+  font-size:11px;font-weight:600;color:var(--gray)}
+.cb-head .rule{flex:1;height:1px;background:var(--line)}
+.cb-head .hint{font-family:var(--font-mono);font-size:11px;color:var(--soft);letter-spacing:.02em}
+
+/* the flow ------------------------------------------------------------- */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);align-items:start;position:relative}
+.gnode{min-width:0;display:flex;flex-direction:column;align-items:center;
+  position:relative;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit}
+/* connector line, drawn in the gap to the right of each tile (survives wrapping) */
+.gnode::after{content:"";position:absolute;top:51px;left:calc(50% + 29px);width:calc(100% - 58px);
+  height:1.5px;background:var(--line);z-index:0}
+/* flow-direction chevron, centered in that gap */
+.gnode::before{content:"";position:absolute;top:51px;left:100%;width:7px;height:7px;
+  border-top:1.5px solid #c4c4c4;border-right:1.5px solid #c4c4c4;
+  transform:translate(-50%,-50%) rotate(45deg);z-index:2}
+.gnode .num{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--accent);
+  margin-bottom:9px;letter-spacing:.04em}
+.gnode .tile{width:58px;height:58px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--white);display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.gnode .tile svg{width:26px;height:26px;stroke:var(--ink);fill:none;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s ease}
+.gnode .glabel{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink);margin-top:13px;text-align:center;line-height:1.25}
+
+/* hide the trailing connector on the last node of each row */
+@media(min-width:761px){
+  .gnode:nth-child(6n)::after,.gnode:nth-child(6n)::before{display:none}
+}
+
+/* hover + active states */
+.gnode:hover .tile{border-color:#cfd6dd;transform:translateY(-1px)}
+.gnode.on .tile{border-color:var(--accent);box-shadow:0 0 0 4px rgba(5,118,204,.10)}
+.gnode.on .tile svg{stroke:var(--accent)}
+.gnode.on .glabel{color:var(--accent)}
+
+/* the detail drawer ---------------------------------------------------- */
+.cb-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;
+  margin-top:0}
+.cb-detail.open{grid-template-rows:1fr;margin-top:24px}
+.cb-detail-inner{overflow:hidden}
+.cb-detail .card{border-top:1px solid var(--line);padding-top:20px;display:grid;
+  grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.cb-detail .d-num{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--accent);
+  letter-spacing:.04em;padding-top:3px}
+.cb-detail .d-label{font-family:var(--font-mono);font-size:12.5px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--ink);margin:0 0 6px}
+.cb-detail .d-cols{column-count:2;column-gap:44px;column-fill:balance;margin-top:2px}
+.cb-detail .d-body{font-family:var(--font-body);font-size:14.5px;line-height:1.55;color:#4a4d55;margin:0}
+
+@media(max-width:760px){
+  .flow{grid-template-columns:repeat(3,1fr);row-gap:30px}
+  .gnode:nth-child(3n)::after,.gnode:nth-child(3n)::before{display:none}
+  .cb-detail .d-cols{column-count:1}
+}
+@media(max-width:440px){
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .gnode:nth-child(3n)::after,.gnode:nth-child(3n)::before{display:block}
+  .gnode:nth-child(2n)::after,.gnode:nth-child(2n)::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="chainband">
+    <div class="cb-head">
+      <span class="tag">What every package contains</span>
+      <span class="rule"></span>
+      <span class="hint">Select a component</span>
+    </div>
+
+    <div class="flow" id="flow">
+      <!-- 01 SOURCE -->
+      <button class="gnode on" data-i="0">
+        <span class="num">01</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><line x1="10.5" y1="18.4" x2="13.5" y2="18.4"/></svg>
+        </span>
+        <span class="glabel">Source</span>
+      </button>
+      <!-- 02 SIGNAL -->
+      <button class="gnode" data-i="1">
+        <span class="num">02</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><path d="M2 16 C6 16 6 7 10 7 C14 7 14 13 18 13 L22 13"/><line x1="2" y1="20" x2="22" y2="20" stroke-width="1.1" opacity=".35"/></svg>
+        </span>
+        <span class="glabel">Signal</span>
+      </button>
+      <!-- 03 FRONT STAGE -->
+      <button class="gnode" data-i="2">
+        <span class="num">03</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.4"/><circle cx="12" cy="14.5" r="4"/><circle cx="12" cy="6.4" r="1.5"/></svg>
+        </span>
+        <span class="glabel">Front stage</span>
+      </button>
+      <!-- 04 AMPLIFICATION -->
+      <button class="gnode" data-i="3">
+        <span class="num">04</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><path d="M4 5 L4 19 L19 12 Z"/><line x1="19" y1="9.5" x2="19" y2="14.5"/><line x1="21.5" y1="11" x2="21.5" y2="13"/></svg>
+        </span>
+        <span class="glabel">Amplification</span>
+      </button>
+      <!-- 05 SUBWOOFER -->
+      <button class="gnode" data-i="4">
+        <span class="num">05</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1"/></svg>
+        </span>
+        <span class="glabel">Subwoofer</span>
+      </button>
+      <!-- 06 ENCLOSURE -->
+      <button class="gnode" data-i="5">
+        <span class="num">06</span>
+        <span class="tile">
+          <svg viewBox="0 0 24 24"><path d="M3 7.5 L12 3 L21 7.5 L21 17 L12 21.5 L3 17 Z"/><path d="M3 7.5 L12 12 L21 7.5" stroke-width="1.1" opacity=".5"/><line x1="12" y1="12" x2="12" y2="21.5" stroke-width="1.1" opacity=".5"/></svg>
+        </span>
+        <span class="glabel">Enclosure</span>
+      </button>
+    </div>
+
+    <div class="cb-detail open" id="detail">
+      <div class="cb-detail-inner">
+        <div class="card">
+          <span class="d-num" id="d-num">01</span>
+          <div>
+            <p class="d-label" id="d-label">Source</p>
+            <div class="d-cols">
+              <p class="d-body" id="d-body"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DETAILS = [
+  ["01","Source",
+   "Your phone is already a bit-perfect digital source, and the car is where people take calls. A late-model Samsung, the A53 and newer, passes hands-free calls over USB, so the phone becomes the head unit and feeds the system directly. That removes the two biggest hidden costs of factory integration: the dash teardown and the digital interface components needed to keep the factory radio in the signal path. No one needs to tear your dash apart, and you don't have to pay someone to do it."],
+  ["02","Signal",
+   "A digital signal processor sits between the phone and the amplifiers. It corrects the sound to a measured target curve for your cabin. Every package includes a DSP; they represent the new era of computing in mobile electronics. The entry path is the Zapco Harmony Blue, the most affordable option, with a Windows application identical to the more expensive models. The Helix MINI MK2 adds algorithmic, measurement-based EQ, which is objectively more accurate and faster."],
+  ["03","Front stage",
+   "The front stage is the term for the tweeters, door drivers, and front sub that place the music in front of the listener. We choose these drivers by evaluating measured performance, then fit them to the car. The best value here often comes from drivers the car-audio world overlooks, like a home-hifi midbass paired with a SEAS tweeter. Even the NCSW entry front stage lands near reference quality. Our three-way is a family of midbass and front-sub drivers that are a phenomenal value."],
+  ["04","Amplification",
+   "Mobile amplifier technology has progressed to the point where the price per watt of power that is not audibly different from amplifier to amplifier is more affordable than ever. The Fosi Audio CA30 is the prime example. Measuring 7.3\" x 3.9\" x 1.7\" and priced at $130, it uses the Infineon IR4322 chip with high-quality JRC/ST op-amps: THD+N ≤ 0.008%, SNR ≥ 100dB, and an ultra-low noise floor ≤ 200μV. At those specs it delivers 100 watts x 4, about $0.33 per watt. Amplifiers are now affordable, easy to install, 80% efficient, and clean."],
+  ["05","Subwoofer",
+   "The sub stage is what makes music an experience both felt and heard. Subwoofers are built for distinct installations and different approaches to sound reproduction, and the engineering fans out across a range of trade-offs. Sound-quality drivers run light cones and strong motor force but often less stroke; output drivers trade some of that control for the cone area and excursion to move far more air. Most land somewhere in between. We measure where each one sits and rank them all on the same three things: how much air it moves, how cleanly it moves it, and what it costs installed."],
+  ["06","Enclosure",
+   "The enclosure does two jobs at once: it mounts the driver in the car, and it works as part of how that driver makes sound. A box is not a container, it is a component. We size it from the driver's own physics to a flat, accurate alignment, then account for your specific car. A cabin reinforces bass by an amount that depends on its volume, so we use your vehicle's interior volume to predict how the system will actually play, then fabricate the box to fit."],
+];
+const flow = document.getElementById("flow");
+const detail = document.getElementById("detail");
+const dNum = document.getElementById("d-num");
+const dLabel = document.getElementById("d-label");
+const dBody = document.getElementById("d-body");
+let active = 0;
+flow.querySelectorAll(".gnode").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const i = +btn.dataset.i;
+    if(i===active && detail.classList.contains("open")){
+      detail.classList.remove("open");
+      btn.classList.remove("on");
+      active = -1;
+      return;
+    }
+    flow.querySelectorAll(".gnode").forEach(b=>b.classList.remove("on"));
+    btn.classList.add("on");
+    active = i;
+    dNum.textContent = DETAILS[i][0];
+    dLabel.textContent = DETAILS[i][1];
+    dBody.textContent = DETAILS[i][2];
+    detail.classList.add("open");
+  });
+});
+// populate the default-open component (Source)
+dNum.textContent = DETAILS[0][0];
+dLabel.textContent = DETAILS[0][1];
+dBody.textContent = DETAILS[0][2];
+</script>
+</body>
+</html>

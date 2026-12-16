@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2014 Camaro car page</title>
+<meta name="claude:search" content="Prototype of a car audio shop page for one car. Visitors choose trim, body style and factory audio, compare eight systems with installed prices, and open dark tooltips on underlined blue terms. White page, black headings. Also known as a product landing page with glossary tooltips.">
+<meta name="description" content="Eight car audio systems designed for the 2014 Chevrolet Camaro, installed and tuned in Cleveland, from $1,199.89. Choose how you play music and compare installed prices.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Creato Display';font-weight:700;font-display:swap;src:url('fonts/CreatoDisplay-Bold.woff2') format('woff2')}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url('fonts/Inter-Variable.woff2') format('woff2')}
+:root{color-scheme:light;--ink:#09080e;--body:#333;--gray:#656565;--accent:#0576cc;--soft:#e6f1fb;--sky:#3ba8e2;--line:#d9dce2}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--body);font:17px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(5vw,20px)}
+header{background:var(--ink);color:#fff}header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+header a{color:#fff;text-decoration:none;padding:10px 0}header b{font:700 18px/1.2 'Creato Display',Inter,sans-serif}header span{font-size:14px;color:#c9ccd4}
+nav{font-size:14px;color:var(--gray);padding-top:22px}a{color:var(--accent);text-underline-offset:3px}nav a{display:inline-block;padding:6px 0}
+h1,h2,h3{font-family:'Creato Display',Inter,sans-serif;color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(34px,5.6vw,56px);line-height:1.04;letter-spacing:-.02em;margin:14px 0 14px;max-width:15em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px}h3{font-size:21px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 16px;max-width:42em}.lead{font-size:19px;line-height:1.55}
+section{padding-block:clamp(34px,5vw,60px);border-top:1px solid var(--line)}section.first{border:0;padding-top:0}
+.term{color:var(--accent);cursor:help;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:5px;border-radius:3px;padding:3px 0;-webkit-tap-highlight-color:transparent}
+.term:hover,.term[aria-expanded=true]{background:var(--soft);text-decoration-style:solid}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#tip{position:absolute;z-index:5;width:min(330px,calc(100vw - 32px));background:var(--ink);color:#d9dbe1;border-radius:12px;padding:13px 17px 16px;box-shadow:0 10px 32px rgba(9,8,14,.28);font-size:15px;line-height:1.5;visibility:hidden;outline:1px solid rgba(255,255,255,.28)}
+#tip.on{visibility:visible}#tip .cat{display:block;color:var(--sky);font-size:13px;font-weight:600;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18)}
+#tip .item{display:block;color:#fff;font-size:17px;font-weight:600;line-height:1.3;margin-bottom:4px}
+#tip a{display:inline-block;color:#fff;font-weight:600;padding:10px 0 4px}#tip a[hidden]{display:none}
+#tip i{position:absolute;left:var(--x);width:12px;height:12px;background:var(--ink);transform:translateX(-50%) rotate(45deg);top:-5px}#tip.up i{top:auto;bottom:-5px}
+dl.terms{columns:2;column-gap:48px;margin:0;font-size:15px;line-height:1.5}dl.terms div{break-inside:avoid;padding:0 0 16px}dl.terms dt{font-weight:600;color:var(--ink)}dl.terms dt small{font-weight:400;font-size:13px;color:var(--gray);margin-left:6px}dl.terms dd{margin:0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink);font-weight:600;font-size:15px}
+footer{background:var(--ink);color:#c9ccd4;font-size:15px;padding-block:30px}footer p{margin:0}
+.after{margin-top:18px}figure{margin:26px 0}figure svg{display:block;width:100%;height:auto}figcaption{font-size:15px;color:var(--gray);margin-top:10px;max-width:44em}
+svg text{font-family:Inter,system-ui,sans-serif}
+@media(max-width:700px){dl.terms{columns:1}header span{display:none}}
+summary{font-weight:600;color:var(--ink);cursor:pointer;padding:10px 0}details dl{padding-top:14px}#tip a span{font-weight:400;color:#c9ccd4}
+@media print{#tip{display:none}}
+
+form{border-top:1px solid var(--ink);padding-top:20px;margin-top:28px}fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:600;color:var(--ink);padding:0 0 7px}
+.pick{display:flex;flex-wrap:wrap;gap:18px 36px}.pick[hidden]{display:none}label{display:inline-block;position:relative;margin:0 6px 6px 0}label input{position:absolute;opacity:0;inset:0}label span{display:flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #9aa0ab;border-radius:8px;font-size:16px;cursor:pointer}
+label input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}label input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}label input:disabled+span{color:#767b85;border-color:var(--line);text-decoration:line-through;cursor:not-allowed}
+.ways{margin-top:34px}.ways legend h2{margin:0 0 8px}.ways>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ways .way{display:block;margin:0}.ways .way>span{display:flex;flex-direction:column;align-items:flex-start;height:100%;padding:16px 17px 17px;border-radius:12px;font-size:16px;line-height:1.5;color:var(--body)}.way b{font-size:18px;color:var(--ink);margin-bottom:5px}.way i{font-style:normal}.way i[hidden]{display:none}.way em{font-style:normal;font-weight:600;color:var(--ink);margin-top:auto;padding-top:12px}.way em:empty{display:none}
+.ways .way input:checked+span{background:#fff;border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);color:var(--body)}.way .term{position:relative;z-index:1}
+h3{margin-top:34px}h4{font:700 20px/1.25 'Creato Display',Inter,sans-serif;color:var(--ink);margin:0 0 5px}
+.sys{list-style:none;margin:12px 0 0;padding:0}.sys li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;border-top:1px solid var(--line);padding:20px 0}.sys p{margin:0}
+.pr{text-align:right}.pr strong{display:block;font:700 25px/1.2 'Creato Display',Inter,sans-serif;color:var(--ink)}.pr span{font-size:14px;color:var(--gray)}
+.big{font:700 40px/1.1 'Creato Display',Inter,sans-serif;color:var(--ink);margin:22px 0 0}.big span{font:400 17px Inter,sans-serif;color:var(--body)}
+.fit{margin:0}.fit div{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 24px;border-top:1px solid var(--line);padding:14px 0}.fit dt{font-weight:600;color:var(--ink)}.fit dd{margin:0}
+@media(max-width:800px){.ways>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sys li,.fit div{grid-template-columns:minmax(0,1fr)}.pr{text-align:left}table{font-size:15px}}
+</style></head><body>
+<header><div class="in"><a href="index.html"><b>North Coast Soundworks</b></a><span>Car audio systems, designed for your car</span></div></header>
+<main>
+<div class="in"><nav aria-label="Breadcrumb"><a href="#top">Home</a> / 2014 Chevrolet Camaro</nav>
+<section class="first" id="top"><h1>Sound systems designed for the 2014 Chevrolet Camaro</h1>
+<p class="lead">There are eight, starting at $1,199.89 installed and <a class="term" href="#term-tuned">tuned</a> in Cleveland.</p>
+<form id="car"><div class="pick" hidden><fieldset><legend>Trim</legend><label><input type="radio" name="trim" value="LS"><span>LS</span></label><label><input type="radio" name="trim" value="LT" checked><span>LT</span></label><label><input type="radio" name="trim" value="SS"><span>SS</span></label><label><input type="radio" name="trim" value="ZL1"><span>ZL1</span></label><label><input type="radio" name="trim" value="Z/28"><span>Z/28</span></label></fieldset>
+<fieldset><legend>Body style</legend><label><input type="radio" name="body" value="Coupe" checked><span>Coupe</span></label><label><input type="radio" name="body" value="Convertible"><span>Convertible</span></label></fieldset>
+<fieldset><legend>Factory audio</legend><label><input type="radio" name="audio" value="Base" checked><span>Base</span></label><label><input type="radio" name="audio" value="Boston Acoustics"><span>Boston Acoustics</span></label></fieldset></div>
+<fieldset class="ways"><legend><h2>How do you want to play music?</h2></legend><div>
+<label class="way"><input type="radio" name="music" value="phone" checked><span><b>From your phone</b><i>It connects straight to the new system. The factory head unit stays in the dash, but its volume knob won’t control your music.</i><em data-from="phone"></em></span></label>
+<label class="way"><input type="radio" name="music" value="factory"><span><b>From the factory head unit</b><i data-a="Base">You keep the screen and controls you have, and set the volume with a <a class="term" href="#term-conductor">separate remote</a>. This takes a Helix processor, because the head unit has <a class="term" href="#term-vdeq">volume-dependent EQ</a>.</i><i data-a="Boston Acoustics">Everything works the way it does now, including the volume knob.</i><em data-from="factory"></em></span></label>
+<label class="way"><input type="radio" name="music" value="radio"><span><b>From a new head unit with CarPlay</b><i>A 9 inch Android screen made for the 2010 to 2015 Camaro replaces the factory one.</i><em data-from="radio"></em></span></label>
+</div></fieldset></form></section></div>
+
+<section><div class="in"><h2>Choose a system</h2>
+<p id="basis" aria-live="polite">Each price is for playing music from your phone. It includes the parts, the installation and the tuning.</p>
+<h3>Subwoofers in the trunk</h3>
+<ul class="sys"><li data-p="1199.89" data-c="2593.92" data-v="2305.93"><div><h4>Two-way system</h4><p>A <a class="term" href="#term-woofer">woofer</a> in each door and a <a class="term" href="#term-tweeter">tweeter</a> on each side up front.</p></div><div class="pr"><span>from</span><strong>$1,199.89</strong><span>installed</span></div></li><li data-p="1382.04" data-c="2053.04" data-v="2053.04"><div><h4>Wideband system</h4><p>A <a class="term" href="#term-wideband">wideband speaker</a> on each side up high plays most of the voice. Woofers in the doors play the notes below it.</p></div><div class="pr"><span>from</span><strong>$1,382.04</strong><span>installed</span></div></li></ul>
+<h3>Subwoofers in the trunk and up front</h3>
+<p>A <a class="term" href="#term-frontsub">front sub</a> puts some of the bass up front, where the singer seems to be. These start with one of the two systems above.</p>
+<ul class="sys"><li data-p="2234.85" data-c="2882.47" data-v="2882.47"><div><h4>Two-way with a front sub</h4><p>One 10 inch sub through the floor, under a front seat.</p></div><div class="pr"><span>from</span><strong>$2,234.85</strong><span>installed</span></div></li><li data-p="2304.67" data-c="3105.29" data-v="3105.29"><div><h4>Wideband with a front sub</h4><p>One 10 inch sub through the floor, under a front seat.</p></div><div class="pr"><span>from</span><strong>$2,304.67</strong><span>installed</span></div></li><li data-p="2331.22" data-c="3002.22" data-v="3002.22"><div><h4>Two-way with two sealed front subs</h4><p>Two 8 inch subs in <a class="term" href="#term-sealed">sealed boxes</a> under the seats. The floor is not cut.</p></div><div class="pr"><span>from</span><strong>$2,331.22</strong><span>installed</span></div></li><li data-p="2343.24" data-c="3014.24" data-v="3014.24"><div><h4><a href="system.html">Two-way with two front subs</a></h4><p>Two subs through the floor, one under each front seat.</p></div><div class="pr"><span>from</span><strong>$2,343.24</strong><span>installed</span></div></li><li data-p="2401.04" data-c="3369.38" data-v="3369.38"><div><h4>Wideband with two sealed front subs</h4><p>Two 8 inch subs in sealed boxes under the seats. The floor is not cut.</p></div><div class="pr"><span>from</span><strong>$2,401.04</strong><span>installed</span></div></li><li data-p="2413.06" data-c="3369.38" data-v="3369.38"><div><h4>Wideband with two front subs</h4><p>Two subs through the floor, one under each front seat.</p></div><div class="pr"><span>from</span><strong>$2,413.06</strong><span>installed</span></div></li></ul></div></section><section><div class="in"><details><summary>Terms on this page</summary><dl class="terms"><div id="term-frontsub" data-cat="Subwoofers" data-name="Front sub"><dt>Front sub<small>Subwoofers</small></dt><dd><span class="d">A subwoofer mounted at the front of the cabin, so some of the bass comes from where the singer seems to be.</span></dd></div><div id="term-conductor" data-cat="Signal" data-name="Helix Conductor"><dt>Helix Conductor<small>Signal</small></dt><dd><span class="d">A small controller with a display. It sets the volume and switches between saved sound setups.</span></dd></div><div id="term-sealed" data-cat="Enclosure" data-name="Sealed box"><dt>Sealed box<small>Enclosure</small></dt><dd><span class="d">A closed box behind the subwoofer. The air trapped inside pushes back on the cone like a spring.</span></dd></div><div id="term-tweeter" data-cat="Front stage" data-name="Silk-dome tweeter"><dt>Silk-dome tweeter<small>Front stage</small></dt><dd><span class="d">A small speaker for the highest sounds, such as cymbals. The part that moves is a dome made of silk.</span></dd></div><div id="term-tuned" data-cat="Signal" data-name="Tuned"><dt>Tuned<small>Signal</small></dt><dd><span class="d">We measure the system in the car, then set the level, timing and tone of each speaker so they play together.</span></dd></div><div id="term-vdeq" data-cat="Source" data-name="Volume-dependent EQ"><dt>Volume-dependent EQ<small>Source</small></dt><dd><span class="d">This head unit changes the balance of bass and treble as you turn the volume up or down. The Helix keeps it at one steady volume, so the balance stays put, and you set the volume after it.</span></dd></div><div id="term-wideband" data-cat="Front stage" data-name="Wideband speaker"><dt>Wideband speaker<small>Front stage</small></dt><dd><span class="d">One small speaker that plays most of a voice by itself, so the voice comes from a single place up high.</span></dd></div><div id="term-woofer" data-cat="Front stage" data-name="Woofer"><dt>Woofer<small>Front stage</small></dt><dd><span class="d">The larger speaker in a door. It plays the upper bass and the middle of the music, where most of a voice sits.</span></dd></div></dl></details></div></section></main>
+<footer><div class="in"><p>North Coast Soundworks, Cleveland, Ohio. Systems designed for your car, installed and tuned at one price.</p></div></footer>
+<div id="tip" role="tooltip"><i></i><span class="cat"></span><span class="item"></span><span class="def"></span><a href="#" target="_blank" rel="noopener" hidden>Read the article <span>(new tab)</span></a></div>
+<script>
+{const tip=document.getElementById('tip'),[,cat,item,def,more]=tip.children;let cur=null,pin=false,timer;
+const place=()=>{if(!cur)return;const rs=[...cur.getClientRects()],w=tip.offsetWidth,h=tip.offsetHeight,last=rs[rs.length-1],first=rs[0],
+ up=last.bottom+h+18>innerHeight&&first.top-h-18>0,r=up?first:last,mid=r.left+r.width/2,left=Math.max(16,Math.min(mid-w/2,document.documentElement.clientWidth-w-16));
+ tip.classList.toggle('up',up);tip.style.left=left+scrollX+'px';tip.style.top=(up?r.top-h-11:r.bottom+11)+scrollY+'px';tip.style.setProperty('--x',Math.max(18,Math.min(mid-left,w-18))+'px')};
+const hide=()=>{clearTimeout(timer);if(cur){cur.setAttribute('aria-expanded','false');cur.removeAttribute('aria-describedby')}cur=null;pin=false;tip.classList.remove('on')};
+const show=b=>{clearTimeout(timer);if(cur!==b){hide();cur=b;const e=document.querySelector(b.getAttribute('href'));
+ cat.textContent=e.dataset.cat;item.textContent=e.dataset.name;def.textContent=e.querySelector('.d').textContent;const l=e.querySelector('a');more.hidden=!l;if(l)more.href=l.getAttribute('href');
+ b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','tip');tip.classList.add('on')}place()};
+const later=()=>{if(!pin){clearTimeout(timer);timer=setTimeout(hide,160)}};
+for(const b of document.querySelectorAll('a.term')){b.setAttribute('role','button');b.setAttribute('aria-expanded','false');
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!pin)show(b)});b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later()});
+ b.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();b.click()}});
+ b.addEventListener('click',e=>{e.preventDefault();if(cur===b&&pin)hide();else{show(b);pin=true;if(e.detail===0&&!more.hidden)more.focus()}})}
+tip.addEventListener('pointerenter',()=>clearTimeout(timer));tip.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later()});
+document.addEventListener('click',e=>{if(!e.target.closest('.term,#tip'))hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){const b=cur;hide();b.focus()}});addEventListener('resize',place)}
+
+{const f=document.getElementById('car'),P={phone:0,factory:0,radio:162.99},usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),A={LS:['Base'],'Z/28':['Base'],ZL1:['Boston Acoustics'],LT:['Base','Boston Acoustics'],SS:['Base','Boston Acoustics']},B={LS:['Coupe'],'Z/28':['Coupe']};
+const limit=(n,ok)=>{const r=[...f.elements[n]];for(const i of r)i.disabled=ok&&!ok.includes(i.value);if(f.elements[n].value===''||r.find(i=>i.checked)?.disabled)r.find(i=>!i.disabled).checked=true};
+const draw=()=>{const t=f.elements.trim.value;limit('body',B[t]);limit('audio',A[t]);const b=f.elements.body.value,a=f.elements.audio.value;
+ for(const e of document.querySelectorAll('[data-a]'))e.hidden=e.dataset.a!==a;
+ const price=(e,w)=>+(w==='factory'&&a==='Base'?(b==='Coupe'?e.dataset.c:e.dataset.v):e.dataset.p)+P[w],all=[...document.querySelectorAll('.sys li')],m=f.elements.music.value;
+ for(const e of document.querySelectorAll('[data-from]'))e.textContent='Systems from '+usd(Math.min(...all.map(x=>price(x,e.dataset.from))));
+ for(const l of document.querySelectorAll('.sys'))[...l.children].sort((x,y)=>price(x,m)-price(y,m)).forEach(x=>{x.querySelector('strong').textContent=usd(price(x,m));l.append(x)});
+ document.getElementById('basis').textContent='Each price is for playing music from '+{phone:'your phone',factory:'the factory head unit',radio:'a new head unit, which is included'}[m]+'. It includes the parts, the installation and the tuning.'};
+f.querySelector('.pick').hidden=false;f.addEventListener('change',draw);f.addEventListener('submit',e=>e.preventDefault());draw()}
+</script></body></html>

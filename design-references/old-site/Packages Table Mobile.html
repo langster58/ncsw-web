@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NCSW — Packages (mobile / tablet)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        ink:'#16181d', ink2:'#5b6270', ink3:'#8b92a1',
+        line:'#e7e9ee', lineS:'#d3d7e0',
+        accent:'#0576cc', accentSoft:'#e6f1fb',
+        zebra:'#fafbfc', hov:'#f3f6fb', page:'#f4f5f7'
+      },
+      fontFamily: {
+        display: ['Creato Display','Arial','sans-serif'],
+        text: ['SF Pro Text','Inter','-apple-system','sans-serif'],
+        mono: ['SF Mono','IBM Plex Mono','ui-monospace','monospace'],
+      }
+    }}
+  };
+</script>
+<style>
+  /* Fonts — Apple-licensed (SF Pro/Mono) for mockup; production subs: Inter / IBM Plex Mono.
+     Type roles (handoff §1): Creato = headings · SF Pro = content + ALL numbers · SF Mono = chrome. */
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-Bold.otf') format('opentype');font-weight:700;font-display:swap;}
+  @font-face{font-family:'Creato Display';src:url('fonts/CreatoDisplay-ExtraBold.otf') format('opentype');font-weight:800;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Pro Text';src:url('fonts/SF-Pro-Text-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Regular.otf') format('opentype');font-weight:400;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Medium.otf') format('opentype');font-weight:500;font-display:swap;}
+  @font-face{font-family:'SF Mono';src:url('fonts/SF-Mono-Semibold.otf') format('opentype');font-weight:600;font-display:swap;}
+
+  html,body,#root{height:100%;}
+  body{margin:0;background:#fff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    --gx:0px;--mx:24px;}
+  @media (min-width:760px){ body{--mx:96px;} }
+  /* x-height lock so chrome (mono) and content (SF Pro) share one x-height */
+  .mono{font-family:'SF Mono','IBM Plex Mono',ui-monospace,monospace;font-size-adjust:0.526;}
+  .tnum{font-variant-numeric:tabular-nums;}
+  /* slim scrollbar for the horizontal column scroll */
+  .xscroll{scrollbar-width:thin;scrollbar-color:#aeb4c0 #eef0f3;}
+  .xscroll::-webkit-scrollbar{height:10px;}
+  .xscroll::-webkit-scrollbar-track{background:#eef0f3;}
+  .xscroll::-webkit-scrollbar-thumb{background:#aeb4c0;border-radius:999px;border:2px solid #eef0f3;background-clip:padding-box;}
+  .sheet-scrim-in{animation:scrimIn .25s ease both;}
+  @keyframes scrimIn{from{opacity:0;}to{opacity:1;}}
+  .rng{-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;height:16px;margin:0;}
+  .rng:focus{outline:none;}
+  .rng::-webkit-slider-runnable-track{background:transparent;height:16px;border:none;}
+  .rng::-moz-range-track{background:transparent;height:16px;border:none;}
+  .rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #0576cc;box-shadow:0 1px 2px rgba(16,24,40,.22);cursor:grab;}
+  .rng::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:1.5px solid #0576cc;box-shadow:0 1px 2px rgba(16,24,40,.22);cursor:grab;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useRef, useLayoutEffect, useEffect, useMemo, useCallback } = React;
+// embed mode (?embed=1): drop the eyebrow + vehicle header and fill the host container,
+// for use inside a landing-page section that already provides the heading.
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+// mode=scroll: tablet/desktop infinite-scroll list (lazy-loaded) instead of paging.
+const MODE = new URLSearchParams(location.search).get("mode") === "scroll" ? "scroll" : "page";
+
+/* ----------------------------------------------------------------------
+   DATA — a parametric catalog. NCSW picks (the default) reduce a large
+   configuration space to a small set; loosening filters balloons the count.
+   The layout is volume-independent: only the page TOTAL changes.
+---------------------------------------------------------------------- */
+const SUBS = [
+  { brand:"Crescendo Forte v2", sizes:["10\"","12\""], tier:"Entry",     base:1690 },
+  { brand:"Sundown SA Classic", sizes:["10\"","12\"","15\""], tier:"Mid", base:1990 },
+  { brand:"Fi Car Audio HC",    sizes:["12\"","15\""], tier:"Upper",     base:2790 },
+  { brand:"Sundown ZV6",        sizes:["12\"","15\"","18\""], tier:"Reference", base:4490 },
+  { brand:"Adire Kali",         sizes:["15\"","18\""], tier:"Reference", base:5290 },
+  { brand:"NVX VCW v3",         sizes:["10\"","12\"","15\""], tier:"Entry", base:1740 },
+  { brand:"DD Audio 700",       sizes:["12\"","15\""], tier:"Mid",       base:2240 },
+  { brand:"Skar EVL",           sizes:["12\"","15\""], tier:"Mid",       base:2090 },
+  { brand:"Adire Maelstrom X",   sizes:["15\"","18\""], tier:"Beyond",    base:6800 },
+];
+const TOPO   = ["2-way","3-way"];
+const FRONTS = ["Stevens + SEAS MB6","Hybrid Audio Mirus","Audiofrog GB60 / GB15"];
+const SIGNALS= ["Zapco HB 46 II 4A","Helix Mini MK2","Helix Pro MK3"];
+const SUBAMPS= ["Helix Amplify 206","Helix DSP Ultra","Sundown SAE-1000","DS18 FRP 3.5K"];
+const COMPAMPS = ["Helix MINI","Helix DSP.3","Helix Amplify 206","Zapco ST-4X"];
+const COUNTS = ["Single","Dual"];
+const TIER_ORDER = { Entry:0, Mid:1, Upper:2, Reference:3, Beyond:4 };
+const sizeAdd = { '10"':0, '12"':260, '15"':720, '18"':1280 };
+const dollars = n => "$" + n.toLocaleString("en-US");
+// stable pseudo-random in [0,1) seeded by an integer (so mock values don't churn on re-render)
+const seed = (n) => { const x = Math.sin((n+1) * 99.137) * 10000; return x - Math.floor(x); };
+const FRONT_SUBS = ["Stevens MB-8", "SEAS L16", "Dayton RSS"];
+const ENC_TYPES = ["Sealed", "Ported", "Infinite baffle"];
+const encVol = { '10"':0.6, '12"':0.9, '15"':1.4, '18"':2.2 };
+const monoWattsOf = { "Helix Amplify 206":600, "Helix DSP Ultra":950, "Sundown SAE-1000":1000, "DS18 FRP 3.5K":3500 };
+
+// Full catalog (cartesian-ish). Volume is arbitrary; pagination is volume-independent.
+const CATALOG_FULL = (() => {
+  const rows = []; let i = 0;
+  for (const s of SUBS)
+    for (const size of s.sizes)
+      for (const topo of TOPO)
+        for (let f = 0; f < FRONTS.length; f++)
+          for (let sg = 0; sg < SIGNALS.length; sg++)
+            for (let ca = 0; ca < COMPAMPS.length; ca++)
+            for (let a = 0; a < SUBAMPS.length; a++)
+              for (const count of COUNTS) {
+                const price = s.base + sizeAdd[size] + f*180 + a*150 + ca*120 + (count==="Dual"?900:0) + sg*90;
+                const cnt = count==="Dual" ? 2 : 1;
+                const encType = ENC_TYPES[Math.floor(seed(i*3+1) * ENC_TYPES.length)];
+                const enclosure = encType === "Infinite baffle"
+                  ? "IB"
+                  : encType + " · " + (encVol[size] * cnt).toFixed(1) + " ft³";
+                const vscore = Math.max(38, Math.min(99,
+                  Math.round(50 + TIER_ORDER[s.tier]*10 + (seed(i*7+3)-0.5)*22)));
+                rows.push({
+                  id: i,
+                  sku: "NCSW " + (10000 + Math.floor(seed(i*5+2) * 89999)),
+                  tier: s.tier, topo, sub: s.brand + " " + size.replace('"','') ,
+                  size, count, subCount: cnt,
+                  front: FRONTS[f], frontSub: topo === "3-way" ? FRONT_SUBS[Math.floor(seed(i*11+4)*FRONT_SUBS.length)] : "—",
+                  signal: SIGNALS[sg], camp: COMPAMPS[ca], subamp: SUBAMPS[a],
+                  enclosure, vscore, monoWatts: (monoWattsOf[SUBAMPS[a]] || 600) * cnt, price,
+                });
+                i++;
+              }
+  return rows;
+})();
+// "All configurations" demo set — sized to 1,738 rows to show the high-volume state.
+const CATALOG = CATALOG_FULL.slice(0, 1738);
+const PMIN = Math.floor(Math.min(...CATALOG.map(r=>r.price)) / 100) * 100;
+const PMAX = Math.ceil(Math.max(...CATALOG.map(r=>r.price)) / 100) * 100;
+const SUBOPTS = [...new Set(CATALOG.map(r=>r.sub))].sort();
+
+// NCSW picks: the curated default — a tight set of house builds (two sizes per driver).
+const PICKS = (() => {
+  const out = [];
+  for (const s of SUBS)
+    for (const size of s.sizes.slice(0, 2)) {
+      const sub = s.brand + " " + size.replace('"','');
+      const topo = s.tier === "Entry" ? "2-way" : "3-way";
+      const row = CATALOG_FULL.find(r => r.sub===sub && r.count==="Single" && r.topo===topo
+        && r.front===FRONTS[0] && r.signal===SIGNALS[0] && r.camp===COMPAMPS[0] && r.subamp===SUBAMPS[0]);
+      if (row) out.push(row);
+    }
+  return out.sort((a,b) => a.price - b.price);
+})();
+
+const COLS = [
+  { key:"sku", label:"SKU", w:132, stickyLeft:true, render:r => (
+      <div className="leading-tight">
+        <div className="font-text font-semibold text-ink text-[13.5px] tnum">{r.sku}</div>
+        <div className="font-text text-ink3 text-[11.5px] mt-[1px]">{r.tier}</div>
+      </div>) },
+  { key:"price", label:"Price", w:108, stickyLeft:true, sort:"price", render:r =>
+      <span className="font-text font-semibold tnum text-ink text-[14px]">{dollars(r.price)}</span> },
+  { key:"vscore", label:"Value Score", w:116, sort:"vscore", render:r => (
+      <div className="flex items-center gap-2">
+        <span className="font-text tnum text-ink text-[13.5px] font-medium">{r.vscore}</span>
+        <span className="inline-block w-[34px] h-[4px] rounded-full bg-line overflow-hidden align-middle">
+          <span className="block h-full rounded-full bg-accent" style={{ width: r.vscore + "%" }}></span>
+        </span>
+      </div>) },
+  { key:"signal", label:"Signal Processor", w:158, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.signal}</span> },
+  { key:"cset", label:"Component Set", w:190, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.front}</span> },
+  { key:"frontSub", label:"Front Sub", w:128, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.frontSub}</span> },
+  { key:"camp", label:"Multi CH Amp", w:150, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.camp}</span> },
+  { key:"subamp", label:"Mono Amp", w:158, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.subamp}</span> },
+  { key:"sub", label:"Subwoofer", w:176, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.sub}</span> },
+  { key:"enclosure", label:"Enclosure", w:150, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.enclosure}</span> },
+  { key:"size", label:"Sub Size", w:88, render:r => <span className="font-text tnum text-ink2 text-[13.5px]">{r.size}</span> },
+  { key:"count", label:"Sub Count", w:96, render:r => <span className="font-text text-ink2 text-[13.5px]">{r.count}</span> },
+  { key:"monoWatts", label:"Mono Amp Watts", w:138, render:r => <span className="font-text tnum text-ink2 text-[13.5px]">{r.monoWatts.toLocaleString("en-US")} W</span> },
+  { key:"chev", label:"", w:48, stickyRight:true, align:"center", render:r => (
+      <a href="#" aria-label={"View " + r.sku} className="inline-flex text-accent">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+      </a>) },
+];
+// precomputed sticky offsets (cumulative from each edge)
+const LEFT_OFF = (() => { const o=[]; let a=0; COLS.forEach((c,i)=>{ if(c.stickyLeft){o[i]=a;a+=c.w;} else o[i]=null; }); return o; })();
+const RIGHT_OFF = (() => { const o=[]; let a=0; for(let i=COLS.length-1;i>=0;i--){ if(COLS[i].stickyRight){o[i]=a;a+=COLS[i].w;} else o[i]=null; } return o; })();
+const LAST_LEFT = COLS.reduce((m,c,i)=>c.stickyLeft?i:m,-1);   // divider shadow on the last left-fixed col
+const FIRST_RIGHT = COLS.findIndex(c=>c.stickyRight);
+const MIN_ROW = 54;
+
+function stickyStyle(ci, zebra) {
+  const c = COLS[ci];
+  if (!c.stickyLeft && !c.stickyRight) return {};
+  const bg = zebra ? "#fafbfc" : "#ffffff";
+  const s = { position:"sticky", background:bg, zIndex:10 };
+  if (c.stickyLeft)  { s.left = LEFT_OFF[ci] + "px";  if (ci===LAST_LEFT)  s.boxShadow = "1px 0 0 #e7e9ee"; }
+  if (c.stickyRight) { s.right = RIGHT_OFF[ci] + "px"; if (ci===FIRST_RIGHT) s.boxShadow = "-1px 0 0 #e7e9ee"; }
+  return s;
+}
+
+/* ---------------------------------------------------------------------- */
+function Chevron({dir="down", className=""}) {
+  return (
+    <svg className={className} width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+      style={{transform: dir==="up"?"rotate(180deg)":"none"}}>
+      <polyline points="6 9 12 15 18 9"/></svg>
+  );
+}
+
+function PackagesTableMobile() {
+  // ---- filter + sort model ----
+  // Engineering axes default to "NCSW Pick": with all five on Pick, the table shows
+  // only the curated builds (PICKS), collapsing the ~million-config space. Choosing a
+  // specific value on any engineering axis opens the full catalog for that axis.
+  // Customer axes (tier, topology, sub count/size, price) default to "All".
+  const [tier, setTier] = useState("All");
+  const [topo, setTopo] = useState("All");
+  const [count, setCount] = useState("All");
+  const [size, setSize] = useState("All");
+  const [signal, setSignal] = useState("NCSW Pick");
+  const [cset, setCset] = useState("NCSW Pick");
+  const [camp, setCamp] = useState("NCSW Pick");
+  const [sub, setSub] = useState("NCSW Pick");
+  const [samp, setSamp] = useState("NCSW Pick");
+  const [priceMin, setPriceMin] = useState(PMIN);
+  const [priceMax, setPriceMax] = useState(PMAX);
+  const [sortKey, setSortKey] = useState("price");
+  const [sortDir, setSortDir] = useState(1);          // default Installed/price ascending
+  const [sheet, setSheet] = useState(false);
+  const [page, setPage] = useState(0);
+  const [maxBtns, setMaxBtns] = useState(5);
+  const [visible, setVisible] = useState(40);   // scroll mode: lazy-loaded row count
+  const footerRef = useRef(null);
+  const sentinelRef = useRef(null);
+
+  // bottom sheet: self-contained within this frame (anchored to the bottom of the
+  // table region). We do NOT expand the host iframe — the underlying page is untouched.
+  useEffect(() => {
+    document.documentElement.style.overflow = sheet ? "hidden" : "";
+  }, [sheet]);
+
+  const allPicks = signal==="NCSW Pick" && cset==="NCSW Pick" && camp==="NCSW Pick" && sub==="NCSW Pick" && samp==="NCSW Pick";
+
+  const rows = useMemo(() => {
+    let set = allPicks ? PICKS : CATALOG;
+    set = set.filter(r =>
+      (tier==="All" || r.tier===tier) &&
+      (topo==="All" || r.topo===topo) &&
+      (count==="All" || r.count===count) &&
+      (size==="All" || r.size===size) &&
+      (signal==="NCSW Pick" || r.signal===signal) &&
+      (cset==="NCSW Pick" || r.front===cset) &&
+      (camp==="NCSW Pick" || r.camp===camp) &&
+      (sub==="NCSW Pick" || r.sub===sub) &&
+      (samp==="NCSW Pick" || r.subamp===samp) &&
+      (r.price>=priceMin && r.price<=priceMax));
+    const dir = sortDir;
+    set = [...set].sort((a,b) => {
+      let av,bv;
+      if (sortKey==="tier"){ av=TIER_ORDER[a.tier]; bv=TIER_ORDER[b.tier]; if(av===bv){av=a.price;bv=b.price;} }
+      else if (sortKey==="vscore"){ av=a.vscore; bv=b.vscore; if(av===bv){av=a.price;bv=b.price;} }
+      else { av=a.price; bv=b.price; }
+      return av<bv ? -dir : av>bv ? dir : 0;
+    });
+    return set;
+  }, [tier, topo, count, size, signal, cset, camp, sub, samp, priceMin, priceMax, sortKey, sortDir]);
+
+  // ---- the fill mechanic: measure region, render exactly the rows that fit ----
+  const regionRef = useRef(null);
+  const headRef = useRef(null);
+  const [rpp, setRpp] = useState(1);
+  const [rowH, setRowH] = useState(MIN_ROW);
+
+  const recompute = useCallback(() => {
+    const region = regionRef.current, head = headRef.current;
+    if (!region || !head) return;
+    const avail = region.clientHeight - head.offsetHeight;
+    if (avail <= 0) return;
+    const n = Math.max(1, Math.min(10, Math.floor(avail / MIN_ROW)));  // at most 10 rows per page
+    setRpp(n);
+    setRowH(avail / n);                 // fill: last row meets the bottom edge
+  }, []);
+
+  useLayoutEffect(() => { recompute(); }, [recompute]);
+  useEffect(() => {
+    const el = footerRef.current; if (!el) return;
+    // budget after Prev + Next + counter + gaps/padding (~380px); ~44px per button.
+    // Need room for at least 2 numbers, else hide them so controls never overlap.
+    const measure = () => {
+      const raw = Math.floor((el.clientWidth - 380) / 44);
+      setMaxBtns(raw >= 2 ? Math.min(10, raw) : 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const region = regionRef.current; if (!region) return;
+    const ro = new ResizeObserver(recompute);
+    ro.observe(region);
+    requestAnimationFrame(recompute);
+    const t1 = setTimeout(recompute, 150), t2 = setTimeout(recompute, 500), t3 = setTimeout(recompute, 1200);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(recompute);
+    window.addEventListener("orientationchange", recompute);
+    return () => { ro.disconnect(); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); window.removeEventListener("orientationchange", recompute); };
+  }, [recompute]);
+
+  const pages = Math.max(1, Math.ceil(rows.length / rpp));
+  useEffect(() => { if (page > pages-1) setPage(pages-1); }, [pages, page]);
+  const start = page * rpp;
+  const pageRows = rows.slice(start, start + rpp);
+  const bodyRows = MODE === "scroll" ? rows.slice(0, visible) : pageRows;
+
+  // scroll mode: reset the lazy window when the result set changes, and grow it
+  // as the bottom sentinel scrolls into view (infinite scroll).
+  useEffect(() => { setVisible(40); }, [rows]);
+  useEffect(() => {
+    if (MODE !== "scroll") return;
+    const root = regionRef.current;
+    if (!root) return;
+    const grow = () => setVisible(v => Math.min(rows.length, v + 40));
+    const onScroll = () => {
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 400) grow();
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    // also top up if the first batch doesn't fill the region
+    const check = () => { if (root.scrollHeight <= root.clientHeight + 4) grow(); };
+    const t = setTimeout(check, 200);
+    const el = sentinelRef.current;
+    let io;
+    if (el) { io = new IntersectionObserver(es => { if (es[0].isIntersecting) grow(); }, { root, rootMargin: "400px" }); io.observe(el); }
+    return () => { root.removeEventListener("scroll", onScroll); clearTimeout(t); if (io) io.disconnect(); };
+  }, [rows.length, visible]);
+
+  const resetFilters = () => { setTier("All"); setTopo("All"); setCount("All"); setSize("All"); setSignal("NCSW Pick"); setCset("NCSW Pick"); setCamp("NCSW Pick"); setSub("NCSW Pick"); setSamp("NCSW Pick"); setPriceMin(PMIN); setPriceMax(PMAX); setSortKey("price"); setSortDir(1); setPage(0); setVisible(40); };
+  const onFilter = (fn) => (v) => { fn(v); setPage(0); };
+  const activeCount = [tier,topo,count,size].filter(x=>x!=="All").length
+    + [signal,cset,camp,sub,samp].filter(x=>x!=="NCSW Pick").length
+    + ((priceMin>PMIN||priceMax<PMAX)?1:0);
+
+  // up to `n` page-number buttons (n driven by available width, capped at 10),
+  // always including first + last, with gaps marked for ellipsis.
+  const pageWindow = (cur, total, n) => {
+    if (n < 1) return [];                 // too narrow: hide the number buttons entirely
+    n = Math.max(1, Math.min(10, n));
+    if (total <= n) return Array.from({length: total}, (_, k) => k);
+    const set = new Set([0, total-1, cur]);
+    let lo = cur-1, hi = cur+1;
+    while (set.size < n) {
+      if (lo >= 0) { set.add(lo); lo--; }
+      if (set.size < n && hi < total) { set.add(hi); hi++; }
+      if (lo < 0 && hi >= total) break;
+    }
+    const arr = [...set].filter(p => p>=0 && p<total).sort((a,b)=>a-b);
+    const out = [];
+    for (let i=0;i<arr.length;i++){ if (i>0 && arr[i]-arr[i-1]>1) out.push("gap"+i); out.push(arr[i]); }
+    return out;
+  };
+
+  const stickyBg = (zebra) => zebra ? "#fafbfc" : "#ffffff";
+
+  return (
+    <div className="font-text text-ink flex flex-col bg-white overflow-hidden"
+         style={ EMBED ? { height:"100%" } : { height:"100svh", maxHeight:"100dvh" }}>
+
+      {/* ============ TOP CHROME ============ */}
+      <header className="flex-none px-[var(--gx)] pt-4 pb-3 border-b border-line">
+        <div className={"flex items-end justify-between gap-3 " + (EMBED ? "" : "mt-1.5")}>
+          <h1 className="font-display font-extrabold text-ink text-[22px] leading-none tracking-tight">Packages</h1>
+          <button onClick={() => setSheet(true)}
+            className="flex-none ml-auto inline-flex items-center gap-2 rounded-lg border border-lineS bg-white px-3.5 py-2 active:bg-hov">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="text-ink2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span className="mono text-[11.5px] font-medium tracking-wide uppercase text-ink">Sort &amp; Filter</span>
+            {activeCount>0 && <span className="mono text-[10px] font-semibold text-white bg-accent rounded-full min-w-[16px] h-[16px] px-1 inline-flex items-center justify-center tnum">{activeCount}</span>}
+          </button>
+        </div>
+      </header>
+
+      {/* ============ TABLE REGION ============ */}
+      <div className={"relative " + (MODE === "scroll" ? "" : "flex-1 min-h-0")}>
+        <div ref={regionRef}
+          className={"xscroll px-[var(--gx)] overflow-x-auto " + (MODE === "scroll" ? "relative overflow-y-auto" : "absolute inset-0 overflow-y-hidden")}
+          style={MODE === "scroll" ? { height: (39 + 10 * 52) + "px" } : undefined}>
+          <table className="border-separate border-spacing-0" style={{ tableLayout:"fixed", width:"max-content" }}>
+            <colgroup>{COLS.map(c => <col key={c.key} style={{ width:c.w }} />)}</colgroup>
+
+            <thead ref={headRef}>
+              <tr>
+                {COLS.map((c, ci) => {
+                  const sortable = !!c.sort;
+                  const sty = stickyStyle(ci, false);
+                  const sticky = c.stickyLeft || c.stickyRight;
+                  return (
+                    <th key={c.key}
+                      onClick={sortable ? () => { sortKey===c.sort ? setSortDir(d=>-d) : (setSortKey(c.sort), setSortDir(1)); } : undefined}
+                      className={"mono text-[11px] font-medium tracking-[0.04em] uppercase text-ink3 bg-white border-b border-lineS whitespace-nowrap select-none px-[14px] h-[38px] " +
+                        (c.align==="right" ? "text-right " : c.align==="center" ? "text-center " : "text-left ") + (sortable ? "cursor-pointer " : "")}
+                      style={{ ...sty, top:0, zIndex: sticky?30:20 }}>
+                      <span className={"inline-flex items-center gap-1 align-middle " + (c.align==="right"?"justify-end":"")}>
+                        {c.label}
+                        {sortable && sortKey===c.sort &&
+                          <span className="text-accent"><Chevron dir={sortDir===1?"down":"up"} /></span>}
+                      </span>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+
+            <tbody>
+              {bodyRows.map((r, ri) => {
+                const zi = MODE === "scroll" ? ri : (start + ri);
+                const zebra = zi % 2 === 1;
+                return (
+                  <tr key={r.id} style={{ height: MODE === "scroll" ? 52 : rowH, background: zebra ? "#fafbfc" : "#fff" }}>
+                    {COLS.map((c, ci) => (
+                      <td key={c.key}
+                        className={"px-[14px] border-b border-line align-middle " + (c.align==="right"?"text-right ":c.align==="center"?"text-center ":"")}
+                        style={stickyStyle(ci, zebra)}>
+                        {c.render(r)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {MODE === "scroll" && <div ref={sentinelRef} style={{ height: 1 }}></div>}
+        </div>
+      </div>
+
+      {/* ============ PAGINATION (pinned bottom) — page mode only ============ */}
+      {MODE !== "scroll" && (
+      <footer ref={footerRef} className="flex-none flex items-center justify-between gap-3 px-[var(--gx)] py-3 border-t border-line bg-white"
+              style={{ paddingBottom:"calc(env(safe-area-inset-bottom, 0px) + 12px)" }}>
+        {/* left: Prev + direct page-nav buttons */}
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button disabled={page===0} onClick={() => setPage(p => Math.max(0, p-1))}
+            className="flex-none inline-flex items-center gap-1.5 rounded-lg border border-lineS px-3.5 py-2 disabled:opacity-35 disabled:pointer-events-none active:bg-hov">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-ink"><polyline points="15 18 9 12 15 6"/></svg>
+            <span className="mono text-[11.5px] font-medium uppercase tracking-wide text-ink">Prev</span>
+          </button>
+          {pageWindow(page, pages, maxBtns).map((p) =>
+            typeof p === "string"
+              ? <span key={p} className="mono text-[12px] text-ink3 px-0.5 tnum flex-none">…</span>
+              : <button key={p} onClick={() => setPage(p)} aria-current={p===page}
+                  className={"mono tnum text-[12.5px] rounded-lg border min-w-[34px] h-[34px] px-1.5 flex-none inline-flex items-center justify-center transition-colors " +
+                    (p===page ? "bg-accentSoft text-accent border-accent font-semibold" : "text-ink2 border-lineS active:bg-hov")}>
+                  {p+1}
+                </button>
+          )}
+        </div>
+        {/* right: Next + page counter (flush right) */}
+        <div className="flex-none flex items-center gap-3">
+          <button disabled={page>=pages-1} onClick={() => setPage(p => Math.min(pages-1, p+1))}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-lineS px-3.5 py-2 disabled:opacity-35 disabled:pointer-events-none active:bg-hov">
+            <span className="mono text-[11.5px] font-medium uppercase tracking-wide text-ink">Next</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-ink"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div className="mono text-[12px] tracking-wide text-ink2 tnum whitespace-nowrap">Page <span className="text-ink font-semibold">{page+1}</span> <span className="text-ink3">/ {pages}</span></div>
+        </div>
+      </footer>
+      )}
+
+      {/* ============ FILTER + SORT BOTTOM SHEET ============ */}
+      {sheet && (
+      <div className="fixed inset-0 z-40">
+        <div onClick={() => setSheet(false)}
+          className="sheet-scrim-in absolute inset-0 bg-[rgba(16,24,29,0.42)]"></div>
+        <div className="sheet-tx absolute inset-x-0 bottom-0 bg-white rounded-t-[18px] flex flex-col"
+          style={{ maxHeight:"86dvh", boxShadow:"0 -8px 40px rgba(16,24,40,.18)" }}>
+          {/* header — rule spans full modal width; content padded ~1in */}
+          <div className="flex-none border-b border-line">
+            <div className="flex items-center justify-between h-[56px] px-[var(--mx)]">
+              <span className="mono text-[11px] font-semibold tracking-[0.12em] uppercase text-ink">Sort &amp; Filter</span>
+              <button onClick={() => setSheet(false)} className="w-[30px] h-[30px] inline-flex items-center justify-center text-ink active:bg-hov rounded-md">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          {/* body — full-width scroll (scrollbar flush right, below header); content padded */}
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="px-[var(--mx)] py-4">
+            <div className="py-2.5 border-b border-line">
+              <div className="mono text-[10.5px] font-medium tracking-[0.07em] uppercase text-ink3 mb-2.5">Price range</div>
+              <RangeSlider min={PMIN} max={PMAX} lo={priceMin} hi={priceMax}
+                onChange={(a,b)=>{ setPriceMin(a); setPriceMax(b); setPage(0); }} />
+            </div>
+            <Facet label="Tier" value={tier} opts={["All","Entry","Mid","Upper","Reference","Beyond"]} onPick={onFilter(setTier)} />
+            <Facet label="Topology" value={topo} opts={["All","2-way","3-way"]} onPick={onFilter(setTopo)} />
+            <Facet label="Input signal" value={signal} opts={["NCSW Pick", ...SIGNALS]} pick="NCSW Pick" onPick={onFilter(setSignal)} />
+            <Facet label="Component set" value={cset} opts={["NCSW Pick", ...FRONTS]} pick="NCSW Pick" onPick={onFilter(setCset)} />
+            <Facet label="Component amp" value={camp} opts={["NCSW Pick", ...COMPAMPS]} pick="NCSW Pick" onPick={onFilter(setCamp)} />
+            <Facet label="Subwoofer" value={sub} opts={["NCSW Pick", ...SUBOPTS]} pick="NCSW Pick" onPick={onFilter(setSub)} />
+            <Facet label="Sub amp" value={samp} opts={["NCSW Pick", ...SUBAMPS]} pick="NCSW Pick" onPick={onFilter(setSamp)} />
+            <Facet label="Sub count" value={count} opts={["All","Single","Dual"]} onPick={onFilter(setCount)} />
+            <Facet label="Sub size" value={size} opts={["All",'10"','12"','15"','18"']} onPick={onFilter(setSize)} />
+            <Facet label="Sort by" value={sortKey==="price"?(sortDir===1?"Price: low to high":"Price: high to low"):"Tier"}
+              opts={["Price: low to high","Price: high to low","Tier"]}
+              onPick={v => { if(v==="Tier"){setSortKey("tier");setSortDir(1);} else {setSortKey("price");setSortDir(v.includes("low to high")?1:-1);} setPage(0); }} />
+            </div>
+          </div>
+          {/* footer — rule spans full modal width; content padded ~1in */}
+          <div className="flex-none border-t border-line">
+            <div className="py-3 px-[var(--mx)] flex items-center justify-end gap-2">
+              <button onClick={resetFilters}
+                className="mono text-[12px] font-medium uppercase tracking-wide text-ink bg-white border border-lineS rounded-lg px-5 py-2.5 active:bg-hov">Reset</button>
+              <button onClick={() => setSheet(false)}
+                className="mono text-[12px] font-medium uppercase tracking-wide text-white bg-accent rounded-lg px-5 py-2.5 active:opacity-90">Show packages</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
+    </div>
+  );
+}
+
+function RangeSlider({ min, max, lo, hi, onChange }) {
+  const money = v => "$" + (+v).toLocaleString("en-US");
+  const pct = v => ((v - min) / (max - min)) * 100;
+  return (
+    <div className="pt-1">
+      <div className="flex justify-between mono text-[13px] font-semibold text-ink tnum mb-3.5">
+        <span>{money(lo)}</span>
+        <span>{hi >= max ? money(hi) + "+" : money(hi)}</span>
+      </div>
+      <div className="relative h-4">
+        <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[3px] rounded-full bg-lineS"></div>
+        <div className="absolute top-1/2 -translate-y-1/2 h-[3px] rounded-full bg-accent"
+          style={{ left: pct(lo) + "%", right: (100 - pct(hi)) + "%" }}></div>
+        <input type="range" className="rng absolute inset-0 w-full" min={min} max={max} step="10" value={lo}
+          onChange={e => onChange(Math.min(+e.target.value, hi - 10), hi)} aria-label="Minimum price" />
+        <input type="range" className="rng absolute inset-0 w-full" min={min} max={max} step="10" value={hi}
+          onChange={e => onChange(lo, Math.max(+e.target.value, lo + 10))} aria-label="Maximum price" />
+      </div>
+      <div className="relative mt-2 h-4">
+        {[0,0.25,0.5,0.75,1].map((t,i,arr) => {
+          const v = Math.round((min + t*(max-min)) / 100) * 100;
+          const isFirst = i===0, isLast = i===arr.length-1;
+          // first label hugs the left edge, last hugs the right edge, middle centered
+          const xt = isFirst ? "translateX(0)" : isLast ? "translateX(-100%)" : "translateX(-50%)";
+          const align = isFirst ? "items-start" : isLast ? "items-end" : "items-center";
+          return (
+            <div key={i} className={"absolute flex flex-col " + align}
+              style={{ left: (t*100) + "%", transform: xt }}>
+              <div className="w-px h-1.5 bg-lineS mb-1"></div>
+              <span className="mono text-[10px] text-ink3 tnum whitespace-nowrap">{"$" + (v/1000).toFixed(v%1000?1:0) + "k"}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Facet({ label, value, opts, onPick, pick }) {
+  return (
+    <div className="py-2.5 border-b border-line last:border-0">
+      <div className="mono text-[10.5px] font-medium tracking-[0.07em] uppercase text-ink3 mb-2.5">{label}</div>
+      <div className="flex flex-wrap gap-2">
+        {opts.map(o => {
+          const on = o===value;
+          const isPick = pick && o===pick;
+          return (
+            <button key={o} onClick={() => onPick(o)}
+              className={"font-text text-[13.5px] rounded-lg px-3 py-2 border transition-colors " +
+                (on ? "bg-accentSoft text-accent border-accent font-semibold"
+                    : (isPick ? "bg-white text-accent border-lineS active:bg-hov font-medium"
+                              : "bg-white text-ink2 border-lineS active:bg-hov"))}>
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<PackagesTableMobile />);
+</script>
+</body>
+</html>
