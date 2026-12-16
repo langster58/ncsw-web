@@ -53,20 +53,6 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
             Buy a used {carName} and have us install and tune a system in it, for far less than a new car.
             Here is every one listed on eBay Motors right now, priced with the system you pick.
           </p>
-          <dl className="mt-8 grid grid-cols-3 gap-x-gutter border-y border-border py-row-pad">
-            <div>
-              <dt className="text-label text-muted-foreground">Listed now</dt>
-              <dd className="font-mono text-figure text-foreground">{items.length}</dd>
-            </div>
-            <div>
-              <dt className="text-label text-muted-foreground">Cars from</dt>
-              <dd className="font-mono text-figure text-foreground">{prices.length ? usd(Math.min(...prices)) : 'n/a'}</dd>
-            </div>
-            <div>
-              <dt className="text-label text-muted-foreground">Systems from</dt>
-              <dd className="font-mono text-figure text-foreground">{systems.length ? usd(systems[0].price) : 'n/a'}</dd>
-            </div>
-          </dl>
         </div>
         {hero?.image && (
           <figure className="md:order-first md:col-span-3">
@@ -80,6 +66,21 @@ export default async function ForSalePage({ params }: { params: Promise<{ vehicl
           </figure>
         )}
       </div>
+
+      <dl className="mt-10 grid grid-cols-3 gap-x-gutter border-y border-border py-row-pad">
+        <div>
+          <dt className="text-label text-muted-foreground">Listed now</dt>
+          <dd className="font-mono text-figure text-foreground">{items.length}</dd>
+        </div>
+        <div>
+          <dt className="text-label text-muted-foreground">Cars from</dt>
+          <dd className="font-mono text-figure text-foreground">{prices.length ? usd(Math.min(...prices)) : 'n/a'}</dd>
+        </div>
+        <div>
+          <dt className="text-label text-muted-foreground">Systems from</dt>
+          <dd className="font-mono text-figure text-foreground">{systems.length ? usd(systems[0].price) : 'n/a'}</dd>
+        </div>
+      </dl>
 
       <div className="mt-section-gap">
         {items.length ? (
