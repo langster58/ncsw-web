@@ -39,23 +39,12 @@ export default function Imagery() {
     <div>
       <h1 className="font-display text-h2 font-bold tracking-tight">Imagery</h1>
       <p className="mt-3 max-w-prose text-lead">Every picture in the brand kit, at /brand. The folder guide is /brand/README.md.</p>
-      <section className="py-10">
-        <h2 className="text-h4 font-semibold">Logo</h2>
-        <div className="mt-6 flex flex-wrap items-center gap-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo/ncsw-wordmark.svg" alt="NCSW wordmark" className="h-12" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo/ncsw-hero.svg" alt="NCSW hero logo" className="h-24" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo/mecp-certified-professional.png" alt="MECP Certified Professional" className="h-24" />
-        </div>
-        <Separator className="mt-10" />
-      </section>
+      <Gallery title="Logos" dir="logo" contain note="NCSW wordmarks and logomarks, and MECP's own certification mark." />
       <Gallery title="Installation pictures" dir="installations" note="One picked illustration per installation the site offers, named by its slug." />
-      <Gallery title="Installed-system illustrations" dir="illustrations" note="Black-and-white line drawings, named by installation type. Use them to explain an installation." />
-      <Gallery title="Product photos" dir="photos" square note="Generated studio photos on matte black, for parts, systems and hero images." />
+      <Gallery title="Installed-system illustrations" dir="illustrations" note="Black-and-white line drawings, named by installation type, plus method drawings (front stage, floor, mounting). Use them to explain an installation." />
+      <Gallery title="Product photos" dir="photos" square note="Generated studio photos on matte black, named by the part shown. Use the one that matches the part; the studio-NN ones are general." />
       <Gallery title="Demo cars" dir="demo-cars" note="Real photos of the demo cars and their builds, one folder per car." />
-      <Gallery title="Editorial images" dir="editorial" note="Generated and free-licence pictures of tuning, the shop, drivers and the work, for articles and page sections." />
+      <Gallery title="Editorial images" dir="editorial" note="Brett's chosen set of pictures of tuning, the shop, drivers and the work, for articles and page sections." />
       <Gallery title="People" dir="people" note="Brett, for the about section." />
       <Gallery title="Maker logos" dir="maker-logos" contain note="Logos of the makers whose parts we use. Each links to the maker's own site, never a seller." />
     </div>

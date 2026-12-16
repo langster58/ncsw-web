@@ -1,0 +1,19 @@
+<svg width="542" height="542" viewBox="0 0 542 542" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="182.167" cy="182.167" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="182.167" cy="359.833" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="359.833" cy="182.167" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="359.833" cy="271" r="88.8333" transform="rotate(90 359.833 271)" stroke="black" stroke-width="9"/>
+<circle cx="271" cy="359.833" r="88.8333" transform="rotate(-180 271 359.833)" stroke="black" stroke-width="9"/>
+<circle cx="359.833" cy="359.833" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="182.167" cy="271" r="88.8333" transform="rotate(90 182.167 271)" stroke="black" stroke-width="9"/>
+<circle cx="271" cy="182.167" r="88.8333" transform="rotate(-180 271 182.167)" stroke="black" stroke-width="9"/>
+<circle cx="93.3333" cy="93.3333" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="93.3333" cy="271" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="93.3333" cy="448.667" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="271" cy="93.3333" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="271" cy="271" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="271" cy="448.667" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="448.667" cy="93.3333" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="448.667" cy="271" r="88.8333" stroke="black" stroke-width="9"/>
+<circle cx="448.667" cy="448.667" r="88.8333" stroke="black" stroke-width="9"/>
+</svg>
