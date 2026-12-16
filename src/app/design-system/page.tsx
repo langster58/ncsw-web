@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Separator } from '@/components/ui/separator'
+import { exampleNames } from '@/components/examples/registry'
 
 // Foundations: the NCSW theme every shadcn/ui component picks up. Not indexed.
 export const metadata: Metadata = { title: 'NCSW design system', robots: { index: false, follow: false } }
@@ -34,6 +36,19 @@ export default function Foundations() {
         our colors, fonts, type sizes and corners. The written rules are in DESIGN-SYSTEM.md.
       </p>
       <Separator className="mt-10" />
+
+      <Block title={`Components (${exampleNames.length}, from shadcn/ui)`}>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <li><Link href="/design-system/ncsw" className="block rounded-lg border bg-accent p-4 font-semibold text-accent-foreground hover:border-primary">NCSW pieces</Link></li>
+          {exampleNames.map((n) => (
+            <li key={n}>
+              <Link href={`/design-system/${n}`} className="block rounded-lg border p-4 font-medium text-foreground hover:border-primary hover:text-primary">
+                {n.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase())}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Block>
 
       <Block title="Color">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
