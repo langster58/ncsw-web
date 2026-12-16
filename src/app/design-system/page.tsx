@@ -37,6 +37,8 @@ export default function Foundations() {
       </p>
       <Separator className="mt-10" />
 
+      {/* Phones only: on wider screens the side menu already lists these. */}
+      <div className="md:hidden">
       <Block title={`Components (${exampleNames.length}, from shadcn/ui)`}>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <li><Link href="/design-system/ncsw" className="block rounded-lg border bg-accent p-4 font-semibold text-accent-foreground hover:border-primary">NCSW pieces</Link></li>
@@ -49,6 +51,7 @@ export default function Foundations() {
           ))}
         </ul>
       </Block>
+      </div>
 
       <Block title="Color">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
