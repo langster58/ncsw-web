@@ -23,7 +23,7 @@ type View = 'table' | 'grid'
 // the total range (car + system); the link opens the listing in a new tab.
 // Listing photos are the sellers', so they crop to fill their frame (our own
 // imagery never crops; these are not ours).
-export function EbayBuildList({
+export function ListingCards({
   items,
   systems,
   trim,

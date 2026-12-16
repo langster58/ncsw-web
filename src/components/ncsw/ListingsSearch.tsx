@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { EbayBuildList, type SystemChoice } from '@/components/ncsw/EbayBuildList'
+import { ListingCards, type SystemChoice } from '@/components/ncsw/ListingCards'
 import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/listings/types'
 
 // Where to look: nationwide, or within a range of a ZIP. Each source is asked on its
 // own, so its cards appear as soon as it answers; a line says which are still being
-// checked. The first nationwide eBay results arrive with the page, so it never opens empty.
+// checked.
 
-const SOURCES: Source[] = ['ebay', 'bat']
+const SOURCES: Source[] = ['bat']
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -33,27 +33,24 @@ type Status = 'checking' | 'done' | 'failed'
 
 export function ListingsSearch({
   car,
-  initial,
   systems,
 }: {
   car: CarQuery
-  initial: Listing[]
   systems: SystemChoice[]
 }) {
   const [zip, setZip] = useState('')
   const [radius, setRadius] = useState(100)
   const [area, setArea] = useState<{ zip: string; radius: number } | null>(null)
-  const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({ ebay: initial })
-  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ ebay: 'done', bat: 'checking' })
+  const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({})
+  const [status, setStatus] = useState<Partial<Record<Source, Status>>>({ bat: 'checking' })
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
 
   useEffect(() => {
     const id = ++run.current
-    const skipEbay = area == null && run.current === 1 // nationwide eBay came with the page
-    const todo = SOURCES.filter((s) => !(s === 'ebay' && skipEbay))
+    const todo = SOURCES
     setStatus((st) => ({ ...st, ...Object.fromEntries(todo.map((s) => [s, 'checking'])) }))
-    if (!skipEbay) setFound({})
+    setFound({})
     for (const source of todo) {
       const q = new URLSearchParams({
         source,
@@ -159,7 +156,7 @@ export function ListingsSearch({
 
       <div className="mt-6">
         {items.length ? (
-          <EbayBuildList items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
+          <ListingCards items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
         ) : checking.length ? null : (
           <p className="text-reason text-muted-foreground">
             No {car.year} {car.make} {car.model} is listed {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.

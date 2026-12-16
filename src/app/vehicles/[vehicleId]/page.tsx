@@ -8,7 +8,7 @@ import {
   type PackageSummary,
 } from '@/lib/packages'
 import { SYSTEM_COPY } from '@/lib/systems'
-import { EbayListings } from '@/components/ncsw/EbayListings'
+import { ForSaleLink } from '@/components/ncsw/ForSaleLink'
 
 // One vehicle: one card per system that fits it, with its lowest installed
 // price, then a contact block. Prices are the parts added up live from the
@@ -86,9 +86,8 @@ export default async function VehiclePage({ params }: { params: Promise<{ vehicl
         </>
       )}
 
-      <EbayListings
+      <ForSaleLink
         vehicleId={vehicleId}
-        car={{ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }}
         systemFrom={cards.length && Number.isFinite(price(cards[0].cheapest)) ? price(cards[0].cheapest) : null}
       />
 
