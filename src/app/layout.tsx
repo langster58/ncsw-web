@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={cn("h-full", "antialiased", creato.variable)}>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
         <header className="border-b border-border bg-white">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+          <div className="mx-auto flex max-w-page items-center justify-between px-5 py-4 md:px-page-margin">
             <Link href="/" aria-label={`${SITE.name} home`}>
               <Image src="/ncsw-logo.svg" alt={SITE.name} width={2396} height={550} priority unoptimized className="h-10 w-auto" />
             </Link>
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="flex-1">{children}</main>
         <footer id="contact" className="border-t border-border bg-white">
-          <div className="mx-auto max-w-5xl px-5 py-8 text-sm text-muted-foreground">
+          <div className="mx-auto max-w-page px-5 py-8 text-sm md:px-page-margin text-muted-foreground">
             {SITE.name}. Phone and address coming soon.
           </div>
         </footer>
