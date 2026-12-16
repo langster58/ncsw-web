@@ -8,6 +8,7 @@ import {
   type PackageSummary,
 } from '@/lib/packages'
 import { SYSTEM_COPY } from '@/lib/systems'
+import { EbayListings } from '@/components/ncsw/EbayListings'
 
 // One vehicle: one card per system that fits it, with its lowest installed
 // price, then a contact block. Prices are the parts added up live from the
@@ -84,6 +85,11 @@ export default async function VehiclePage({ params }: { params: Promise<{ vehicl
           </ul>
         </>
       )}
+
+      <EbayListings
+        car={{ year: vehicle.year, make: vehicle.make, model: vehicle.model, trim: vehicle.trim }}
+        systemFrom={cards.length && Number.isFinite(price(cards[0].cheapest)) ? price(cards[0].cheapest) : null}
+      />
 
       <section className="mt-12 rounded-2xl bg-neutral-900 p-8 text-white">
         <h2 className="text-2xl font-semibold">Talk to NCSW about your {name}</h2>
