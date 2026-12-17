@@ -18,7 +18,6 @@ const SOURCES: Source[] = ['autolist', 'bat', 'carsandbids', 'craigslist', 'face
 // One tab per platform, the names people know, with All first. Whether the seller is a
 // dealer, a private owner or an auction is a filter (Seller) inside every tab.
 type Tab = 'all' | Source
-const LOCAL: Source[] = ['craigslist', 'facebook']
 const TABS: { key: Tab; label: string; sources: Source[]; note: string }[] = [
   { key: 'all', label: 'All', sources: SOURCES, note: 'Every listing we found, from all five sites. Use Seller in the filters for dealer, private seller or auction.' },
   { key: 'autolist', label: 'Autolist', sources: ['autolist'], note: 'Cars on dealer lots, from Autolist.' },
@@ -205,7 +204,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
           Search
         </Button>
         <p className="w-full font-mono text-caption text-muted-foreground" aria-live="polite">
-          {zipError ? 'That ZIP needs five digits.' : area ? `Cars within ${area.radius} miles of ${area.zip}.` : 'Cars listed anywhere in the US.'}
+          {zipError ? 'That ZIP needs five digits.' : area ? `Cars within ${area.radius} miles of ${area.zip}.` : ''}
         </p>
       </form>
 
@@ -236,10 +235,6 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
 
       <div role="tabpanel" id={`tab-${tab}`} className="pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-gutter gap-y-2">
-          <p className="text-reason text-muted-foreground">
-            {current.note}
-            {current.sources.some((x) => LOCAL.includes(x)) && !area ? ` Craigslist and Facebook are local: showing those within 100 miles of ${home ?? 'you'}.` : ''}
-          </p>
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
             <span className="text-label text-muted-foreground">Also search</span>
             {elsewhere(tab, car, area).map((l) => (
