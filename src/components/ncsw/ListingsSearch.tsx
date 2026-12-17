@@ -15,16 +15,17 @@ import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/li
 
 const SOURCES: Source[] = ['autolist', 'bat', 'carsandbids', 'craigslist', 'facebook']
 
-type Tab = 'dealers' | 'auctions' | 'private'
+// One tab per platform, the names people know, with All first. Whether the seller is a
+// dealer, a private owner or an auction is a filter (Seller) inside every tab.
+type Tab = 'all' | Source
+const LOCAL: Source[] = ['craigslist', 'facebook']
 const TABS: { key: Tab; label: string; sources: Source[]; note: string }[] = [
-  { key: 'dealers', label: 'Dealers', sources: ['autolist'], note: 'Cars on dealer lots, from Autolist.' },
-  { key: 'auctions', label: 'Auctions', sources: ['bat', 'carsandbids'], note: 'Live auctions on Bring a Trailer and Cars & Bids. They ship nationwide, so every search shows all of them.' },
-  {
-    key: 'private',
-    label: 'Private sellers',
-    sources: ['craigslist', 'facebook'],
-    note: 'Cars sold by their owners, from Craigslist and Facebook Marketplace.',
-  },
+  { key: 'all', label: 'All', sources: SOURCES, note: 'Every listing we found, from all five sites. Use Seller in the filters for dealer, private seller or auction.' },
+  { key: 'autolist', label: 'Autolist', sources: ['autolist'], note: 'Cars on dealer lots, from Autolist.' },
+  { key: 'bat', label: 'Bring a Trailer', sources: ['bat'], note: 'Live Bring a Trailer auctions. They ship nationwide, so every search shows all of them.' },
+  { key: 'carsandbids', label: 'Cars & Bids', sources: ['carsandbids'], note: 'Live Cars & Bids auctions. They ship nationwide, so every search shows all of them.' },
+  { key: 'craigslist', label: 'Craigslist', sources: ['craigslist'], note: 'Cars sold by their owners on Craigslist.' },
+  { key: 'facebook', label: 'Facebook Marketplace', sources: ['facebook'], note: 'Cars listed on Facebook Marketplace, mostly by their owners.' },
 ]
 
 const slug = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -33,31 +34,23 @@ type Area = { zip: string; radius: number } | null
 
 // The same search, already filled in, on sites whose listings we can't show here
 function elsewhere(tab: Tab, car: CarQuery, area: Area) {
+  if (tab !== 'all') return []
   const y = String(car.year)
   const mk = slug(car.make)
   const md = slug(car.model)
   const words = `${y} ${car.make} ${car.model}`
-  if (tab === 'dealers') {
-    const at = new URLSearchParams({ startYear: y, endYear: y, ...(area ? { zip: area.zip, searchRadius: String(area.radius) } : { searchRadius: '0' }) })
-    const cc = new URLSearchParams({ 'makes[]': mk, 'models[]': `${mk}-${md}`, year_min: y, year_max: y, stock_type: 'used', ...(area ? { zip: area.zip, maximum_distance: String(area.radius) } : { maximum_distance: 'all' }) })
-    return [
-      { name: 'Autotrader', url: `https://www.autotrader.com/cars-for-sale/used-cars/${mk}/${md}?${at}` },
-      { name: 'Cars.com', url: `https://www.cars.com/shopping/results/?${cc}` },
-    ]
-  }
-  if (tab === 'auctions') {
-    return [
-      { name: 'Cars & Bids', url: `https://carsandbids.com/search?${new URLSearchParams({ q: words })}` },
-      { name: 'Hemmings', url: `https://www.hemmings.com/classifieds/cars-for-sale/${mk}/${md}` },
-    ]
-  }
-  const fb = new URLSearchParams({ query: words, minYear: y, maxYear: y, exact: 'false', ...(area ? { radius: String(Math.round(area.radius * 1.609)) } : {}) })
-  const ou = new URLSearchParams({ q: words, ...(area ? { zipcode: area.zip, radius: String(area.radius) } : {}) })
-  const at = new URLSearchParams({ make: mk, model: md, minyear: y, maxyear: y, ...(area ? { zip: area.zip, radius: String(area.radius) } : { radius: 'any' }) })
+  const near = <T extends Record<string, string>>(a: (x: { zip: string; radius: number }) => T, none: Record<string, string> = {}) =>
+    area ? a(area) : none
+  const at = new URLSearchParams({ startYear: y, endYear: y, ...near((a) => ({ zip: a.zip, searchRadius: String(a.radius) }), { searchRadius: '0' }) })
+  const cc = new URLSearchParams({ 'makes[]': mk, 'models[]': `${mk}-${md}`, year_min: y, year_max: y, stock_type: 'used', ...near((a) => ({ zip: a.zip, maximum_distance: String(a.radius) }), { maximum_distance: 'all' }) })
+  const ou = new URLSearchParams({ q: words, ...near((a) => ({ zipcode: a.zip, radius: String(a.radius) })) })
+  const ats = new URLSearchParams({ make: mk, model: md, minyear: y, maxyear: y, ...near((a) => ({ zip: a.zip, radius: String(a.radius) }), { radius: 'any' }) })
   return [
-    { name: 'Facebook Marketplace', url: `https://www.facebook.com/marketplace/category/vehicles?${fb}` },
+    { name: 'Autotrader', url: `https://www.autotrader.com/cars-for-sale/used-cars/${mk}/${md}?${at}` },
+    { name: 'Cars.com', url: `https://www.cars.com/shopping/results/?${cc}` },
+    { name: 'Hemmings', url: `https://www.hemmings.com/classifieds/cars-for-sale/${mk}/${md}` },
     { name: 'OfferUp', url: `https://offerup.com/search?${ou}` },
-    { name: 'AutoTempest', url: `https://www.autotempest.com/results?${at}` },
+    { name: 'AutoTempest', url: `https://www.autotempest.com/results?${ats}` },
   ]
 }
 
@@ -71,7 +64,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
   const [zip, setZip] = useState('')
   const [radius, setRadius] = useState(100)
   const [area, setArea] = useState<Area>(null)
-  const [tab, setTab] = useState<Tab>('dealers')
+  const [tab, setTab] = useState<Tab>('all')
   const [found, setFound] = useState<Partial<Record<Source, Listing[]>>>({})
   const [status, setStatus] = useState<Partial<Record<Source, Status>>>(Object.fromEntries(SOURCES.map((s) => [s, 'checking'])))
   const [zipError, setZipError] = useState(false)
@@ -217,7 +210,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
       </form>
 
       {/* Seller tabs: above the toolbar and filters, which belong to the tab */}
-      <div role="tablist" aria-label="Who is selling" className="mt-8 flex flex-wrap border-b-[1.5px] border-foreground">
+      <div role="tablist" aria-label="Listing site" className="mt-8 flex overflow-x-auto whitespace-nowrap border-b-[1.5px] border-foreground">
         {TABS.map((t) => {
           const on = t.key === tab
           const n = itemsOf(t).length
@@ -245,7 +238,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         <div className="flex flex-wrap items-baseline justify-between gap-x-gutter gap-y-2">
           <p className="text-reason text-muted-foreground">
             {current.note}
-            {tab === 'private' && !area ? ` Showing cars within 100 miles of ${home ?? 'you'}.` : ''}
+            {current.sources.some((x) => LOCAL.includes(x)) && !area ? ` Craigslist and Facebook are local: showing those within 100 miles of ${home ?? 'you'}.` : ''}
           </p>
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
             <span className="text-label text-muted-foreground">Also search</span>
@@ -267,8 +260,8 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             <ListingCards key={`${tab}-${area?.zip ?? 'us'}`} items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
           ) : checking.length ? null : (
             <p className="text-reason text-muted-foreground">
-              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : tab === 'private' ? `within 100 miles of ${home ?? 'you'}` : 'right now'}.
-              {area && tab !== 'auctions' ? ' Try a wider range.' : ''}
+              No {car.year} {car.make} {car.model} on {current.key === 'all' ? 'any of these sites' : current.label} {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.
+              {area && tab !== 'bat' && tab !== 'carsandbids' ? ' Try a wider range.' : ''}
             </p>
           )}
         </div>

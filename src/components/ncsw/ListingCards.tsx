@@ -37,7 +37,7 @@ const GROUPS: { key: string; label: string; get: (it: Listing) => string | null 
   { key: 'interior', label: 'Interior color', get: (it) => it.facts?.interior },
   { key: 'audio', label: 'Factory audio', get: (it) => audioText(it) },
   { key: 'deal', label: 'Price rating', get: (it) => it.facts?.deal },
-  { key: 'kind', label: 'Listing', get: (it) => (it.auction ? 'Auction' : 'Buy it now') },
+  { key: 'seller', label: 'Seller', get: (it) => (it.auction ? 'Auction' : it.source === 'autolist' ? 'Dealer' : 'Private seller') },
   { key: 'source', label: 'Listed on', get: (it) => SOURCE_NAMES[it.source] },
   { key: 'state', label: 'State', get: (it) => it.facts?.state },
 ]
