@@ -3,6 +3,10 @@ import { autolistListings } from '@/lib/listings/autolist'
 import { batListings } from '@/lib/listings/bat'
 import { craigslistListings } from '@/lib/listings/craigslist'
 import { facebookListings } from '@/lib/listings/facebook'
+import { carsAndBidsListings } from '@/lib/listings/carsandbids'
+
+// a fresh Cars & Bids search runs an Apify collector, up to about 80 seconds
+export const maxDuration = 90
 import { fitListings } from '@/lib/listings/fit'
 import { isZip } from '@/lib/listings/geo'
 import type { Area, CarQuery, Listing, Source } from '@/lib/listings/types'
@@ -35,6 +39,7 @@ export async function GET(req: NextRequest) {
   // Craigslist and Facebook Marketplace are local: they need a ZIP and range
   else if (source === 'craigslist') items = await craigslistListings(car, area)
   else if (source === 'facebook') items = await facebookListings(car, area)
+  else if (source === 'carsandbids') items = await carsAndBidsListings(car)
   else return NextResponse.json({ error: 'unknown source' }, { status: 400 })
 
   // each car matched to our record for its trim: our system prices for that exact car
