@@ -61,6 +61,8 @@ function elsewhere(tab: Tab, car: CarQuery, area: Area) {
 }
 
 const RADII = [25, 50, 100, 250, 500]
+// Private sellers are local: with no ZIP entered they are searched around the shop
+const HOME: { zip: string; radius: number } = { zip: '44113', radius: 100 }
 type Status = 'checking' | 'done' | 'failed'
 
 export function ListingsSearch({ car, systems }: { car: CarQuery; systems: SystemChoice[] }) {
@@ -78,7 +80,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
 
   useEffect(() => {
     const id = ++run.current
-    const todo = SOURCES.filter((s) => area || !local(s))
+    const todo = SOURCES
     setStatus(Object.fromEntries(SOURCES.map((s) => [s, todo.includes(s) ? 'checking' : 'done'])))
     setFound({})
     for (const source of todo) {
@@ -88,7 +90,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         make: car.make,
         model: car.model,
         ...(car.trim ? { trim: car.trim } : {}),
-        ...(area ? { zip: area.zip, radius: String(area.radius) } : {}),
+        ...(area ? { zip: area.zip, radius: String(area.radius) } : local(source) ? { zip: HOME.zip, radius: String(HOME.radius) } : {}),
       })
       fetch(`/api/listings?${q}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -106,7 +108,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
   const checkingOf = (t: (typeof TABS)[number]) => t.sources.filter((s) => status[s] === 'checking')
   const items = itemsOf(current)
   const checking = checkingOf(current)
-  const needsZip = tab === 'private' && !area
+  const needsZip = false
 
   const search = (e: React.FormEvent) => {
     e.preventDefault()
@@ -149,7 +151,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             value={zip}
             onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
             inputMode="numeric"
-            placeholder="44113"
+            placeholder="Your ZIP"
             aria-invalid={zipError}
             className="h-9 w-28 border-[1.5px] border-foreground font-mono"
           />
@@ -168,7 +170,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
           const on = t.key === tab
           const n = itemsOf(t).length
           const busy = checkingOf(t).length > 0
-          const waits = t.key === 'private' && !area
+          const waits = false
           return (
             <button
               key={t.key}
@@ -189,7 +191,10 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
 
       <div role="tabpanel" id={`tab-${tab}`} className="pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-gutter gap-y-2">
-          <p className="text-reason text-muted-foreground">{current.note}</p>
+          <p className="text-reason text-muted-foreground">
+            {current.note}
+            {tab === 'private' && !area ? ' Showing cars within 100 miles of Cleveland; enter your ZIP above to look near you.' : ''}
+          </p>
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
             <span className="text-label text-muted-foreground">Also search</span>
             {elsewhere(tab, car, area).map((l) => (
@@ -210,7 +215,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             <ListingCards key={`${tab}-${area?.zip ?? 'us'}`} items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
           ) : checking.length ? null : (
             <p className="text-reason text-muted-foreground">
-              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : 'right now'}.
+              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : tab === 'private' ? 'within 100 miles of Cleveland' : 'right now'}.
               {area && tab !== 'auctions' ? ' Try a wider range.' : ''}
             </p>
           )}
