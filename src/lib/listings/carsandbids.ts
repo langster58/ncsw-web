@@ -24,7 +24,11 @@ const num = (v: unknown) => {
 }
 
 export async function carsAndBidsListings(car: CarQuery): Promise<Listing[]> {
-  if (!apifyToken()) return []
+  if (!apifyToken()) {
+    const named = Object.keys(process.env).filter((k) => /apify/i.test(k))
+    console.warn('[carsandbids] no token; apify-named vars:', named.length, 'with values:', named.filter((k) => !!process.env[k]).length)
+    return []
+  }
   return search(car.year, car.make, car.model)
 }
 
