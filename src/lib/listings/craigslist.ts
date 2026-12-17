@@ -69,7 +69,8 @@ export async function craigslistListings(car: CarQuery, area: Area): Promise<Lis
       })
       void locIdx
     }
-    return out
+    // Craigslist pads a thin search with cars from far away; keep only those in range
+    return out.filter((l) => l.miles == null || l.miles <= Number(area.radius) * 1.1)
   } catch {
     return []
   }
