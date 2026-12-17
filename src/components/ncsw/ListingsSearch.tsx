@@ -61,8 +61,9 @@ function elsewhere(tab: Tab, car: CarQuery, area: Area) {
 }
 
 const RADII = [25, 50, 100, 250, 500]
-// Private sellers are local: with no ZIP entered they are searched around the shop
-const HOME: { zip: string; radius: number } = { zip: '44113', radius: 100 }
+// Private sellers are local: with no ZIP entered they are searched around where the
+// visitor is (from their internet address), or around the shop if that is unknown
+const SHOP_ZIP = '44113'
 type Status = 'checking' | 'done' | 'failed'
 
 export function ListingsSearch({ car, systems }: { car: CarQuery; systems: SystemChoice[] }) {
@@ -74,11 +75,49 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
   const [status, setStatus] = useState<Partial<Record<Source, Status>>>(Object.fromEntries(SOURCES.map((s) => [s, 'checking'])))
   const [zipError, setZipError] = useState(false)
   const run = useRef(0)
+  const [home, setHome] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
+
+  // Where the visitor is, without asking: the ZIP of their internet address
+  useEffect(() => {
+    fetch('/api/where')
+      .then((r) => r.json())
+      .then((d: { zip: string | null }) => {
+        const z = d.zip ?? SHOP_ZIP
+        setHome(z)
+        setZip((cur) => cur || z)
+      })
+      .catch(() => setHome(SHOP_ZIP))
+  }, [])
+
+  // "Near me": the browser's own location, after the visitor allows it
+  const nearMe = () => {
+    if (!navigator.geolocation) return setArea({ zip: zip || home || SHOP_ZIP, radius })
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        fetch(`/api/where?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}`)
+          .then((r) => r.json())
+          .then((d: { zip: string | null }) => {
+            const z = d.zip ?? zip ?? home ?? SHOP_ZIP
+            setZip(z)
+            setArea({ zip: z, radius })
+          })
+          .finally(() => setLocating(false))
+      },
+      () => {
+        setLocating(false)
+        setArea({ zip: zip || home || SHOP_ZIP, radius })
+      },
+      { timeout: 10000, maximumAge: 600000 },
+    )
+  }
 
   // Craigslist and Facebook are local: without a ZIP they are not asked
   const local = (s: Source) => s === 'craigslist' || s === 'facebook'
 
   useEffect(() => {
+    if (!home) return
     const id = ++run.current
     const todo = SOURCES
     setStatus(Object.fromEntries(SOURCES.map((s) => [s, todo.includes(s) ? 'checking' : 'done'])))
@@ -90,7 +129,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         make: car.make,
         model: car.model,
         ...(car.trim ? { trim: car.trim } : {}),
-        ...(area ? { zip: area.zip, radius: String(area.radius) } : local(source) ? { zip: HOME.zip, radius: String(HOME.radius) } : {}),
+        ...(area ? { zip: area.zip, radius: String(area.radius) } : local(source) ? { zip: home, radius: '100' } : {}),
       })
       fetch(`/api/listings?${q}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -101,7 +140,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         })
         .catch(() => run.current === id && setStatus((st) => ({ ...st, [source]: 'failed' })))
     }
-  }, [area, car.year, car.make, car.model, car.trim])
+  }, [area, home, car.year, car.make, car.model, car.trim])
 
   const current = TABS.find((t) => t.key === tab)!
   const itemsOf = (t: (typeof TABS)[number]) => t.sources.flatMap((s) => found[s] ?? [])
@@ -126,8 +165,8 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             <Button type="button" variant={area ? 'outline' : 'default'} className="border-[1.5px] border-foreground" onClick={() => setArea(null)} aria-pressed={!area}>
               Nationwide
             </Button>
-            <Button type="submit" variant={area ? 'default' : 'outline'} className="-ml-[1.5px] border-[1.5px] border-foreground" aria-pressed={!!area}>
-              Near me
+            <Button type="button" onClick={nearMe} variant={area ? 'default' : 'outline'} className="-ml-[1.5px] border-[1.5px] border-foreground" aria-pressed={!!area}>
+              {locating ? 'Finding you…' : 'Near me'}
             </Button>
           </div>
         </div>
@@ -193,7 +232,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         <div className="flex flex-wrap items-baseline justify-between gap-x-gutter gap-y-2">
           <p className="text-reason text-muted-foreground">
             {current.note}
-            {tab === 'private' && !area ? ' Showing cars within 100 miles of Cleveland; enter your ZIP above to look near you.' : ''}
+            {tab === 'private' && !area ? ` Showing cars within 100 miles of ${home ?? 'you'}.` : ''}
           </p>
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-link">
             <span className="text-label text-muted-foreground">Also search</span>
@@ -215,7 +254,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             <ListingCards key={`${tab}-${area?.zip ?? 'us'}`} items={items} systems={systems} trim={car.trim} heading={`${car.year} ${car.make} ${car.model}`} />
           ) : checking.length ? null : (
             <p className="text-reason text-muted-foreground">
-              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : tab === 'private' ? 'within 100 miles of Cleveland' : 'right now'}.
+              No {car.year} {car.make} {car.model} from {current.label.toLowerCase()} {area ? `within ${area.radius} miles of ${area.zip}` : tab === 'private' ? `within 100 miles of ${home ?? 'you'}` : 'right now'}.
               {area && tab !== 'auctions' ? ' Try a wider range.' : ''}
             </p>
           )}
