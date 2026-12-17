@@ -10,6 +10,12 @@ import type { CarQuery, Listing } from './types'
 
 const ACTOR = 'solidcode~carsandbids-com-scraper'
 
+// The token is APIFY_TOKEN. In Vercel it was saved with the token itself in the name
+// box (Vercel can't rename a secret afterwards), so a variable named apify_api_... is
+// read as the token too.
+const apifyToken = () =>
+  process.env.APIFY_TOKEN || Object.keys(process.env).find((k) => /^apify_api_[A-Za-z0-9]+$/.test(k)) || ''
+
 type Raw = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
 const num = (v: unknown) => {
@@ -18,14 +24,14 @@ const num = (v: unknown) => {
 }
 
 export async function carsAndBidsListings(car: CarQuery): Promise<Listing[]> {
-  if (!process.env.APIFY_TOKEN) return []
+  if (!apifyToken()) return []
   return search(car.year, car.make, car.model)
 }
 
 async function search(year: number, make: string, model: string): Promise<Listing[]> {
   'use cache: remote'
   cacheLife({ stale: 3600, revalidate: 43200, expire: 86400 })
-  const token = process.env.APIFY_TOKEN
+  const token = apifyToken()
   if (!token) return []
   try {
     const res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true`, {
