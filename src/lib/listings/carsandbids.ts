@@ -10,11 +10,13 @@ import type { CarQuery, Listing } from './types'
 
 const ACTOR = 'solidcode~carsandbids-com-scraper'
 
-// The token is APIFY_TOKEN. In Vercel it was saved with the token itself in the name
-// box (Vercel can't rename a secret afterwards), so a variable named apify_api_... is
-// read as the token too.
-const apifyToken = () =>
-  process.env.APIFY_TOKEN || Object.keys(process.env).find((k) => /^apify_api_[A-Za-z0-9]+$/.test(k)) || ''
+// The token is APIFY_TOKEN. In Vercel it has also been saved with the token itself in
+// the name box (Vercel can't rename a secret afterwards), so variables named
+// apify_api_... are read as tokens too; each is tried until one is accepted.
+const apifyTokens = () =>
+  [process.env.APIFY_TOKEN, ...Object.keys(process.env).filter((k) => /^apify_api_[A-Za-z0-9]+$/.test(k)).reverse()].filter(
+    (t): t is string => !!t,
+  )
 
 type Raw = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
@@ -24,33 +26,31 @@ const num = (v: unknown) => {
 }
 
 export async function carsAndBidsListings(car: CarQuery): Promise<Listing[]> {
-  if (!apifyToken()) {
-    const named = Object.keys(process.env).filter((k) => /apify/i.test(k))
-    console.warn('[carsandbids] no token; apify-named vars:', named.length, 'with values:', named.filter((k) => !!process.env[k]).length)
+  if (!apifyTokens().length) return []
+  try {
+    return await search(car.year, car.make, car.model)
+  } catch (e) {
+    // a failed search throws so it is not saved; the next visit tries again
+    console.warn('[carsandbids] failed', e instanceof Error ? e.message : e)
     return []
   }
-  return search(car.year, car.make, car.model)
 }
 
 async function search(year: number, make: string, model: string): Promise<Listing[]> {
   'use cache: remote'
   cacheLife({ stale: 3600, revalidate: 43200, expire: 86400 })
-  const token = apifyToken()
-  if (!token) {
-    console.warn('[carsandbids] no Apify token in the environment')
-    return []
-  }
-  try {
-    const res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true`, {
+  let res: Response | null = null
+  for (const token of apifyTokens()) {
+    res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ searchQueries: [`${make} ${model}`], auctionStatus: 'live', yearFrom: year, yearTo: year, maxResults: 20 }),
       signal: AbortSignal.timeout(85000),
     })
-    if (!res.ok) {
-      console.warn('[carsandbids] Apify answered', res.status, (await res.text()).slice(0, 300))
-      return []
-    }
+    if (res.status !== 401 && res.status !== 403) break
+  }
+  if (!res || !res.ok) throw new Error(`Apify answered ${res?.status}`)
+  {
     const items = (await res.json()) as Raw[]
     console.info('[carsandbids]', year, make, model, 'returned', Array.isArray(items) ? items.length : 'non-array')
     const now = Date.now() / 1000
@@ -81,8 +81,5 @@ async function search(year: number, make: string, model: string): Promise<Listin
         }
       })
       .filter((x): x is Listing => x != null)
-  } catch (e) {
-    console.warn('[carsandbids] failed', e instanceof Error ? e.message : e)
-    return []
   }
 }
