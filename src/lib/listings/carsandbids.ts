@@ -1,7 +1,7 @@
 // Live Cars & Bids auctions for one car. Cars & Bids can't be read directly, so the
 // search runs through an Apify collector (solidcode/carsandbids-com-scraper, about
 // $10 per 1,000 auctions returned). It runs only when someone opens a car's page and is
-// saved for 12 hours, shared by every visitor, so most visits cost nothing. A fresh
+// saved for a day, shared by every visitor, so most visits cost nothing. A fresh
 // search takes 20-60 seconds. Needs APIFY_TOKEN in the environment; without it this
 // source returns nothing.
 
@@ -38,10 +38,10 @@ export async function carsAndBidsListings(car: CarQuery): Promise<Listing[]> {
 
 async function search(year: number, make: string, model: string): Promise<Listing[]> {
   'use cache: remote'
-  cacheLife({ stale: 3600, revalidate: 43200, expire: 86400 })
+  cacheLife({ stale: 3600, revalidate: 86400, expire: 172800 })
   let res: Response | null = null
   for (const token of apifyTokens()) {
-    res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true`, {
+    res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true&maxTotalChargeUsd=0.5`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ searchQueries: [`${make} ${model}`], auctionStatus: 'live', yearFrom: year, yearTo: year, maxResults: 20 }),

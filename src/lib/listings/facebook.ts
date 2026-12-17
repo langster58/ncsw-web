@@ -24,8 +24,9 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
   if (!here) return []
   const q = new URLSearchParams({
     query: `${car.year} ${car.make} ${car.model}`,
-    lat: String(here[0]),
-    lng: String(here[1]),
+    // rounded to about 7 miles so nearby visitors share one saved search
+    lat: here[0].toFixed(1),
+    lng: here[1].toFixed(1),
     radius_km: String(Math.round(area.radius * 1.609)),
     category: 'vehicles',
   })

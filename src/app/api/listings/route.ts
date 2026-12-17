@@ -7,6 +7,7 @@ import { carsAndBidsListings } from '@/lib/listings/carsandbids'
 
 // a fresh Cars & Bids search runs an Apify collector, up to about 80 seconds
 export const maxDuration = 90
+import { underCap } from '@/lib/listings/budget'
 import { fitListings } from '@/lib/listings/fit'
 import { isZip } from '@/lib/listings/geo'
 import type { Area, CarQuery, Listing, Source } from '@/lib/listings/types'
@@ -31,6 +32,17 @@ export async function GET(req: NextRequest) {
   const zip = q.get('zip')?.trim() ?? ''
   const radius = Number(q.get('radius'))
   const area: Area = zip && isZip(zip) && RADII.includes(radius) ? { zip, radius } : null
+
+  // Paid sources (Cars & Bids, Facebook) answer only our own pages, never bots, and only
+  // while today's spending is under the daily cap; past it the tab links to the site's own search
+  if (source === 'carsandbids' || source === 'facebook') {
+    const ua = req.headers.get('user-agent') ?? ''
+    const site = req.headers.get('sec-fetch-site')
+    if (site !== 'same-origin' || /bot|crawl|spider|slurp|preview|headless|curl|wget|python|scrapy/i.test(ua)) {
+      return NextResponse.json({ error: 'not available' }, { status: 403 })
+    }
+    if (!(await underCap())) return NextResponse.json({ source, items: [], capped: true })
+  }
 
   let items: Listing[] = []
   if (source === 'autolist') items = await autolistListings(car, area)
