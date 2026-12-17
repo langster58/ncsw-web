@@ -185,10 +185,11 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             ))}
           </select>
         </label>
-        <label className="block">
+        <div>
           <span className="mb-2 block text-label text-muted-foreground">of ZIP</span>
           <span className="relative block">
             <Input
+              aria-label="ZIP"
               value={zip}
               onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
               inputMode="numeric"
@@ -206,7 +207,7 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
               {locating ? <LoaderCircle className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
             </button>
           </span>
-        </label>
+        </div>
         <Button type="submit" className="border-[1.5px] border-foreground">
           Search
         </Button>
