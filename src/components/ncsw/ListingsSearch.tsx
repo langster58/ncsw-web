@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { LocateFixed, LoaderCircle } from 'lucide-react'
 import { ListingCards, type SystemChoice } from '@/components/ncsw/ListingCards'
 import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/listings/types'
 
@@ -165,8 +166,8 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
             <Button type="button" variant={area ? 'outline' : 'default'} className="border-[1.5px] border-foreground" onClick={() => setArea(null)} aria-pressed={!area}>
               Nationwide
             </Button>
-            <Button type="button" onClick={nearMe} variant={area ? 'default' : 'outline'} className="-ml-[1.5px] border-[1.5px] border-foreground" aria-pressed={!!area}>
-              {locating ? 'Finding you…' : 'Near me'}
+            <Button type="submit" variant={area ? 'default' : 'outline'} className="-ml-[1.5px] border-[1.5px] border-foreground" aria-pressed={!!area}>
+              Near me
             </Button>
           </div>
         </div>
@@ -186,14 +187,25 @@ export function ListingsSearch({ car, systems }: { car: CarQuery; systems: Syste
         </label>
         <label className="block">
           <span className="mb-2 block text-label text-muted-foreground">of ZIP</span>
-          <Input
-            value={zip}
-            onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-            inputMode="numeric"
-            placeholder="Your ZIP"
-            aria-invalid={zipError}
-            className="h-9 w-28 border-[1.5px] border-foreground font-mono"
-          />
+          <span className="relative block">
+            <Input
+              value={zip}
+              onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+              inputMode="numeric"
+              placeholder="Your ZIP"
+              aria-invalid={zipError}
+              className="h-9 w-32 border-[1.5px] border-foreground pr-9 font-mono"
+            />
+            <button
+              type="button"
+              onClick={nearMe}
+              title="Use my current location"
+              aria-label="Use my current location"
+              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+            >
+              {locating ? <LoaderCircle className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
+            </button>
+          </span>
         </label>
         <Button type="submit" className="border-[1.5px] border-foreground">
           Search
