@@ -13,13 +13,12 @@ import { SOURCE_NAMES, type CarQuery, type Listing, type Source } from '@/lib/li
 // cards appear as soon as it answers. Under each tab, buttons open the same search on
 // the sites whose listings we can't show here.
 
-// 'carsandbids' is built (src/lib/listings/carsandbids.ts) and switches on with APIFY_TOKEN; add it here and to the Auctions tab then
-const SOURCES: Source[] = ['autolist', 'bat', 'craigslist', 'facebook']
+const SOURCES: Source[] = ['autolist', 'bat', 'carsandbids', 'craigslist', 'facebook']
 
 type Tab = 'dealers' | 'auctions' | 'private'
 const TABS: { key: Tab; label: string; sources: Source[]; note: string }[] = [
   { key: 'dealers', label: 'Dealers', sources: ['autolist'], note: 'Cars on dealer lots, from Autolist.' },
-  { key: 'auctions', label: 'Auctions', sources: ['bat'], note: 'Live auctions on Bring a Trailer. They ship nationwide, so every search shows all of them.' },
+  { key: 'auctions', label: 'Auctions', sources: ['bat', 'carsandbids'], note: 'Live auctions on Bring a Trailer and Cars & Bids. They ship nationwide, so every search shows all of them.' },
   {
     key: 'private',
     label: 'Private sellers',
