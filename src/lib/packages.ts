@@ -1639,6 +1639,8 @@ export async function fetchComponent<T = Record<string, unknown>>(
 
 /** Fuller vehicle row for the PDP's vehicle blocks (spec strip, copy). */
 export type VehicleDetail = Vehicle & {
+  /** false for cheap appliance cars nobody buys to put a system in: no for-sale page (each load costs money) */
+  for_sale_page: boolean | null
   passenger_volume_cuft: number | null
   branded_system_name: string | null
   has_fullrange_output: string | boolean | null
@@ -1652,7 +1654,7 @@ export async function fetchVehicleById(vehicleId: string): Promise<VehicleDetail
     fields: [
       ...VEHICLE_FIELDS,
       'passenger_volume_cuft', 'branded_system_name', 'has_fullrange_output',
-      'dash_kit', 'alternator',
+      'dash_kit', 'alternator', 'for_sale_page',
     ],
     limit: 1,
   })

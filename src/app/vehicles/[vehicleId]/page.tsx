@@ -86,10 +86,10 @@ export default async function VehiclePage({ params }: { params: Promise<{ vehicl
         </>
       )}
 
-      <ForSaleLink
+      {vehicle.for_sale_page !== false && <ForSaleLink
         vehicleId={vehicleId}
         systemFrom={cards.length && Number.isFinite(price(cards[0].cheapest)) ? price(cards[0].cheapest) : null}
-      />
+      />}
 
       <section className="mt-12 rounded-2xl bg-neutral-900 p-8 text-white">
         <h2 className="text-2xl font-semibold">Talk to NCSW about your {name}</h2>

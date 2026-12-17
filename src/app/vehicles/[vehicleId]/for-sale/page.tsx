@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ vehicleId
 export default async function ForSalePage({ params }: { params: Promise<{ vehicleId: string }> }) {
   const { vehicleId } = await params
   const vehicle = await fetchVehicleById(decodeURIComponent(vehicleId))
-  if (!vehicle) notFound()
+  if (!vehicle || vehicle.for_sale_page === false) notFound()
 
   const systems = systemChoices(await systemsForVehicle(vehicle))
   const sysPrices = systems.map((s) => s.price)
