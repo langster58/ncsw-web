@@ -32,7 +32,10 @@ async function search(year: number, make: string, model: string): Promise<Listin
   'use cache: remote'
   cacheLife({ stale: 3600, revalidate: 43200, expire: 86400 })
   const token = apifyToken()
-  if (!token) return []
+  if (!token) {
+    console.warn('[carsandbids] no Apify token in the environment')
+    return []
+  }
   try {
     const res = await fetch(`https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?timeout=80&clean=true`, {
       method: 'POST',
@@ -40,8 +43,12 @@ async function search(year: number, make: string, model: string): Promise<Listin
       body: JSON.stringify({ searchQueries: [`${make} ${model}`], auctionStatus: 'live', yearFrom: year, yearTo: year, maxResults: 20 }),
       signal: AbortSignal.timeout(85000),
     })
-    if (!res.ok) return []
+    if (!res.ok) {
+      console.warn('[carsandbids] Apify answered', res.status, (await res.text()).slice(0, 300))
+      return []
+    }
     const items = (await res.json()) as Raw[]
+    console.info('[carsandbids]', year, make, model, 'returned', Array.isArray(items) ? items.length : 'non-array')
     const now = Date.now() / 1000
     const m = model.toLowerCase()
     return items
@@ -70,7 +77,8 @@ async function search(year: number, make: string, model: string): Promise<Listin
         }
       })
       .filter((x): x is Listing => x != null)
-  } catch {
+  } catch (e) {
+    console.warn('[carsandbids] failed', e instanceof Error ? e.message : e)
     return []
   }
 }
