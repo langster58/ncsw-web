@@ -1,3 +1,4 @@
+import { FabricationGallery } from '@/components/ncsw/FabricationGallery'
 import Link from 'next/link'
 import { fetchMakes, fetchModels, fetchVehicleRows, fetchYears, vehicleName, vehicleVariant } from '@/lib/packages'
 
@@ -69,6 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           ))}
         </ul>
       </section>
+      <FabricationGallery />
     </div>
   )
 }
