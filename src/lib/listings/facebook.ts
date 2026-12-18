@@ -4,7 +4,7 @@
 // source returns nothing and the page shows only the Open Facebook Marketplace button.
 // Each car + region search is saved for an hour, so repeat visits cost nothing.
 
-import { miles, zipPoint } from './geo'
+import { miles, placePoint, zipPoint } from './geo'
 import type { Area, CarQuery, Listing } from './types'
 
 type Raw = Record<string, unknown>
@@ -70,7 +70,11 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
           image,
           url: str(l.url) ?? `https://www.facebook.com/marketplace/item/${id}/`,
           location: place || null,
-          miles: lat != null && Number.isFinite(lng) ? Math.round(miles(here, [lat, lng])) : null,
+          // its coordinates when given, else the town's centre
+          miles: (() => {
+            const pt: [number, number] | null = lat != null && Number.isFinite(lng) ? [lat, lng] : placePoint(place || null)
+            return pt ? Math.round(miles(here, pt)) : null
+          })(),
           facts: {
             mileage: num(dig(l, 'custom_sub_titles_with_rendering_flags', '0', 'subtitle')),
             listedAt: typeof l.creation_time === 'string' && !Number.isNaN(Date.parse(l.creation_time)) ? Date.parse(l.creation_time) : null,
@@ -78,7 +82,7 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
         }
       })
       .filter((x): x is Listing => x != null)
-      .filter((x) => x.miles == null || x.miles <= area.radius)
+      .filter((x) => x.miles != null && x.miles <= area.radius)
   } catch {
     return []
   }
