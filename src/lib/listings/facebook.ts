@@ -2,7 +2,7 @@
 // search (api.scrapecreators.com, 1 credit per search). Marketplace is local, so there is
 // no nationwide search. Needs SCRAPECREATORS_API_KEY in the environment; without it this
 // source returns nothing and the page shows only the Open Facebook Marketplace button.
-// Each car + ZIP + range search is saved for an hour, so repeat visits cost nothing.
+// Each car + region search is saved for an hour, so repeat visits cost nothing.
 
 import { miles, zipPoint } from './geo'
 import type { Area, CarQuery, Listing } from './types'
@@ -24,10 +24,11 @@ export async function facebookListings(car: CarQuery, area: Area): Promise<Listi
   if (!here) return []
   const q = new URLSearchParams({
     query: `${car.year} ${car.make} ${car.model}`,
-    // rounded to about 7 miles so nearby visitors share one saved search
-    lat: here[0].toFixed(1),
-    lng: here[1].toFixed(1),
-    radius_km: String(Math.round(area.radius * 1.609)),
+    // One search covers 500 miles around a point rounded to the whole degree, so everyone
+    // in a region shares one saved search; each visitor's own range is applied below
+    lat: here[0].toFixed(0),
+    lng: here[1].toFixed(0),
+    radius_km: String(Math.round(500 * 1.609)),
     category: 'vehicles',
   })
   try {
