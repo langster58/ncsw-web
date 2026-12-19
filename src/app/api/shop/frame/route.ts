@@ -20,6 +20,8 @@ export async function POST(req: NextRequest) {
     const frames: { data: Uint8Array; mediaType: string }[] = []
     for (const f of files) {
       const up = new FormData()
+      // Place check-in evidence in the controlled folder before sending file bytes.
+      up.append('folder', '2fc192d6-b6f3-5407-b913-6de30a79564c')
       up.append('title', `Order ${order} check-in frame`)
       up.append('file', f, f.name || 'frame.jpg')
       const r = await s.fetch('/files', { method: 'POST', body: up })

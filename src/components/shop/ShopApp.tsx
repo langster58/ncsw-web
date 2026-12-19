@@ -34,6 +34,11 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+function carLabel(job: Job) {
+  const car = job.garage_car?.vehicle
+  return car ? [car.year, car.make, car.model, car.trim].filter(Boolean).join(' ') : ''
+}
+
 export function ShopApp() {
   const [state, setState] = useState<'loading' | 'signedOut' | 'ready'>('loading')
   const [me, setMe] = useState<Me | null>(null)
@@ -42,7 +47,9 @@ export function ShopApp() {
 
   const loadJobs = useCallback(async () => {
     try {
-      const d = await api<{ jobs: Job[]; me: Me }>('/api/shop/jobs')
+      const order = Number(new URLSearchParams(window.location.search).get('order'))
+      const d = await api<{ jobs: Job[]; me: Me }>('/api/shop/jobs' + (order > 0 ? '?order=' + order : ''))
+      if (order) setJob(d.jobs.find(j => j.id === order) ?? null)
       setJobs(d.jobs)
       setMe(d.me)
       setState('ready')
@@ -58,7 +65,7 @@ export function ShopApp() {
 
   if (state === 'loading') return <Shell><p className="text-muted-foreground">Loading…</p></Shell>
   if (state === 'signedOut') return <SignIn onDone={loadJobs} />
-  if (job) return <JobView job={job} onBack={() => { setJob(null); loadJobs() }} />
+  if (job) return <JobView job={job} onBack={() => { window.history.replaceState(null, '', '/shop'); setJob(null); loadJobs() }} />
   return (
     <Shell>
       <div className="flex items-baseline justify-between gap-4">
@@ -77,7 +84,7 @@ export function ShopApp() {
         {jobs.map((j) => (
           <li key={j.id}>
             <button className="flex w-full items-baseline justify-between gap-4 py-4 text-left hover:bg-muted" onClick={() => setJob(j)}>
-              <span className="font-medium">{j.notes || `Order ${j.id}`}</span>
+              <span className="font-medium">{carLabel(j) || j.notes || `Order ${j.id}`}</span>
               <span className="font-mono text-sm text-muted-foreground">#{j.id} · {j.status ?? '—'}</span>
             </button>
           </li>
@@ -209,7 +216,8 @@ function JobView({ job, onBack }: { job: Job; onBack: () => void }) {
   return (
     <Shell>
       <button className="text-sm underline" onClick={onBack}>← Jobs</button>
-      <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">{job.notes || `Order ${job.id}`}</h1>
+      <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">{carLabel(job) || job.notes || `Order ${job.id}`}</h1>
+      {carLabel(job) && <p className="text-muted-foreground">{job.notes} {job.garage_car?.mileage != null && ` · ${job.garage_car.mileage.toLocaleString()} mi`}</p>}
       <p className="mt-1 font-mono text-sm text-muted-foreground">
         Check-in · #{job.id} · {items.length - open} of {items.length} resolved{flagged ? ` · ${flagged} flagged` : ''}
       </p>

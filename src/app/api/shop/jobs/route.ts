@@ -6,7 +6,13 @@ import type { Job } from '@/lib/shop/types'
 export async function GET(req: NextRequest) {
   const s = new ShopSession(req)
   try {
-    const jobs = await s.json<Job[]>('/items/orders?fields=id,status,notes,date_created&sort=-id&limit=50')
+    const fields = 'id,status,notes,date_created,garage_car.id,garage_car.mileage,garage_car.vehicle.year,garage_car.vehicle.make,garage_car.vehicle.model,garage_car.vehicle.trim'
+    const jobs = await s.json<Job[]>('/items/orders?fields=' + fields + '&sort=-id&limit=50')
+    const selected = Number(req.nextUrl.searchParams.get('order'))
+    if (Number.isSafeInteger(selected) && selected > 0 && !jobs.some(j => j.id === selected)) {
+      const match = await s.json<Job[]>('/items/orders?fields=' + fields + '&filter[id][_eq]=' + selected)
+      jobs.unshift(...match)
+    }
     const me = await s.json<{ first_name: string | null; email: string }>('/users/me?fields=first_name,email')
     return s.finish(NextResponse.json({ jobs, me }))
   } catch (e) {

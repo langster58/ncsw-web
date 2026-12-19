@@ -19,4 +19,4 @@ export type CheckItem = {
   stop_rule?: string | null
 }
 
-export type Job = { id: number; status: string | null; notes: string | null; date_created: string | null }
+export type Job = { garage_car?: { id: number; mileage: number | null; vehicle: {year: number; make: string; model: string; trim: string} | null } | null; id: number; status: string | null; notes: string | null; date_created: string | null }
